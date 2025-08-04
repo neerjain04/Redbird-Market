@@ -47,3 +47,6 @@ hosting/.cache
 
 # Environment files (local configs)
 /.env.*
+
+# Unecessary files
+extra.txt

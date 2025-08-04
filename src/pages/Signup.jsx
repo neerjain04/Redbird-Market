@@ -1,0 +1,79 @@
+import React, { useState } from "react";
+import { auth } from "../services/firebase";
+import { createUserWithEmailAndPassword, sendEmailVerification, signOut } from "firebase/auth";
+import { useNavigate } from "react-router-dom";
+
+function Signup() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const navigate = useNavigate();
+
+  const handleSignup = async () => {
+    if (!email.endsWith("@ilstu.edu")) {
+      alert("Only ISU emails are allowed.");
+      return;
+    }
+    if (password !== confirmPassword) {
+      alert("Passwords do not match.");
+      return;
+    }
+    if (password.length < 8 || !/\d/.test(password)) {
+      alert("Password must be at least 8 characters and contain a number.");
+      return;
+    }
+
+    try {
+      // Create the account
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+
+      // Send verification email
+      await sendEmailVerification(userCredential.user);
+
+      alert(
+        "Account created successfully! Please check your email for a verification link before logging in."
+      );
+
+      // Immediately sign the user out so they can't log in without verifying
+      await signOut(auth);
+
+      // Redirect back to login
+      navigate("/");
+    } catch (error) {
+      alert(error.message);
+    }
+  };
+
+  return (
+    <div style={{ textAlign: "center", marginTop: "50px" }}>
+      <h1>Create Account</h1>
+      <input
+        type="email"
+        placeholder="ISU Email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+      /><br /><br />
+      <input
+        type="password"
+        placeholder="Password"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+      /><br /><br />
+      <input
+        type="password"
+        placeholder="Confirm Password"
+        value={confirmPassword}
+        onChange={(e) => setConfirmPassword(e.target.value)}
+      /><br /><br />
+      <button onClick={handleSignup}>Sign Up</button>
+      <p
+        style={{ cursor: "pointer", color: "blue" }}
+        onClick={() => navigate("/")}
+      >
+        Back to Login
+      </p>
+    </div>
+  );
+}
+
+export default Signup;
