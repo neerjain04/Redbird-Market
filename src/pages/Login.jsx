@@ -1,7 +1,8 @@
 import React, { useState } from "react";
-import { auth } from "../services/firebase";
+import { auth, db } from "../services/firebase";
 import { signInWithEmailAndPassword, signOut, sendEmailVerification } from "firebase/auth";
 import { useNavigate } from "react-router-dom";
+import { doc, getDoc, setDoc, updateDoc, serverTimestamp } from "firebase/firestore";
 
 function Login() {
   const [email, setEmail] = useState("");
@@ -22,14 +23,37 @@ function Login() {
 
       if (!user.emailVerified) {
         setUnverifiedUser(user);
-        alert("Please verify your email before logging in. The email may take a few minutes to arrive.");
+        alert("Please verify your email before logging in.");
         await signOut(auth);
         return;
       }
 
+      console.log("Auth ready, running Firestore query...");
+
+      const userRef = doc(db, "users", user.uid);
+      const userSnap = await getDoc(userRef);
+
+      if (!userSnap.exists()) {
+        await setDoc(userRef, {
+          name: user.displayName || "New User",
+          email: user.email,
+          joinedAt: serverTimestamp(),
+          lastLogin: serverTimestamp(),
+          profilePic: user.photoURL || ""
+        });
+        console.log("New user created:", user.email);
+      } else {
+        await updateDoc(userRef, {
+          lastLogin: serverTimestamp()
+        });
+        console.log("Updated last login for:", user.email);
+      }
+
       alert(`Welcome, ${user.email}`);
       navigate("/dashboard");
+
     } catch (error) {
+      console.error("Firestore/Login Error:", error);
       alert(error.message);
     }
   };
@@ -40,8 +64,6 @@ function Login() {
     try {
       await sendEmailVerification(unverifiedUser);
       alert("Verification email sent! Please check your inbox.");
-
-      // Disable resend for 60 seconds
       setCooldown(true);
       setTimeout(() => setCooldown(false), 60000);
     } catch (error) {
