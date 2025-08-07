@@ -35,7 +35,6 @@ function Login() {
 
       if (!userSnap.exists()) {
         await setDoc(userRef, {
-          name: user.displayName || "New User",
           email: user.email,
           joinedAt: serverTimestamp(),
           lastLogin: serverTimestamp(),
@@ -50,7 +49,7 @@ function Login() {
       }
 
       alert(`Welcome, ${user.email}`);
-      navigate("/dashboard");
+      navigate("/home");
 
     } catch (error) {
       console.error("Firestore/Login Error:", error);

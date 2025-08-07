@@ -68,9 +68,9 @@ function Signup() {
       <button onClick={handleSignup}>Sign Up</button>
       <p
         style={{ cursor: "pointer", color: "blue" }}
-        onClick={() => navigate("/")}
+        onClick={() => navigate("/login")}
       >
-        Back to Login
+        Logging in?
       </p>
     </div>
   );

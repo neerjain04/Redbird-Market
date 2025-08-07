@@ -1,0 +1,84 @@
+import React from "react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import { auth } from "../services/firebase";
+import { signOut } from "firebase/auth";
+
+function Navbar() {
+  const navigate = useNavigate();
+  const user = auth.currentUser;
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      alert("You have been logged out.");
+      navigate("/");
+    } catch (error) {
+      console.error("Logout Error:", error);
+      alert("Failed to log out.");
+    }
+  };
+
+  const goToHome = () => {
+    if (user) {
+      navigate("/home");
+    } else {
+      navigate("/");
+    }
+  };
+
+  return (
+    <nav style={styles.navbar}>
+      <div style={styles.logo} onClick={goToHome}>
+        Redbird Market
+      </div>
+      <div style={styles.links}>
+        <Link to="/market" style={styles.link}>Marketplace</Link>
+        {user && (
+          <>
+            <Link to="/add-listing" style={styles.link}>Add Listing</Link>
+            <Link to="/my-listings" style={styles.link}>My Listings</Link>
+          </>
+        )}
+        {user && (
+          <button onClick={handleLogout} style={styles.button}>Logout</button>
+        )}
+      </div>
+    </nav>
+  );
+}
+
+const styles = {
+  navbar: {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    padding: "10px 20px",
+    backgroundColor: "#990000",
+    color: "white"
+  },
+  logo: {
+    fontSize: "24px",
+    fontWeight: "bold",
+    cursor: "pointer"
+  },
+  links: {
+    display: "flex",
+    gap: "15px",
+    alignItems: "center"
+  },
+  link: {
+    color: "white",
+    textDecoration: "none",
+    fontWeight: "bold"
+  },
+  button: {
+    padding: "6px 12px",
+    backgroundColor: "white",
+    color: "#990000",
+    border: "none",
+    borderRadius: "4px",
+    cursor: "pointer"
+  }
+};
+
+export default Navbar;
