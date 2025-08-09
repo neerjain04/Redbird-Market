@@ -1,10 +1,12 @@
 import React, { useState } from "react";
 import { auth } from "../services/firebase";
-import { createUserWithEmailAndPassword, sendEmailVerification, signOut } from "firebase/auth";
+import { createUserWithEmailAndPassword, sendEmailVerification, signOut, updateProfile } from "firebase/auth";
 import { useNavigate } from "react-router-dom";
 
 function Signup() {
   const [email, setEmail] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const navigate = useNavigate();
@@ -26,6 +28,9 @@ function Signup() {
     try {
       // Create the account
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      await updateProfile(userCredential.user, {
+        displayName: `${firstName} ${lastName}`
+      });
 
       // Send verification email
       await sendEmailVerification(userCredential.user);
@@ -47,6 +52,20 @@ function Signup() {
   return (
     <div style={{ textAlign: "center", marginTop: "50px" }}>
       <h1>Create Account</h1>
+      <input
+        type="text"
+        placeholder="First Name"
+        value={firstName}
+        onChange={(e) => setFirstName(e.target.value)}
+        style={{ marginRight: "10px", maxWidth: "180px" }}
+      />
+      <input
+        type="text"
+        placeholder="Last Name"
+        value={lastName}
+        onChange={(e) => setLastName(e.target.value)}
+        style={{ marginLeft: "10px", maxWidth: "180px" }}
+      /><br /><br />
       <input
         type="email"
         placeholder="ISU Email"

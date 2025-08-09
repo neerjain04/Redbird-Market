@@ -35,6 +35,7 @@ function Login() {
 
       if (!userSnap.exists()) {
         await setDoc(userRef, {
+          name: user.displayName,
           email: user.email,
           joinedAt: serverTimestamp(),
           lastLogin: serverTimestamp(),
