@@ -18,9 +18,9 @@ function Navbar() {
     }
   };
 
-  const goToHome = () => {
+  const goToProfile = () => {
     if (user) {
-      navigate("/home");
+      navigate("/market");
     } else {
       navigate("/");
     }
@@ -28,15 +28,15 @@ function Navbar() {
 
   return (
     <nav style={styles.navbar}>
-      <div style={styles.logo} onClick={goToHome}>
+      <div style={styles.logo} onClick={goToProfile}>
         Redbird Market
       </div>
       <div style={styles.links}>
-        <Link to="/market" style={styles.link}>Marketplace</Link>
         {user && (
           <>
             <Link to="/add-listing" style={styles.link}>Add Listing</Link>
             <Link to="/my-listings" style={styles.link}>My Listings</Link>
+            <Link to="/profile" style={styles.link}>Profile</Link>
           </>
         )}
         {user && (

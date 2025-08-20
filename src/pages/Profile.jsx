@@ -1,0 +1,52 @@
+// src/pages/Profile.jsx
+import React, { useEffect, useState } from "react";
+import { auth, db } from "../services/firebase";
+import { doc, getDoc } from "firebase/firestore";
+import { useNavigate } from "react-router-dom";
+
+function Profile() {
+  const [userData, setUserData] = useState(null);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const load = async () => {
+      const user = auth.currentUser;
+      if (!user) return navigate("/login");
+      const snap = await getDoc(doc(db, "users", user.uid));
+      if (snap.exists()) setUserData(snap.data());
+      else setUserData({ name: user.displayName || "New User", email: user.email });
+    };
+    load();
+  }, [navigate]);
+
+  if (!userData) return <p style={{ textAlign: "center" }}>Loading...</p>;
+
+  return (
+    <div style={wrap}>
+      <div style={card}>
+        <img
+          src={userData.profilePic || "/default-avatar.png"}
+          alt="profile"
+          style={avatar}
+        />
+        <h2 style={{ margin: "10px 0 4px" }}>{userData.name}</h2>
+        <p style={{ margin: 0, color: "#555" }}>{userData.email}</p>
+        {userData.joinedAt?.toDate && (
+          <small style={{ margin: 10, color: "#777" }}>
+            Joined: {userData.joinedAt.toDate().toLocaleDateString()}
+          </small>
+        )}
+        <button style={btn} onClick={() => navigate("/edit-profile")}>
+          Edit Profile
+        </button>
+      </div>
+    </div>
+  );
+}
+
+const wrap = { display: "flex", justifyContent: "center", padding: "2rem" };
+const card = { border: "1px solid #ddd", borderRadius: 8, padding: 20, maxWidth: 420, textAlign: "center" };
+const avatar = { width: 96, height: 96, borderRadius: "50%", objectFit: "cover" };
+const btn = { marginTop: 16, padding: "10px 16px", border: "none", background: "#990000", color: "#fff", borderRadius: 6, cursor: "pointer" };
+
+export default Profile;

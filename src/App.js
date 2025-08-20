@@ -3,7 +3,8 @@ import React from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import Welcome from "./pages/Welcome";
 import Navbar from "./components/Navbar";
-import Home from "./pages/Home";
+import Profile from "./pages/Profile";
+import EditProfile from "./pages/EditProfile";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import Market from "./pages/Market";
@@ -33,9 +34,10 @@ function App() {
       <Navbar user={user} />
       <Routes>
         <Route path="/" element={<Welcome />} />
-        <Route path="/home" element={<Home user={user} />} />
-        <Route path="/login" element={!user ? <Login /> : <Navigate to="/home" />} />
-        <Route path="/signup" element={!user ? <Signup /> : <Navigate to="/home" />} />
+        <Route path="/profile" element={<Profile user={user} />} />
+        <Route path="/edit-profile" element={user ? <EditProfile user={user} /> : <Navigate to="/login" />} />
+        <Route path="/login" element={!user ? <Login /> : <Navigate to="/market" />} />
+        <Route path="/signup" element={!user ? <Signup /> : <Navigate to="/login" />} />
         <Route path="/market" element={<Market />} />
         <Route path="/add-listing" element={user ? <AddListing /> : <Navigate to="/login" />} />
         <Route path="/my-listings" element={user ? <ViewMyListings /> : <Navigate to="/login" />} />

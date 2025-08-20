@@ -25,6 +25,7 @@ function Login() {
         setUnverifiedUser(user);
         alert("Please verify your email before logging in.");
         await signOut(auth);
+        navigate("/login");
         return;
       }
 
@@ -50,7 +51,7 @@ function Login() {
       }
 
       alert(`Welcome, ${user.email}`);
-      navigate("/home");
+      navigate("/market");
 
     } catch (error) {
       console.error("Firestore/Login Error:", error);

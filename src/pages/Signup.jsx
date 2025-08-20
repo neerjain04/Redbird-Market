@@ -32,18 +32,18 @@ function Signup() {
         displayName: `${firstName} ${lastName}`
       });
 
+      // Immediately sign the user out so they can't log in without verifying
+      await signOut(auth);
+
+      // Redirect back to login
+      navigate("/login");
+      
       // Send verification email
       await sendEmailVerification(userCredential.user);
 
       alert(
         "Account created successfully! Please check your email for a verification link before logging in."
       );
-
-      // Immediately sign the user out so they can't log in without verifying
-      await signOut(auth);
-
-      // Redirect back to login
-      navigate("/");
     } catch (error) {
       alert(error.message);
     }
