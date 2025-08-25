@@ -1,18 +1,35 @@
 // src/pages/Market.jsx
 import React, { useEffect, useState } from "react";
 import fetchListings from "../utils/fetchListings";
+import { db } from "../services/firebase";
+import { doc, getDoc } from "firebase/firestore";
 
 function Market() {
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [sellerInfo, setSellerInfo] = useState({});
 
   useEffect(() => {
     const loadListings = async () => {
       const data = await fetchListings(); // Fetch ALL listings
       setListings(data);
+      // Fetch seller info for each listing
+      const info = {};
+      await Promise.all(
+        data.map(async (listing) => {
+          if (listing.createdBy && !info[listing.createdBy]) {
+            try {
+              const snap = await getDoc(doc(db, "users", listing.createdBy));
+              if (snap.exists()) {
+                info[listing.createdBy] = snap.data();
+              }
+            } catch {}
+          }
+        })
+      );
+      setSellerInfo(info);
       setLoading(false);
     };
-
     loadListings();
   }, []);
 
@@ -42,6 +59,16 @@ function Market() {
               <p>{listing.description}</p>
               <p><strong>${listing.price}</strong></p>
               <small>Category: {listing.category}</small>
+              <div style={{ marginTop: 8, fontSize: 13, color: '#555' }}>
+                {sellerInfo[listing.createdBy] ? (
+                  <>
+                    <div>Seller: <strong>{sellerInfo[listing.createdBy].name || 'Unknown'}</strong></div>
+                    <div style={{ fontSize: 12 }}>{sellerInfo[listing.createdBy].email}</div>
+                  </>
+                ) : (
+                  <div>Seller: ...</div>
+                )}
+              </div>
             </div>
           ))}
         </div>

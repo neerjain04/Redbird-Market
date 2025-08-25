@@ -17,6 +17,9 @@ function Profile() {
       else setUserData({ name: user.displayName || "New User", email: user.email });
     };
     load();
+    // Listen for profile updates (e.g., after editing)
+    const interval = setInterval(load, 3000);
+    return () => clearInterval(interval);
   }, [navigate]);
 
   if (!userData) return <p style={{ textAlign: "center" }}>Loading...</p>;

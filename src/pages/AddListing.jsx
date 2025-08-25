@@ -43,7 +43,7 @@ function AddListing() {
         description,
         price: parseFloat(price),
         category,
-        userId: user.uid,
+        createdBy: user.uid,
         createdAt: serverTimestamp(),
       });
 
