@@ -11,6 +11,8 @@ import Market from "./pages/Market";
 import AddListing from "./pages/AddListing";
 import ViewMyListings from "./pages/ViewMyListings";
 import EditListing from "./pages/EditListing";
+import ListingCard from "./components/ListingCard";
+import ListingDetails from "./pages/ListingDetails";
 import { auth } from "./services/firebase";
 import { onAuthStateChanged } from "firebase/auth";
 import { useEffect, useState } from "react";
@@ -42,6 +44,7 @@ function App() {
         <Route path="/add-listing" element={user ? <AddListing /> : <Navigate to="/login" />} />
         <Route path="/my-listings" element={user ? <ViewMyListings /> : <Navigate to="/login" />} />
         <Route path="/edit-listing/:id" element={user ? <EditListing /> : <Navigate to="/login" />} />
+  <Route path="/listing/:id" element={<ListingDetails />} />
       </Routes>
     </Router>
   );
