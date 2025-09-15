@@ -1,3 +1,7 @@
+
+// Login.jsx
+// Handles user login, email verification, and user document creation in Firestore.
+
 import React, { useState } from "react";
 import { auth, db } from "../services/firebase";
 import { signInWithEmailAndPassword, signOut, sendEmailVerification } from "firebase/auth";
@@ -5,22 +9,27 @@ import { useNavigate } from "react-router-dom";
 import { doc, getDoc, setDoc, updateDoc, serverTimestamp } from "firebase/firestore";
 
 function Login() {
+  // State for email, password, unverified user, and resend cooldown
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [unverifiedUser, setUnverifiedUser] = useState(null);
   const [cooldown, setCooldown] = useState(false);
   const navigate = useNavigate();
 
+  // Handle login and user verification
   const handleLogin = async () => {
     try {
+      // Only allow ISU emails
       if (!email.endsWith("@ilstu.edu")) {
         alert("Only ISU emails are allowed.");
         return;
       }
 
+      // Sign in with Firebase Auth
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
 
+      // Require email verification
       if (!user.emailVerified) {
         setUnverifiedUser(user);
         alert("Please verify your email before logging in.");
@@ -29,8 +38,7 @@ function Login() {
         return;
       }
 
-      console.log("Auth ready, running Firestore query...");
-
+      // Create or update user document in Firestore
       const userRef = doc(db, "users", user.uid);
       const userSnap = await getDoc(userRef);
 
@@ -42,12 +50,10 @@ function Login() {
           lastLogin: serverTimestamp(),
           profilePic: user.photoURL || ""
         });
-        console.log("New user created:", user.email);
       } else {
         await updateDoc(userRef, {
           lastLogin: serverTimestamp()
         });
-        console.log("Updated last login for:", user.email);
       }
 
       alert(`Welcome, ${user.email}`);
@@ -59,6 +65,7 @@ function Login() {
     }
   };
 
+  // Resend email verification to unverified users
   const resendVerification = async () => {
     if (!unverifiedUser || cooldown) return;
 
@@ -72,6 +79,7 @@ function Login() {
     }
   };
 
+  // Render login form and verification prompts
   return (
     <div style={{ textAlign: "center", marginTop: "50px" }}>
       <h1>Login</h1>
@@ -89,6 +97,7 @@ function Login() {
       /><br /><br />
       <button onClick={handleLogin}>Login</button>
 
+      {/* Show verification prompt if user is unverified */}
       {unverifiedUser && (
         <div style={{ marginTop: "15px" }}>
           <p style={{ color: "red" }}>Your email is not verified.</p>

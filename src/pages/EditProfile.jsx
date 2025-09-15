@@ -1,4 +1,6 @@
-// src/pages/EditProfile.jsx
+// EditProfile.jsx
+// Allows the user to update their display name and profile picture.
+
 import React, { useEffect, useState } from "react";
 import { auth, db, storage } from "../services/firebase";
 import { doc, getDoc, setDoc, updateDoc, serverTimestamp } from "firebase/firestore";
@@ -6,11 +8,13 @@ import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { useNavigate } from "react-router-dom";
 
 function EditProfile() {
+  // State for display name, profile photo file, and saving indicator
   const [name, setName] = useState("");
   const [photoFile, setPhotoFile] = useState(null);
   const [saving, setSaving] = useState(false);
   const navigate = useNavigate();
 
+  // Load current user profile info on mount
   useEffect(() => {
     const load = async () => {
       const u = auth.currentUser;
@@ -20,6 +24,7 @@ function EditProfile() {
       if (snap.exists()) {
         setName(snap.data().name || "");
       } else {
+        // If user doc doesn't exist, create it
         await setDoc(refDoc, {
           name: u.displayName || "",
           email: u.email,
@@ -32,6 +37,7 @@ function EditProfile() {
     load();
   }, [navigate]);
 
+  // Handle profile save (name and optional new photo)
   const handleSave = async (e) => {
     e.preventDefault();
     const u = auth.currentUser;
@@ -40,7 +46,7 @@ function EditProfile() {
     try {
       setSaving(true);
 
-      // 1) If there’s a new photo file, upload it
+      // Upload new profile photo if selected
       let photoURL;
       if (photoFile) {
         const ext = photoFile.name.split(".").pop() || "jpg";
@@ -49,7 +55,7 @@ function EditProfile() {
         photoURL = await getDownloadURL(storageRef);
       }
 
-      // 2) Update Firestore
+      // Update Firestore user document
       const updates = {
         name: name.trim(),
         lastUpdatedAt: serverTimestamp(),
@@ -68,6 +74,7 @@ function EditProfile() {
     }
   };
 
+  // Render profile edit form
   return (
     <div style={wrap}>
       <form onSubmit={handleSave} style={card}>

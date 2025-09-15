@@ -1,4 +1,8 @@
-// src/pages/ViewMyListings.jsx
+
+// ViewMyListings.jsx
+// Displays all listings created by the currently logged-in user.
+// Allows editing or deleting each listing.
+
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { auth, db } from "../services/firebase";
@@ -7,10 +11,11 @@ import ListingCard from "../components/ListingCard";
 import { deleteDoc, doc } from "firebase/firestore";
 
 function ViewMyListings() {
-  const [myListings, setMyListings] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [myListings, setMyListings] = useState([]); // User's listings
+  const [loading, setLoading] = useState(true);    // Loading state
   const navigate = useNavigate();
 
+  // Fetch all listings created by the current user
   useEffect(() => {
     const loadMyListings = async () => {
       const user = auth.currentUser;
@@ -23,10 +28,10 @@ function ViewMyListings() {
       setMyListings(listings);
       setLoading(false);
     };
-
     loadMyListings();
   }, [navigate]);
 
+  // Delete a listing by ID
   const handleDelete = async (id) => {
     if (window.confirm("Are you sure you want to delete this listing?")) {
       try {
@@ -41,6 +46,7 @@ function ViewMyListings() {
 
   if (loading) return <p style={{ textAlign: "center" }}>Loading your listings...</p>;
 
+  // Render user's listings with edit and delete options
   return (
     <div style={{ padding: "2rem" }}>
       <h2>Your Listings</h2>
@@ -52,7 +58,9 @@ function ViewMyListings() {
             <div key={listing.id} style={{ position: "relative" }}>
               <ListingCard listing={listing} />
               <div style={{ position: "absolute", top: 10, right: 10, zIndex: 2 }}>
+                {/* Edit button navigates to the edit page for this listing */}
                 <button onClick={e => { e.stopPropagation(); navigate(`/edit-listing/${listing.id}`); }}>Edit</button>{" "}
+                {/* Delete button removes the listing */}
                 <button onClick={e => { e.stopPropagation(); handleDelete(listing.id); }} style={{ color: "red" }}>Delete</button>
               </div>
             </div>

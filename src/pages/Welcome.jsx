@@ -1,16 +1,21 @@
-// src/pages/Home.jsx
+
+// Welcome.jsx
+// Landing page for the app. Shows a welcome message, login/signup buttons, and a filterable list of all listings.
+
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { auth } from "../services/firebase";
 import fetchListings from "../utils/fetchListings";
 
 function Welcome() {
+  // State for all listings, category filter, and loading indicator
   const [listings, setListings] = useState([]);
   const [categoryFilter, setCategoryFilter] = useState("");
   const [loading, setLoading] = useState(true);
   const user = auth.currentUser;
   const navigate = useNavigate();
 
+  // Fetch all listings, optionally filtered by category
   useEffect(() => {
     const loadListings = async () => {
       const data = await fetchListings(
@@ -19,14 +24,15 @@ function Welcome() {
       setListings(data);
       setLoading(false);
     };
-
     loadListings();
   }, [categoryFilter]);
 
+  // Render welcome, login/signup, filter, and listing cards
   return (
     <div style={{ textAlign: "center", padding: "2rem" }}>
       <h1>Welcome to Redbird Market</h1>
 
+      {/* Show login/signup buttons if not logged in */}
       {!user && (
         <div style={{ marginBottom: "2rem" }}>
           <button onClick={() => navigate("/login")} style={styles.button}>
@@ -38,6 +44,7 @@ function Welcome() {
         </div>
       )}
 
+      {/* Category filter input */}
       <div style={{ marginBottom: "1rem" }}>
         <input
           type="text"
@@ -48,6 +55,7 @@ function Welcome() {
         />
       </div>
 
+      {/* Show all listings, filtered by category */}
       {loading ? (
         <p>Loading listings...</p>
       ) : listings.length === 0 ? (
@@ -68,6 +76,7 @@ function Welcome() {
   );
 }
 
+// Inline styles for Welcome page
 const styles = {
   button: {
     margin: "0 10px",

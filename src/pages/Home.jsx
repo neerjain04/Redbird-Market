@@ -1,3 +1,7 @@
+
+// Home.jsx
+// Displays a welcome message, user profile summary, and the three most recent listings.
+
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { auth, db } from "../services/firebase";
@@ -6,23 +10,22 @@ import fetchListings from "../utils/fetchListings";
 
 function Home() {
   const navigate = useNavigate();
-  const [recentListings, setRecentListings] = useState([]);
-  const [userData, setUserData] = useState(null);
+  const [recentListings, setRecentListings] = useState([]); // Most recent listings
+  const [userData, setUserData] = useState(null);           // Current user profile
   const [loadingListings, setLoadingListings] = useState(true);
   const [loadingProfile, setLoadingProfile] = useState(true);
 
-  // Fetch recent listings
+  // Fetch the three most recent listings on mount
   useEffect(() => {
     const loadRecent = async () => {
       const data = await fetchListings();
-      setRecentListings(data.slice(0, 3)); // Only show 3 most recent
+      setRecentListings(data.slice(0, 3));
       setLoadingListings(false);
     };
-
     loadRecent();
   }, []);
 
-  // Fetch profile info
+  // Fetch current user profile info on mount
   useEffect(() => {
     const fetchProfile = async () => {
       const user = auth.currentUser;
@@ -35,15 +38,15 @@ function Home() {
       }
       setLoadingProfile(false);
     };
-
     fetchProfile();
   }, []);
 
+  // Render welcome, profile, and recent listings
   return (
     <div style={{ padding: "2rem", textAlign: "center" }}>
-      <h1>Welcome to Redbird Market 🛒</h1>
+      <h1>Welcome to Redbird Market</h1>
 
-      {/* Profile Section */}
+      {/* Show user profile summary if logged in */}
       {!loadingProfile && userData && (
         <div style={{
           margin: "30px auto",
@@ -62,7 +65,7 @@ function Home() {
         </div>
       )}
 
-      {/* Recent Listings Section */}
+      {/* Show three most recent listings */}
       <h2 style={{ marginTop: "2rem" }}>Recently Posted</h2>
       {loadingListings ? (
         <p>Loading...</p>

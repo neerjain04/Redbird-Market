@@ -1,4 +1,6 @@
-// src/pages/EditListing.jsx
+// EditListing.jsx
+// Allows a user to edit an existing listing, including updating details and managing up to 10 images.
+
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { doc, getDoc, updateDoc } from "firebase/firestore";
@@ -8,15 +10,17 @@ import { db, auth } from "../services/firebase";
 import { onAuthStateChanged } from "firebase/auth";
 
 function EditListing() {
-  const { id } = useParams();
+  const { id } = useParams(); // Listing ID from URL
   const navigate = useNavigate();
+
+  // State for listing data, loading, user, and images
   const [listing, setListing] = useState(null);
   const [loading, setLoading] = useState(true);
   const [currentUser, setCurrentUser] = useState(null);
-  const [newImages, setNewImages] = useState([]);
-  const [previews, setPreviews] = useState([]);
+  const [newImages, setNewImages] = useState([]); // New images to upload
+  const [previews, setPreviews] = useState([]);   // Preview URLs for all images
 
-  // Listen for auth state and fetch listing
+  // Listen for authentication state changes
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setCurrentUser(user);
@@ -24,6 +28,7 @@ function EditListing() {
     return () => unsubscribe();
   }, []);
 
+  // Fetch the listing data if user is authenticated
   useEffect(() => {
     if (!currentUser) return;
     const fetchListing = async () => {
@@ -33,6 +38,7 @@ function EditListing() {
 
         if (docSnap.exists()) {
           const data = docSnap.data();
+          // Only allow editing if the current user is the owner
           if ((data.createdBy || data.userId) !== currentUser.uid) {
             alert("You are not authorized to edit this listing.");
             navigate("/my-listings");
@@ -54,10 +60,12 @@ function EditListing() {
     fetchListing();
   }, [id, navigate, currentUser]);
 
+  // Remove an image from the preview list
   const handleRemoveImage = (url) => {
     setPreviews(previews.filter((img) => img !== url));
   };
 
+  // Handle new image file selection (up to 10 images total)
   const handleNewImages = (e) => {
     const files = Array.from(e.target.files || []);
     if (previews.length + files.length > 10) {
@@ -68,13 +76,15 @@ function EditListing() {
     setPreviews([...previews, ...files.map(f => URL.createObjectURL(f))]);
   };
 
+  // Update the listing in Firestore and handle image uploads/deletions
   const handleUpdate = async (e) => {
     e.preventDefault();
     try {
       const docRef = doc(db, "listings", id);
+      // Keep only images that are still in the preview list
       let imageUrls = (listing.images || []).filter((url) => previews.includes(url));
 
-      // Remove deleted images from storage
+      // Remove deleted images from Firebase Storage
       for (const url of (listing.images || [])) {
         if (!previews.includes(url)) {
           try {
@@ -84,7 +94,7 @@ function EditListing() {
         }
       }
 
-      // Upload new images
+      // Upload new images to Firebase Storage
       if (newImages.length > 0) {
         for (const file of newImages) {
           const fileRef = ref(storage, `images/listings/${id}/${Date.now()}-${file.name}`);
@@ -94,6 +104,7 @@ function EditListing() {
         }
       }
 
+      // Update the listing document in Firestore
       await updateDoc(docRef, {
         title: listing.title,
         description: listing.description,
@@ -113,6 +124,7 @@ function EditListing() {
   if (loading) return <p style={{ textAlign: "center" }}>Loading...</p>;
   if (!listing) return null;
 
+  // Edit listing form
   return (
     <form onSubmit={handleUpdate} style={{ textAlign: "center", marginTop: "50px" }}>
       <h2>Edit Listing</h2>

@@ -1,9 +1,14 @@
+
+// Signup.jsx
+// Handles user registration, validation, and email verification for new accounts.
+
 import React, { useState } from "react";
 import { auth } from "../services/firebase";
 import { createUserWithEmailAndPassword, sendEmailVerification, signOut, updateProfile } from "firebase/auth";
 import { useNavigate } from "react-router-dom";
 
 function Signup() {
+  // State for form fields
   const [email, setEmail] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -11,22 +16,26 @@ function Signup() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const navigate = useNavigate();
 
+  // Handle signup and validation
   const handleSignup = async () => {
+    // Only allow ISU emails
     if (!email.endsWith("@ilstu.edu")) {
       alert("Only ISU emails are allowed.");
       return;
     }
+    // Passwords must match
     if (password !== confirmPassword) {
       alert("Passwords do not match.");
       return;
     }
+    // Password must be at least 8 characters and contain a number
     if (password.length < 8 || !/\d/.test(password)) {
       alert("Password must be at least 8 characters and contain a number.");
       return;
     }
 
     try {
-      // Create the account
+      // Create the account in Firebase Auth
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       await updateProfile(userCredential.user, {
         displayName: `${firstName} ${lastName}`
@@ -37,7 +46,7 @@ function Signup() {
 
       // Redirect back to login
       navigate("/login");
-      
+
       // Send verification email
       await sendEmailVerification(userCredential.user);
 
@@ -49,6 +58,7 @@ function Signup() {
     }
   };
 
+  // Render signup form
   return (
     <div style={{ textAlign: "center", marginTop: "50px" }}>
       <h1>Create Account</h1>

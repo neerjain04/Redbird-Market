@@ -1,6 +1,5 @@
-// src/pages/AddListing.jsx
 import React, { useState } from "react";
-import { db, auth, storage } from "../services/firebase"; // 👈 make sure storage is exported in your firebase config
+import { db, auth, storage } from "../services/firebase";
 import { useNavigate } from "react-router-dom";
 import {
   collection,
@@ -11,24 +10,32 @@ import {
 } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 
+/*
+This component allows users to add a new listing.
+*/
 function AddListing() {
+  // Form state
   const [formData, setFormData] = useState({
     title: "",
     description: "",
     price: "",
     category: "",
   });
-  const [files, setFiles] = useState([]); // 👈 hold selected images
+
+  // Image state
+  const [files, setFiles] = useState([]);
   const [previews, setPreviews] = useState([]);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
+  // Handle form field changes
   const handleChange = (e) => {
     const { name, value } = e.target;
     // keep price as string but validate on submit
     setFormData((prev) => ({ ...prev, [name]: value }));  
   };
 
+  // Handle file input changes
   const handleFiles = (e) => {
     const selected = Array.from(e.target.files || []);
     if (selected.length > 10) {
@@ -43,7 +50,7 @@ function AddListing() {
   const uploadListingImages = async (listingId, images) => {
     const urls = [];
     for (const file of images) {
-      // Basic validations (optional; tweak as needed)
+      // Basic validations (optional)
       if (!file.type.startsWith("image/")) {
         throw new Error(`File "${file.name}" is not an image.`);
       }
@@ -51,7 +58,6 @@ function AddListing() {
       if (file.size > MAX_MB * 1024 * 1024) {
         throw new Error(`"${file.name}" exceeds ${MAX_MB}MB.`);
       }
-
       const fileRef = ref(
         storage,
         `images/listings/${listingId}/${Date.now()}-${file.name}`
@@ -63,33 +69,32 @@ function AddListing() {
     return urls;
   };
 
+  // Handle form submission
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    // Ensure user is logged in
     const user = auth.currentUser;
     if (!user) {
       alert("You must be logged in to add a listing.");
       return;
     }
 
+    // Validate form data
     const { title, description, price, category } = formData;
-
     if (!title || !description || !price || !category) {
       alert("Please fill out all fields.");
       return;
     }
 
+    // Validate price
     const priceNum = Number(price);
     if (Number.isNaN(priceNum) || priceNum < 0) {
       alert("Please enter a valid, non-negative price.");
       return;
     }
 
-    if (files.length === 0) {
-      // You can make images optional; if required, enforce here:
-      // alert("Please add at least one image.");
-      // return;
-    }
+    // Validate images
     if (files.length > 10) {
       alert("You can upload up to 10 images.");
       return;
@@ -106,10 +111,10 @@ function AddListing() {
         category,
         createdBy: user.uid,
         createdAt: serverTimestamp(),
-        images: [], // placeholder; updated after uploads
+        images: [], // placeholder
       });
 
-      // 2) Upload images (if any), then update doc with URLs
+      // 2) Upload images, then update doc with URLs
       let imageUrls = [];
       if (files.length > 0) {
         imageUrls = await uploadListingImages(docRef.id, files);
@@ -121,9 +126,8 @@ function AddListing() {
 
       alert("Listing added successfully!");
 
-      // ✅ Navigate to your listings page.
-      // If your route is /view-my-listings (per your earlier plan), prefer that:
-      navigate("/view-my-listings"); // <- change to "/my-listings" if that's your actual route
+      // Navigate to your listings page.
+      navigate("/view-my-listings");
     } catch (err) {
       console.error("Error adding listing:", err);
       alert(err?.message || "Failed to add listing.");
@@ -190,7 +194,6 @@ function AddListing() {
           style={{ width: "100%", padding: "10px", margin: "10px 0" }}
         />
 
-        {/* New: Images input */}
         <div style={{ margin: "10px 0" }}>
           <label style={{ display: "block", marginBottom: 6 }}>
             Images (up to 10)

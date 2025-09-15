@@ -1,12 +1,15 @@
 import React from "react";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { auth } from "../services/firebase";
 import { signOut } from "firebase/auth";
 
+// Navbar displays the top navigation bar for the app.
+// Shows links based on authentication state and handles logout.
 function Navbar() {
   const navigate = useNavigate();
   const user = auth.currentUser;
 
+  // Logs out the current user and navigates to the home page
   const handleLogout = async () => {
     try {
       await signOut(auth);
@@ -18,6 +21,7 @@ function Navbar() {
     }
   };
 
+  // Navigates to the market if logged in, otherwise home
   const goToProfile = () => {
     if (user) {
       navigate("/market");
@@ -28,10 +32,12 @@ function Navbar() {
 
   return (
     <nav style={styles.navbar}>
+      {/* Logo section, navigates to market or home */}
       <div style={styles.logo} onClick={goToProfile}>
         Redbird Market
       </div>
       <div style={styles.links}>
+        {/* Show navigation links if user is logged in */}
         {user && (
           <>
             <Link to="/add-listing" style={styles.link}>Add Listing</Link>
@@ -39,6 +45,7 @@ function Navbar() {
             <Link to="/profile" style={styles.link}>Profile</Link>
           </>
         )}
+        {/* Logout button for authenticated users */}
         {user && (
           <button onClick={handleLogout} style={styles.button}>Logout</button>
         )}
@@ -47,6 +54,7 @@ function Navbar() {
   );
 }
 
+// Inline styles for Navbar
 const styles = {
   navbar: {
     display: "flex",
