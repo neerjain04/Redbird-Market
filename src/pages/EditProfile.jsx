@@ -74,47 +74,55 @@ function EditProfile() {
     }
   };
 
-  // Render profile edit form
+
+  // Modern, spacious edit profile form
   return (
-    <div style={wrap}>
-      <form onSubmit={handleSave} style={card}>
-        <h2>Edit Profile</h2>
+    <div style={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "80vh", background: "#f9f6f7" }}>
+      <div style={{
+        width: 520,
+        maxWidth: "96vw",
+        background: "#fff",
+        borderRadius: 20,
+        boxShadow: "0 4px 32px rgba(213,0,50,0.10)",
+        padding: "40px 36px 32px 36px",
+        border: "2px solid #d50032"
+      }}>
+        <form onSubmit={handleSave}>
+          <h2 style={{ textAlign: "center", marginBottom: 24, color: "#d50032", fontWeight: 700, fontSize: 28, letterSpacing: 1 }}>Edit Profile</h2>
 
-        <label style={label}>Display Name</label>
-        <input
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          required
-          style={input}
-          placeholder="Your name"
-        />
+          <label style={{ display: "block", marginBottom: 8, color: "#d50032", fontWeight: 500, fontSize: 15 }}>Display Name</label>
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+            style={{ width: "100%", padding: "12px", margin: "12px 0", borderRadius: 8, border: "1.5px solid #d50032", fontSize: 16, outlineColor: "#d50032", boxSizing: "border-box" }}
+            placeholder="Your name"
+          />
 
-        <label style={{ ...label, marginTop: 12 }}>Profile Photo</label>
-        <input
-          type="file"
-          accept="image/*"
-          onChange={(e) => setPhotoFile(e.target.files?.[0] || null)}
-          style={{ marginBottom: 12 }}
-        />
+          <label style={{ display: "block", marginBottom: 8, color: "#d50032", fontWeight: 500, fontSize: 15, marginTop: 12 }}>Profile Photo</label>
+          <input
+            type="file"
+            accept="image/*"
+            onChange={(e) => setPhotoFile(e.target.files?.[0] || null)}
+            style={{ marginBottom: 10, fontSize: 15 }}
+          />
 
-        <div style={{ marginTop: 12 }}>
-          <button type="button" style={btnGhost} onClick={() => navigate("/profile")}>
-            Cancel
-          </button>
-          <button type="submit" style={btn} disabled={saving}>
-            {saving ? "Saving..." : "Save Changes"}
-          </button>
-        </div>
-      </form>
+          {photoFile && (
+            <div style={{ display: "flex", justifyContent: "center", marginBottom: 10 }}>
+              <img src={URL.createObjectURL(photoFile)} alt="preview" style={{ width: 90, height: 90, objectFit: "cover", borderRadius: 8, border: "2px solid #d50032", background: "#fff" }} />
+            </div>
+          )}
+
+          <div style={{ marginTop: 18, display: "flex", justifyContent: "center", gap: 16 }}>
+            <button type="button" style={{ padding: "12px 28px", border: "2px solid #d50032", background: "#fff", color: "#d50032", borderRadius: 8, fontWeight: 700, fontSize: 17, cursor: "pointer" }} onClick={() => navigate("/profile")}>Cancel</button>
+            <button type="submit" style={{ padding: "12px 28px", border: "none", background: "#d50032", color: "#fff", borderRadius: 8, fontWeight: 700, fontSize: 17, cursor: saving ? "not-allowed" : "pointer", letterSpacing: 1 }} disabled={saving}>
+              {saving ? "Saving..." : "Save Changes"}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }
-
-const wrap = { display: "flex", justifyContent: "center", padding: "2rem" };
-const card = { border: "1px solid #ddd", borderRadius: 8, padding: 20, width: 420, maxWidth: "90%" };
-const label = { display: "block", marginBottom: 6, fontWeight: 600 };
-const input = { width: "100%", padding: "10px 12px", borderRadius: 6, border: "1px solid #ccc" };
-const btn = { marginLeft: 8, padding: "10px 16px", border: "none", background: "#990000", color: "#fff", borderRadius: 6, cursor: "pointer" };
-const btnGhost = { padding: "10px 16px", border: "1px solid #ccc", background: "#fff", color: "#333", borderRadius: 6, cursor: "pointer" };
 
 export default EditProfile;

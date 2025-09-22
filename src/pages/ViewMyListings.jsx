@@ -24,9 +24,10 @@ function ViewMyListings() {
         return navigate("/login");
       }
 
-      const listings = await fetchListings({ createdBy: user.uid });
-      setMyListings(listings);
-      setLoading(false);
+  // Fetch only listings created by the current user
+  const listings = await fetchListings({ userId: user.uid });
+  setMyListings(listings);
+  setLoading(false);
     };
     loadMyListings();
   }, [navigate]);
@@ -55,13 +56,52 @@ function ViewMyListings() {
       ) : (
         <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center" }}>
           {myListings.map((listing) => (
-            <div key={listing.id} style={{ position: "relative" }}>
+            <div key={listing.id} style={{ marginBottom: 32, display: "flex", flexDirection: "column", alignItems: "center" }}>
               <ListingCard listing={listing} />
-              <div style={{ position: "absolute", top: 10, right: 10, zIndex: 2 }}>
-                {/* Edit button navigates to the edit page for this listing */}
-                <button onClick={e => { e.stopPropagation(); navigate(`/edit-listing/${listing.id}`); }}>Edit</button>{" "}
-                {/* Delete button removes the listing */}
-                <button onClick={e => { e.stopPropagation(); handleDelete(listing.id); }} style={{ color: "red" }}>Delete</button>
+              <div style={{
+                display: "flex",
+                gap: 16,
+                marginTop: 10,
+                justifyContent: "center"
+              }}>
+                <button
+                  onClick={e => { e.stopPropagation(); navigate(`/edit-listing/${listing.id}`); }}
+                  style={{
+                    background: "#d50032",
+                    color: "#fff",
+                    border: "none",
+                    borderRadius: 6,
+                    padding: "7px 18px",
+                    fontWeight: 600,
+                    fontSize: 15,
+                    boxShadow: "0 2px 8px rgba(213,0,50,0.08)",
+                    cursor: "pointer",
+                    transition: "background 0.2s",
+                  }}
+                  onMouseOver={e => e.currentTarget.style.background = '#b71c1c'}
+                  onMouseOut={e => e.currentTarget.style.background = '#d50032'}
+                >
+                  Edit
+                </button>
+                <button
+                  onClick={e => { e.stopPropagation(); handleDelete(listing.id); }}
+                  style={{
+                    background: "#fff",
+                    color: "#d50032",
+                    border: "2px solid #d50032",
+                    borderRadius: 6,
+                    padding: "7px 18px",
+                    fontWeight: 600,
+                    fontSize: 15,
+                    boxShadow: "0 2px 8px rgba(213,0,50,0.08)",
+                    cursor: "pointer",
+                    transition: "background 0.2s, color 0.2s",
+                  }}
+                  onMouseOver={e => { e.currentTarget.style.background = '#d50032'; e.currentTarget.style.color = '#fff'; }}
+                  onMouseOut={e => { e.currentTarget.style.background = '#fff'; e.currentTarget.style.color = '#d50032'; }}
+                >
+                  Delete
+                </button>
               </div>
             </div>
           ))}

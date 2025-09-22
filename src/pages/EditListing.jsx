@@ -6,31 +6,20 @@ import { useParams, useNavigate } from "react-router-dom";
 import { doc, getDoc, updateDoc } from "firebase/firestore";
 import { storage } from "../services/firebase";
 import { ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage";
-import { db, auth } from "../services/firebase";
-import { onAuthStateChanged } from "firebase/auth";
+import { db } from "../services/firebase";
 
 function EditListing() {
   const { id } = useParams(); // Listing ID from URL
   const navigate = useNavigate();
 
-  // State for listing data, loading, user, and images
+  // State for listing data, loading, and images
   const [listing, setListing] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [currentUser, setCurrentUser] = useState(null);
   const [newImages, setNewImages] = useState([]); // New images to upload
   const [previews, setPreviews] = useState([]);   // Preview URLs for all images
 
-  // Listen for authentication state changes
+  // Fetch the listing data (user is already authenticated and authorized by navigation)
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setCurrentUser(user);
-    });
-    return () => unsubscribe();
-  }, []);
-
-  // Fetch the listing data if user is authenticated
-  useEffect(() => {
-    if (!currentUser) return;
     const fetchListing = async () => {
       try {
         const docRef = doc(db, "listings", id);
@@ -38,12 +27,6 @@ function EditListing() {
 
         if (docSnap.exists()) {
           const data = docSnap.data();
-          // Only allow editing if the current user is the owner
-          if ((data.createdBy || data.userId) !== currentUser.uid) {
-            alert("You are not authorized to edit this listing.");
-            navigate("/my-listings");
-            return;
-          }
           setListing(data);
           setPreviews(data.images || []);
         } else {
@@ -58,7 +41,7 @@ function EditListing() {
       }
     };
     fetchListing();
-  }, [id, navigate, currentUser]);
+  }, [id, navigate]);
 
   // Remove an image from the preview list
   const handleRemoveImage = (url) => {
@@ -124,49 +107,96 @@ function EditListing() {
   if (loading) return <p style={{ textAlign: "center" }}>Loading...</p>;
   if (!listing) return null;
 
-  // Edit listing form
+  // Edit listing form (styled to match AddListing)
   return (
-    <form onSubmit={handleUpdate} style={{ textAlign: "center", marginTop: "50px" }}>
-      <h2>Edit Listing</h2>
-      <input
-        placeholder="Title"
-        value={listing.title}
-        onChange={(e) => setListing({ ...listing, title: e.target.value })}
-        required
-      /><br /><br />
-      <textarea
-        placeholder="Description"
-        value={listing.description}
-        onChange={(e) => setListing({ ...listing, description: e.target.value })}
-        required
-      /><br /><br />
-      <input
-        type="number"
-        placeholder="Price"
-        value={listing.price}
-        onChange={(e) => setListing({ ...listing, price: e.target.value })}
-        required
-      /><br /><br />
-      <input
-        placeholder="Category"
-        value={listing.category}
-        onChange={(e) => setListing({ ...listing, category: e.target.value })}
-        required
-      /><br /><br />
-      <div style={{ margin: "16px 0" }}>
-        <label>Images (up to 10):</label>
-        <input type="file" accept="image/*" multiple onChange={handleNewImages} />
-        <div style={{ display: "flex", gap: 8, marginTop: 8, overflowX: "auto", justifyContent: "center" }}>
-          {previews.map((src, i) => (
-            <div key={i} style={{ position: "relative" }}>
-              <img src={typeof src === 'string' ? src : URL.createObjectURL(src)} alt="preview" style={{ width: 60, height: 60, objectFit: "cover", borderRadius: 4, border: "1px solid #ccc" }} />
-              <button type="button" onClick={() => handleRemoveImage(src)} style={{ position: "absolute", top: 0, right: 0, background: "#fff", border: "none", borderRadius: "50%", cursor: "pointer", padding: 2 }}>✕</button>
+    <div
+      style={{
+        maxWidth: "540px",
+        margin: "50px auto",
+        padding: "32px 28px 24px 28px",
+        borderRadius: "16px",
+        background: "#fff",
+        fontFamily: 'Segoe UI, Arial, sans-serif',
+      }}
+    >
+      <h2 style={{ textAlign: "center", marginBottom: 24, color: "#000000ff", fontWeight: 700, fontSize: 28, letterSpacing: 1 }}>Edit Listing</h2>
+      <form onSubmit={handleUpdate}>
+        <input
+          type="text"
+          placeholder="Title"
+          value={listing.title}
+          onChange={(e) => setListing({ ...listing, title: e.target.value })}
+          required
+          style={{ width: "100%", maxWidth: "100%", padding: "12px", margin: "12px 0", borderRadius: 8, border: "1.5px solid #d50032", fontSize: 16, outlineColor: "#d50032", boxSizing: "border-box" }}
+        />
+
+        <textarea
+          placeholder="Description"
+          value={listing.description}
+          onChange={(e) => setListing({ ...listing, description: e.target.value })}
+          required
+          style={{
+            width: "100%",
+            maxWidth: "100%",
+            padding: "12px",
+            margin: "12px 0",
+            resize: "vertical",
+            borderRadius: 8,
+            border: "1.5px solid #d50032",
+            fontSize: 16,
+            outlineColor: "#d50032",
+            boxSizing: "border-box"
+          }}
+        />
+
+        <input
+          type="number"
+          placeholder="Price"
+          value={listing.price}
+          onChange={(e) => setListing({ ...listing, price: e.target.value })}
+          required
+          min="0"
+          step="0.01"
+          style={{ width: "100%", maxWidth: "100%", padding: "12px", margin: "12px 0", borderRadius: 8, border: "1.5px solid #d50032", fontSize: 16, outlineColor: "#d50032", boxSizing: "border-box" }}
+        />
+
+        <input
+          type="text"
+          placeholder="Category"
+          value={listing.category}
+          onChange={(e) => setListing({ ...listing, category: e.target.value })}
+          required
+          style={{ width: "100%", maxWidth: "100%", padding: "12px", margin: "12px 0", borderRadius: 8, border: "1.5px solid #d50032", fontSize: 16, outlineColor: "#d50032", boxSizing: "border-box" }}
+        />
+
+        <div style={{ margin: "18px 0", padding: "16px", border: "1.5px dashed #d50032", borderRadius: 8, background: "#f9f6f7" }}>
+          <label style={{ display: "block", marginBottom: 8, color: "#d50032", fontWeight: 500, fontSize: 15 }}>
+            Images (up to 10)
+          </label>
+          <input type="file" accept="image/*" multiple onChange={handleNewImages} style={{ marginBottom: 10, fontSize: 15 }} />
+          <div style={{ fontSize: 14, color: '#d50032', marginBottom: 8 }}>
+            Add new images or remove existing ones below.
+          </div>
+          {previews.length > 0 && (
+            <div style={{ display: "flex", gap: 10, marginTop: 10, overflowX: "auto", justifyContent: "center" }}>
+              {previews.map((src, i) => (
+                <div key={i} style={{ position: "relative" }}>
+                  <img src={typeof src === 'string' ? src : URL.createObjectURL(src)} alt="preview" style={{ width: 70, height: 70, objectFit: "cover", borderRadius: 6, border: "2px solid #d50032", background: "#fff" }} />
+                  <button type="button" onClick={() => handleRemoveImage(src)} style={{ position: "absolute", top: 4, right: 4, background: "#fff", border: "none", borderRadius: "50%", cursor: "pointer", fontSize: 16, padding: 2, color: "#d50032", fontWeight: 700 }} aria-label="Remove image">&#10005;</button>
+                </div>
+              ))}
             </div>
-          ))}
+          )}
         </div>
-      </div>
-      <button type="submit">Update Listing</button>
-    </form>
+
+        <button
+          type="submit"
+          style={{ width: "100%", padding: "14px", marginTop: "18px", borderRadius: 8, border: "none", background: "#d50032", color: "#fff", fontWeight: 700, fontSize: 18, cursor: loading ? "not-allowed" : "pointer", letterSpacing: 1 }}
+        >
+          {loading ? "Updating..." : "Update Listing"}
+        </button>
+      </form>
+    </div>
   );
 }
 

@@ -6,6 +6,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { auth } from "../services/firebase";
 import fetchListings from "../utils/fetchListings";
+import ListingCard from "../components/ListingCard";
 
 function Welcome() {
   // State for all listings, category filter, and loading indicator
@@ -61,14 +62,9 @@ function Welcome() {
       ) : listings.length === 0 ? (
         <p>No listings found.</p>
       ) : (
-        <div style={styles.listingContainer}>
+        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center" }}>
           {listings.map((listing) => (
-            <div key={listing.id} style={styles.card}>
-              <h3>{listing.title}</h3>
-              <p>{listing.description}</p>
-              <p><strong>${listing.price}</strong></p>
-              <small>Category: {listing.category}</small>
-            </div>
+            <ListingCard key={listing.id} listing={{ ...listing }} />
           ))}
         </div>
       )}
@@ -92,19 +88,6 @@ const styles = {
     padding: "10px",
     width: "200px",
     fontSize: "16px"
-  },
-  listingContainer: {
-    display: "flex",
-    flexWrap: "wrap",
-    justifyContent: "center"
-  },
-  card: {
-    border: "1px solid #ccc",
-    borderRadius: "8px",
-    padding: "10px",
-    margin: "10px",
-    width: "200px",
-    textAlign: "left"
   }
 };
 

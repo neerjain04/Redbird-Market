@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { db, auth, storage } from "../services/firebase";
 import { useNavigate } from "react-router-dom";
 import {
@@ -10,9 +10,8 @@ import {
 } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 
-/*
-This component allows users to add a new listing.
-*/
+// AddListing.jsx
+// Allows users to add a new marketplace listing with images, title, price, and category.
 function AddListing() {
   // Form state
   const [formData, setFormData] = useState({
@@ -23,8 +22,9 @@ function AddListing() {
   });
 
   // Image state
-  const [files, setFiles] = useState([]);
-  const [previews, setPreviews] = useState([]);
+  const [files, setFiles] = useState([]); // Selected image files
+  const [previews, setPreviews] = useState([]); // Preview URLs
+  const [error, setError] = useState(""); // Error message
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
@@ -35,15 +35,39 @@ function AddListing() {
     setFormData((prev) => ({ ...prev, [name]: value }));  
   };
 
-  // Handle file input changes
+  // Handle file input changes (add images incrementally)
   const handleFiles = (e) => {
+    setError("");
     const selected = Array.from(e.target.files || []);
-    if (selected.length > 10) {
-      alert("You can upload up to 10 images.");
+    if (files.length + selected.length > 10) {
+      setError("You can upload up to 10 images.");
       return;
     }
-    setFiles(selected);
-    setPreviews(selected.map(file => URL.createObjectURL(file)));
+    setFiles(prev => [...prev, ...selected]);
+    setPreviews(prev => [...prev, ...selected.map(file => URL.createObjectURL(file))]);
+  };
+
+  // Drag-and-drop support
+  const dropRef = useRef();
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setError("");
+    const dropped = Array.from(e.dataTransfer.files || []);
+    if (files.length + dropped.length > 10) {
+      setError("You can upload up to 10 images.");
+      return;
+    }
+    setFiles(prev => [...prev, ...dropped]);
+    setPreviews(prev => [...prev, ...dropped.map(file => URL.createObjectURL(file))]);
+  };
+  const handleDragOver = (e) => {
+    e.preventDefault();
+  };
+
+  // Remove an image from preview and files
+  const handleRemoveImage = (idx) => {
+    setFiles(files.filter((_, i) => i !== idx));
+    setPreviews(previews.filter((_, i) => i !== idx));
   };
 
   // Helper: upload images for a listing and return their download URLs
@@ -72,31 +96,32 @@ function AddListing() {
   // Handle form submission
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
 
     // Ensure user is logged in
     const user = auth.currentUser;
     if (!user) {
-      alert("You must be logged in to add a listing.");
+      setError("You must be logged in to add a listing.");
       return;
     }
 
     // Validate form data
     const { title, description, price, category } = formData;
     if (!title || !description || !price || !category) {
-      alert("Please fill out all fields.");
+      setError("Please fill out all fields.");
       return;
     }
 
     // Validate price
     const priceNum = Number(price);
     if (Number.isNaN(priceNum) || priceNum < 0) {
-      alert("Please enter a valid, non-negative price.");
+      setError("Please enter a valid, non-negative price.");
       return;
     }
 
     // Validate images
     if (files.length > 10) {
-      alert("You can upload up to 10 images.");
+      setError("You can upload up to 10 images.");
       return;
     }
 
@@ -124,13 +149,13 @@ function AddListing() {
         });
       }
 
+      // Success message
+      setError("");
       alert("Listing added successfully!");
-
-      // Navigate to your listings page.
-      navigate("/view-my-listings");
+      navigate("/my-listings");
     } catch (err) {
       console.error("Error adding listing:", err);
-      alert(err?.message || "Failed to add listing.");
+      setError(err?.message || "Failed to add listing.");
     } finally {
       setLoading(false);
     }
@@ -139,14 +164,15 @@ function AddListing() {
   return (
     <div
       style={{
-        maxWidth: "500px",
+        maxWidth: "540px",
         margin: "50px auto",
-        padding: "20px",
-        border: "1px solid #ccc",
-        borderRadius: "8px",
+        padding: "32px 28px 24px 28px",
+        borderRadius: "16px",
+        background: "#fff",
+        fontFamily: 'Segoe UI, Arial, sans-serif',
       }}
     >
-      <h2 style={{ textAlign: "center" }}>Add a New Listing</h2>
+      <h2 style={{ textAlign: "center", marginBottom: 24, color: "#000000ff", fontWeight: 700, fontSize: 28, letterSpacing: 1 }}>Add a New Listing</h2>
       <form onSubmit={handleSubmit}>
         <input
           type="text"
@@ -155,7 +181,7 @@ function AddListing() {
           value={formData.title}
           onChange={handleChange}
           required
-          style={{ width: "100%", padding: "10px", margin: "10px 0" }}
+          style={{ width: "100%", maxWidth: "100%", padding: "12px", margin: "12px 0", borderRadius: 8, border: "1.5px solid #d50032", fontSize: 16, outlineColor: "#d50032", boxSizing: "border-box" }}
         />
 
         <textarea
@@ -166,9 +192,15 @@ function AddListing() {
           required
           style={{
             width: "100%",
-            padding: "10px",
-            margin: "10px 0",
+            maxWidth: "100%",
+            padding: "12px",
+            margin: "12px 0",
             resize: "vertical",
+            borderRadius: 8,
+            border: "1.5px solid #d50032",
+            fontSize: 16,
+            outlineColor: "#d50032",
+            boxSizing: "border-box"
           }}
         />
 
@@ -181,7 +213,7 @@ function AddListing() {
           required
           min="0"
           step="0.01"
-          style={{ width: "100%", padding: "10px", margin: "10px 0" }}
+          style={{ width: "100%", maxWidth: "100%", padding: "12px", margin: "12px 0", borderRadius: 8, border: "1.5px solid #d50032", fontSize: 16, outlineColor: "#d50032", boxSizing: "border-box" }}
         />
 
         <input
@@ -191,11 +223,16 @@ function AddListing() {
           value={formData.category}
           onChange={handleChange}
           required
-          style={{ width: "100%", padding: "10px", margin: "10px 0" }}
+          style={{ width: "100%", maxWidth: "100%", padding: "12px", margin: "12px 0", borderRadius: 8, border: "1.5px solid #d50032", fontSize: 16, outlineColor: "#d50032", boxSizing: "border-box" }}
         />
 
-        <div style={{ margin: "10px 0" }}>
-          <label style={{ display: "block", marginBottom: 6 }}>
+        <div
+          style={{ margin: "18px 0", padding: "16px", border: "1.5px dashed #d50032", borderRadius: 8, background: "#f9f6f7" }}
+          ref={dropRef}
+          onDrop={handleDrop}
+          onDragOver={handleDragOver}
+        >
+          <label style={{ display: "block", marginBottom: 8, color: "#d50032", fontWeight: 500, fontSize: 15 }}>
             Images (up to 10)
           </label>
           <input
@@ -204,20 +241,36 @@ function AddListing() {
             multiple
             onChange={handleFiles}
             disabled={loading}
+            style={{ marginBottom: 10, fontSize: 15 }}
           />
+          <div style={{ fontSize: 14, color: '#d50032', marginBottom: 8 }}>
+            Drag and drop images here, or select one at a time.
+          </div>
           {previews.length > 0 && (
-            <div style={{ display: "flex", gap: 8, marginTop: 8, overflowX: "auto" }}>
+            <div style={{ display: "flex", gap: 10, marginTop: 10, overflowX: "auto" }}>
               {previews.map((src, i) => (
-                <img key={i} src={src} alt="preview" style={{ width: 60, height: 60, objectFit: "cover", borderRadius: 4, border: "1px solid #ccc" }} />
+                <div key={i} style={{ position: "relative" }}>
+                  <img src={src} alt="preview" style={{ width: 70, height: 70, objectFit: "cover", borderRadius: 6, border: "2px solid #d50032", background: "#fff" }} />
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveImage(i)}
+                    style={{ position: "absolute", top: 4, right: 4, background: "#fff", border: "none", borderRadius: "50%", cursor: "pointer", fontSize: 16, padding: 2, color: "#d50032", fontWeight: 700 }}
+                    aria-label="Remove image"
+                  >&#10005;</button>
+                </div>
               ))}
             </div>
           )}
         </div>
 
+        {error && (
+          <div style={{ color: "#d50032", margin: "12px 0", textAlign: "center", fontWeight: 500 }}>{error}</div>
+        )}
+
         <button
           type="submit"
           disabled={loading}
-          style={{ width: "100%", padding: "10px", marginTop: "10px" }}
+          style={{ width: "100%", padding: "14px", marginTop: "18px", borderRadius: 8, border: "none", background: "#d50032", color: "#fff", fontWeight: 700, fontSize: 18, cursor: loading ? "not-allowed" : "pointer", letterSpacing: 1 }}
         >
           {loading ? "Adding..." : "Add Listing"}
         </button>

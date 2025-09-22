@@ -13,6 +13,7 @@ function ListingDetails() {
   const [listing, setListing] = useState(null); // Listing data
   const [seller, setSeller] = useState(null);   // Seller info
   const [loading, setLoading] = useState(true); // Loading state
+  const [imgIndex, setImgIndex] = useState(0);  // Current image index
 
   // Fetch the listing and its seller info on mount
   useEffect(() => {
@@ -32,13 +33,107 @@ function ListingDetails() {
     fetchListing();
   }, [id]);
 
+  // Handlers for image navigation
+  const showPrev = () => {
+    if (!listing?.images) return;
+    setImgIndex((prev) => prev > 0 ? prev - 1 : listing.images.length - 1);
+  };
+  const showNext = () => {
+    if (!listing?.images) return;
+    setImgIndex((prev) => prev < listing.images.length - 1 ? prev + 1 : 0);
+  };
+  const selectImage = (i) => {
+    setImgIndex(i);
+  };
+
   if (loading) return <p>Loading...</p>;
   if (!listing) return <p>Listing not found.</p>;
 
-  // Render the full listing card with seller info
+  // Layout: images left, info right, recommendations below
   return (
-    <div style={{ display: "flex", justifyContent: "center", marginTop: 32 }}>
-      <ListingCard listing={{ ...listing, seller }} />
+    <div style={{ maxWidth: 1000, margin: '40px auto', padding: 24 }}>
+      <div style={{ display: 'flex', gap: 40 }}>
+        {/* Image gallery on the left */}
+        <div style={{ flex: '0 0 400px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          {listing.images && listing.images.length > 0 ? (
+            <>
+              <div style={{ position: 'relative', width: 360, height: 360, marginBottom: 16 }}>
+                <img
+                  src={listing.images[imgIndex]}
+                  alt={`listing-img-${imgIndex}`}
+                  style={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: 8, border: '1px solid #ccc', background: '#fafafa' }}
+                />
+                {/* Left arrow */}
+                {listing.images.length > 1 && (
+                  <button
+                    onClick={showPrev}
+                    style={{ position: 'absolute', top: '50%', left: 8, transform: 'translateY(-50%)', background: 'rgba(255,255,255,0.7)', border: 'none', borderRadius: '50%', width: 32, height: 32, cursor: 'pointer', fontWeight: 'bold', fontSize: 18 }}
+                    aria-label="Previous image"
+                  >&lt;</button>
+                )}
+                {/* Right arrow */}
+                {listing.images.length > 1 && (
+                  <button
+                    onClick={showNext}
+                    style={{ position: 'absolute', top: '50%', right: 8, transform: 'translateY(-50%)', background: 'rgba(255,255,255,0.7)', border: 'none', borderRadius: '50%', width: 32, height: 32, cursor: 'pointer', fontWeight: 'bold', fontSize: 18 }}
+                    aria-label="Next image"
+                  >&gt;</button>
+                )}
+              </div>
+              <div style={{ display: 'flex', gap: 8, overflowX: 'auto' }}>
+                {listing.images.map((img, i) => (
+                  <img
+                    key={i}
+                    src={img}
+                    alt={`thumb-${i}`}
+                    style={{ width: 60, height: 60, objectFit: 'cover', borderRadius: 4, border: imgIndex === i ? '2px solid #1a8917' : '1px solid #ccc', cursor: 'pointer', boxShadow: imgIndex === i ? '0 0 4px #1a8917' : 'none' }}
+                    onClick={() => selectImage(i)}
+                  />
+                ))}
+              </div>
+            </>
+          ) : (
+            <div style={{ width: 360, height: 360, background: '#eee', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <span>No images</span>
+            </div>
+          )}
+        </div>
+
+        {/* Listing info on the right */}
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-start' }}>
+          <h2 style={{ marginBottom: 8 }}>{listing.title}</h2>
+          <strong style={{ fontSize: 28, color: '#1a8917', marginBottom: 16 }}>${listing.price}</strong>
+          <div style={{ marginBottom: 16 }}>
+            <span style={{ fontWeight: 500 }}>Category:</span> {listing.category}
+          </div>
+          <div style={{ marginBottom: 24 }}>
+            <span style={{ fontWeight: 500 }}>Description:</span>
+            <p style={{ marginTop: 4, color: '#444' }}>{listing.description}</p>
+          </div>
+          {seller && (
+            <div style={{ marginBottom: 24, background: '#f8f8f8', padding: 12, borderRadius: 6 }}>
+              <div><span style={{ fontWeight: 500 }}>Seller:</span> {seller.name || 'Unknown'}</div>
+              <div style={{ fontSize: 13 }}>{seller.email}</div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Recommendations section */}
+      <div style={{ marginTop: 48 }}>
+        <h3>Other Recommendations</h3>
+        {/* Placeholder for recommended listings. You can fetch and display real recommendations here. */}
+        <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', marginTop: 16 }}>
+          {/* Example: show 3 placeholder cards */}
+          {[1,2,3].map(i => (
+            <div key={i} style={{ width: 220 }}>
+              <div style={{ width: 220, height: 140, background: '#eee', borderRadius: 8, marginBottom: 8 }} />
+              <div style={{ fontWeight: 500 }}>Recommended Listing {i}</div>
+              <div style={{ color: '#888', fontSize: 13 }}>Category</div>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

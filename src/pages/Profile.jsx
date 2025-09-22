@@ -29,32 +29,55 @@ function Profile() {
 
   if (!userData) return <p style={{ textAlign: "center" }}>Loading...</p>;
 
-  // Render user profile card
+
+  // Modern, spacious profile card
   return (
-    <div style={wrap}>
-      <div style={card}>
-        <img
-          src={userData.profilePic || "/default-avatar.png"}
-          alt="profile"
-          style={avatar}
-        />
-        <h2 style={{ margin: "10px 0 4px" }}>{userData.name}</h2>
-        <p style={{ margin: 0, color: "#555" }}>{userData.email}</p>
-        {userData.joinedAt?.toDate && (
-          <small style={{ margin: 10, color: "#777" }}>
-            Joined: {userData.joinedAt.toDate().toLocaleDateString()}
-          </small>
-        )}
-        <button style={btn} onClick={() => navigate("/edit-profile")}>Edit Profile</button>
+    <div style={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "80vh", background: "#f9f6f7" }}>
+      <div style={{
+        width: 520,
+        maxWidth: "96vw",
+        background: "#fff",
+        borderRadius: 20,
+        boxShadow: "0 4px 32px rgba(213,0,50,0.10)",
+        padding: "40px 36px 32px 36px",
+        textAlign: "center",
+        border: "2px solid #d50032"
+      }}>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+          <img
+            src={userData.profilePic || "/default-avatar.png"}
+            alt="profile"
+            style={{ width: 120, height: 120, borderRadius: "50%", objectFit: "cover", border: "3px solid #d50032", marginBottom: 18, background: "#fafafa" }}
+          />
+          <h2 style={{ margin: "0 0 8px 0", fontWeight: 700, fontSize: 28, color: "#d50032" }}>{userData.name}</h2>
+          <p style={{ margin: 0, color: "#444", fontSize: 17 }}>{userData.email}</p>
+          {userData.joinedAt?.toDate && (
+            <small style={{ margin: 12, color: "#777", fontSize: 15 }}>
+              Joined: {userData.joinedAt.toDate().toLocaleDateString()}
+            </small>
+          )}
+          <button
+            style={{
+              marginTop: 24,
+              padding: "12px 28px",
+              border: "none",
+              background: "#d50032",
+              color: "#fff",
+              borderRadius: 8,
+              fontWeight: 700,
+              fontSize: 18,
+              cursor: "pointer",
+              letterSpacing: 1,
+              boxShadow: "0 2px 8px rgba(213,0,50,0.08)"
+            }}
+            onClick={() => navigate("/edit-profile")}
+          >
+            Edit Profile
+          </button>
+        </div>
       </div>
     </div>
   );
 }
-
-// Inline styles for profile card
-const wrap = { display: "flex", justifyContent: "center", padding: "2rem" };
-const card = { border: "1px solid #ddd", borderRadius: 8, padding: 20, maxWidth: 420, textAlign: "center" };
-const avatar = { width: 96, height: 96, borderRadius: "50%", objectFit: "cover" };
-const btn = { marginTop: 16, padding: "10px 16px", border: "none", background: "#990000", color: "#fff", borderRadius: 6, cursor: "pointer" };
 
 export default Profile;
