@@ -3,13 +3,18 @@
 // Displays the full details of a single listing, including seller info and all images.
 
 import React, { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "../services/firebase";
-import ListingCard from "../components/ListingCard";
+import { startDirect } from "../utils/messageUtils";
+import { getAuth } from "firebase/auth";
+
 
 function ListingDetails() {
   const { id } = useParams(); // Listing ID from URL
+  const navigate = useNavigate(); // For navigation
+  const auth = getAuth();
+  const user = auth.currentUser; // Current logged-in user
   const [listing, setListing] = useState(null); // Listing data
   const [seller, setSeller] = useState(null);   // Seller info
   const [loading, setLoading] = useState(true); // Loading state
@@ -48,6 +53,18 @@ function ListingDetails() {
 
   if (loading) return <p>Loading...</p>;
   if (!listing) return <p>Listing not found.</p>;
+
+   const handleMessageSeller = async () => {
+
+    if (listing.createdBy === user.uid) {
+      alert("You can’t message yourself.");
+      return;
+    }
+
+    const chatId = await startDirect(user.uid, listing.createdBy, listing.id);
+    navigate(`/direct/${chatId}`);
+  };
+
 
   // Layout: images left, info right, recommendations below
   return (
@@ -99,7 +116,7 @@ function ListingDetails() {
           )}
         </div>
 
-        {/* Listing info on the right */}
+        {/* Listing info and message seller button on the right */}
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-start' }}>
           <h2 style={{ marginBottom: 8 }}>{listing.title}</h2>
           <strong style={{ fontSize: 28, color: '#1a8917', marginBottom: 16 }}>${listing.price}</strong>
@@ -116,6 +133,9 @@ function ListingDetails() {
               <div style={{ fontSize: 13 }}>{seller.email}</div>
             </div>
           )}
+          <button onClick={handleMessageSeller} style={{ alignSelf: 'flex-start', background: '#d50032', color: '#fff', border: 'none', borderRadius: 6, padding: '10px 24px', fontWeight: 600, fontSize: 16, cursor: 'pointer', marginTop: 8 }}>
+            Message Seller
+          </button>
         </div>
       </div>
 

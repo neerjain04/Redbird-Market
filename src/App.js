@@ -17,8 +17,9 @@ import Market from "./pages/Market";
 import AddListing from "./pages/AddListing";
 import ViewMyListings from "./pages/ViewMyListings";
 import EditListing from "./pages/EditListing";
-import ListingCard from "./components/ListingCard";
 import ListingDetails from "./pages/ListingDetails";
+import Messages from "./pages/Messages";
+import DirectPage from "./pages/DirectPage";
 
 // Firebase authentication imports
 import { auth } from "./services/firebase";
@@ -80,6 +81,12 @@ function App() {
 
         {/* View details for a specific listing (public) */}
         <Route path="/listing/:id" element={<ListingDetails />} />
+
+        {/* Messaging page, only accessible if logged in */}
+        <Route path="/direct" element={<Messages />} />
+
+        {/* Direct chat page for a specific conversation */}
+        <Route path="/direct/:threadId" element={<DirectPage />} />
       </Routes>
     </Router>
   );

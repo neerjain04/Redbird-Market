@@ -42,6 +42,7 @@ function Navbar() {
           <>
             <Link to="/add-listing" style={styles.link}>Add Listing</Link>
             <Link to="/my-listings" style={styles.link}>My Listings</Link>
+            <Link to="/direct" style={styles.link}>Messages</Link>
             <Link to="/profile" style={styles.link}>Profile</Link>
           </>
         )}

@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Top-level "messages" collection (each doc = a conversation thread)
+    match /messages/{threadId} {
+      allow read, update, delete: if request.auth != null
+        && request.auth.uid in resource.data.participants;
+      allow create: if request.auth != null;
+
+      // Subcollection: direct messages inside each thread
+      match /direct/{messageId} {
+        // Only participants can read
+        allow read: if request.auth != null
+          && request.auth.uid in get(/databases/$(database)/documents/messages/$(threadId)).data.participants;
+
+        // Only participants can send messages
+        allow create: if request.auth != null
+          && request.auth.uid in get(/databases/$(database)/documents/messages/$(threadId)).data.participants
+          && request.resource.data.senderId == request.auth.uid;
+
+        // Prevent edits/deletes (optional — keeps history immutable)
+        allow update, delete: if false;
+      }
+    }
+  }
+}
