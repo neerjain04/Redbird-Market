@@ -1,60 +1,105 @@
-
-// Market.jsx
-// Displays all listings in the marketplace, including seller info for each listing.
-
 import React, { useEffect, useState } from "react";
 import fetchListings from "../utils/fetchListings";
-import { db } from "../services/firebase";
-import { doc, getDoc } from "firebase/firestore";
 import ListingCard from "../components/ListingCard";
 
-function Market() {
-  // State for all listings, loading indicator, and seller info lookup
-  const [listings, setListings] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [sellerInfo, setSellerInfo] = useState({});
+// Market.jsx
+// Displays the main marketplace with filters and a grid of listing cards.
 
-  // Fetch all listings and their seller info on mount
+function Market() {
+  // State for listings, filter options, and search
+  const [listings, setListings] = useState([]);
+  const [filters, setFilters] = useState({
+    category: "",
+    minPrice: "",
+    maxPrice: "",
+  });
+  const [search, setSearch] = useState(""); // Search bar state
+  const [allListings, setAllListings] = useState([]); // For client-side search
+
+  // Fetch listings whenever filters change
   useEffect(() => {
     const loadListings = async () => {
-      const data = await fetchListings();
+      const data = await fetchListings({
+        category: filters.category || null,
+        minPrice: filters.minPrice ? Number(filters.minPrice) : null,
+        maxPrice: filters.maxPrice ? Number(filters.maxPrice) : null,
+      });
       setListings(data);
-
-      // Fetch seller info for each listing (from users collection)
-      const info = {};
-      await Promise.all(
-        data.map(async (listing) => {
-          if (listing.createdBy && !info[listing.createdBy]) {
-            try {
-              const snap = await getDoc(doc(db, "users", listing.createdBy));
-              if (snap.exists()) {
-                info[listing.createdBy] = snap.data();
-              }
-            } catch {}
-          }
-        })
-      );
-      setSellerInfo(info);
-      setLoading(false);
+      setAllListings(data); // Save unfiltered for search
     };
     loadListings();
-  }, []);
+  }, [filters]);
 
-  // Render all listings in a grid, with seller info
+  // Filter listings by search (title only, case-insensitive)
+  const filteredListings = search
+    ? allListings.filter((l) =>
+        l.title && l.title.toLowerCase().includes(search.toLowerCase())
+      )
+    : listings;
+
   return (
-    <div style={{ padding: "2rem", textAlign: "center" }}>
-      <h1>Marketplace</h1>
-      {loading ? (
-        <p>Loading listings...</p>
-      ) : listings.length === 0 ? (
-        <p>No listings found.</p>
-      ) : (
-        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center" }}>
-          {listings.map((listing) => (
-            <ListingCard key={listing.id} listing={{ ...listing, seller: sellerInfo[listing.createdBy] }} />
-          ))}
-        </div>
-      )}
+    <div style={{ maxWidth: 1200, margin: '40px auto', padding: 24, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+      <h1 style={{ color: '#d50032', fontWeight: 700, fontSize: 36, marginBottom: 24, textAlign: 'center' }}>Marketplace</h1>
+
+      {/* Search bar */}
+      <input
+        type="text"
+        placeholder="Search by title..."
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        style={{
+          marginBottom: 18,
+          padding: '10px 18px',
+          borderRadius: 8,
+          border: '1.5px solid #d50032',
+          fontSize: 17,
+          width: 340,
+          outline: 'none',
+          textAlign: 'center',
+        }}
+      />
+
+      {/* Filters section */}
+      <div style={{ marginBottom: 28, display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center' }}>
+        <select
+          value={filters.category}
+          onChange={(e) => setFilters((f) => ({ ...f, category: e.target.value }))}
+          style={{ padding: '8px 16px', borderRadius: 6, border: '1.5px solid #d50032', fontSize: 16 }}
+        >
+          <option value="">All Categories</option>
+          <option value="Electronics">Electronics</option>
+          <option value="Furniture">Furniture</option>
+          <option value="Books">Books</option>
+          <option value="Clothing">Clothing</option>
+        </select>
+
+        <input
+          type="number"
+          placeholder="Min Price"
+          value={filters.minPrice}
+          onChange={(e) => setFilters((f) => ({ ...f, minPrice: e.target.value }))}
+          style={{ padding: '8px 12px', borderRadius: 6, border: '1.5px solid #d50032', fontSize: 16 }}
+        />
+
+        <input
+          type="number"
+          placeholder="Max Price"
+          value={filters.maxPrice}
+          onChange={(e) => setFilters((f) => ({ ...f, maxPrice: e.target.value }))}
+          style={{ padding: '8px 12px', borderRadius: 6, border: '1.5px solid #d50032', fontSize: 16 }}
+        />
+      </div>
+
+      {/* Listings grid */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, justifyContent: 'center', width: '100%' }}>
+        {filteredListings.length === 0 ? (
+          <div style={{ color: '#888', fontSize: 20, marginTop: 40 }}>No listings found.</div>
+        ) : (
+          filteredListings.map((listing) => (
+            <ListingCard key={listing.id} listing={listing} />
+          ))
+        )}
+      </div>
     </div>
   );
 }
