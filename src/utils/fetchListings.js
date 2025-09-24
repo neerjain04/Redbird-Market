@@ -31,8 +31,10 @@ export default async function fetchListings(filters = {}) {
   }
 
   // Order results (default: newest first)
+  // Support both field and direction (e.g., { orderBy: 'price', orderDir: 'asc' })
   if (filters.orderBy) {
-    q = query(q, ...conditions, orderBy(filters.orderBy, "desc"));
+    const dir = filters.orderDir || "desc";
+    q = query(q, ...conditions, orderBy(filters.orderBy, dir));
   } else {
     q = query(q, ...conditions, orderBy("createdAt", "desc"));
   }

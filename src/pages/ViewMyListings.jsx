@@ -8,14 +8,32 @@ import { useNavigate } from "react-router-dom";
 import { auth, db } from "../services/firebase";
 import fetchListings from "../utils/fetchListings";
 import ListingCard from "../components/ListingCard";
+import ListingFilters from "../components/ListingFilters";
 import { deleteDoc, doc } from "firebase/firestore";
 
 function ViewMyListings() {
   const [myListings, setMyListings] = useState([]); // User's listings
   const [loading, setLoading] = useState(true);    // Loading state
+  const [filters, setFilters] = useState({ category: "", minPrice: "", maxPrice: "" });
+  const [search, setSearch] = useState("");
+  const [sort, setSort] = useState("newest");
+  const [allListings, setAllListings] = useState([]); // For client-side search
   const navigate = useNavigate();
 
-  // Fetch all listings created by the current user
+  // Map sort option to Firestore orderBy/orderDir
+  const getSortParams = () => {
+    switch (sort) {
+      case "priceLow":
+        return { orderBy: "price", orderDir: "asc" };
+      case "priceHigh":
+        return { orderBy: "price", orderDir: "desc" };
+      case "newest":
+      default:
+        return { orderBy: "createdAt", orderDir: "desc" };
+    }
+  };
+
+  // Fetch all listings created by the current user, with filters/sort
   useEffect(() => {
     const loadMyListings = async () => {
       const user = auth.currentUser;
@@ -23,14 +41,28 @@ function ViewMyListings() {
         alert("You must be logged in to view your listings.");
         return navigate("/login");
       }
-
-  // Fetch only listings created by the current user
-  const listings = await fetchListings({ userId: user.uid });
-  setMyListings(listings);
-  setLoading(false);
+      const sortParams = getSortParams();
+      // Fetch only listings created by the current user, with filters
+      const listings = await fetchListings({
+        userId: user.uid,
+        category: filters.category || null,
+        minPrice: filters.minPrice ? Number(filters.minPrice) : null,
+        maxPrice: filters.maxPrice ? Number(filters.maxPrice) : null,
+        ...sortParams,
+      });
+      setMyListings(listings);
+      setAllListings(listings);
+      setLoading(false);
     };
     loadMyListings();
-  }, [navigate]);
+  }, [navigate, filters, sort]);
+
+  // Filter listings by search (title only, case-insensitive)
+  const filteredListings = search
+    ? allListings.filter((l) =>
+        l.title && l.title.toLowerCase().includes(search.toLowerCase())
+      )
+    : myListings;
 
   // Delete a listing by ID
   const handleDelete = async (id) => {
@@ -47,15 +79,25 @@ function ViewMyListings() {
 
   if (loading) return <p style={{ textAlign: "center" }}>Loading your listings...</p>;
 
-  // Render user's listings with edit and delete options
+  // Render user's listings with edit and delete options, plus filters/search/sort
   return (
     <div style={{ padding: "2rem" }}>
-      <h2>Your Listings</h2>
-      {myListings.length === 0 ? (
+  <h1 style={{ color: '#d50032', fontWeight: 700, fontSize: 36, marginBottom: 24, textAlign: 'center' }}>Your Listings</h1>
+      <ListingFilters
+        filters={filters}
+        setFilters={setFilters}
+        search={search}
+        setSearch={setSearch}
+        sort={sort}
+        setSort={setSort}
+        showSearch={true}
+        showSort={true}
+      />
+      {filteredListings.length === 0 ? (
         <p>No listings found.</p>
       ) : (
         <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center" }}>
-          {myListings.map((listing) => (
+          {filteredListings.map((listing) => (
             <div key={listing.id} style={{ marginBottom: 32, display: "flex", flexDirection: "column", alignItems: "center" }}>
               <ListingCard listing={listing} />
               <div style={{
@@ -109,6 +151,7 @@ function ViewMyListings() {
       )}
     </div>
   );
+      
 }
 
 export default ViewMyListings;

@@ -6,29 +6,59 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { auth } from "../services/firebase";
 import fetchListings from "../utils/fetchListings";
+
 import ListingCard from "../components/ListingCard";
+import ListingFilters from "../components/ListingFilters";
 
 function Welcome() {
-  // State for all listings, category filter, and loading indicator
+  // State for all listings, filters, search, sort, and loading
   const [listings, setListings] = useState([]);
-  const [categoryFilter, setCategoryFilter] = useState("");
+  const [filters, setFilters] = useState({ category: "", minPrice: "", maxPrice: "" });
+  const [search, setSearch] = useState("");
+  const [sort, setSort] = useState("newest");
+  const [allListings, setAllListings] = useState([]);
   const [loading, setLoading] = useState(true);
   const user = auth.currentUser;
   const navigate = useNavigate();
 
-  // Fetch all listings, optionally filtered by category
+  // Map sort option to Firestore orderBy/orderDir
+  const getSortParams = () => {
+    switch (sort) {
+      case "priceLow":
+        return { orderBy: "price", orderDir: "asc" };
+      case "priceHigh":
+        return { orderBy: "price", orderDir: "desc" };
+      case "newest":
+      default:
+        return { orderBy: "createdAt", orderDir: "desc" };
+    }
+  };
+
+  // Fetch all listings, with filters and sort
   useEffect(() => {
     const loadListings = async () => {
-      const data = await fetchListings(
-        categoryFilter ? { category: categoryFilter } : {}
-      );
+      const sortParams = getSortParams();
+      const data = await fetchListings({
+        category: filters.category || null,
+        minPrice: filters.minPrice ? Number(filters.minPrice) : null,
+        maxPrice: filters.maxPrice ? Number(filters.maxPrice) : null,
+        ...sortParams,
+      });
       setListings(data);
+      setAllListings(data);
       setLoading(false);
     };
     loadListings();
-  }, [categoryFilter]);
+  }, [filters, sort]);
 
-  // Render welcome, login/signup, filter, and listing cards
+  // Filter listings by search (title only, case-insensitive)
+  const filteredListings = search
+    ? allListings.filter((l) =>
+        l.title && l.title.toLowerCase().includes(search.toLowerCase())
+      )
+    : listings;
+
+  // Render welcome, login/signup, filters, and listing cards
   return (
     <div style={{ textAlign: "center", padding: "2rem" }}>
       <h1>Welcome to Redbird Market</h1>
@@ -45,25 +75,26 @@ function Welcome() {
         </div>
       )}
 
-      {/* Category filter input */}
-      <div style={{ marginBottom: "1rem" }}>
-        <input
-          type="text"
-          placeholder="Filter by category"
-          value={categoryFilter}
-          onChange={(e) => setCategoryFilter(e.target.value)}
-          style={styles.input}
-        />
-      </div>
+      {/* Reusable ListingFilters component for guests */}
+      <ListingFilters
+        filters={filters}
+        setFilters={setFilters}
+        search={search}
+        setSearch={setSearch}
+        sort={sort}
+        setSort={setSort}
+        showSearch={true}
+        showSort={true}
+      />
 
-      {/* Show all listings, filtered by category */}
+      {/* Show all listings, filtered by search/category/price/sort */}
       {loading ? (
         <p>Loading listings...</p>
-      ) : listings.length === 0 ? (
+      ) : filteredListings.length === 0 ? (
         <p>No listings found.</p>
       ) : (
         <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center" }}>
-          {listings.map((listing) => (
+          {filteredListings.map((listing) => (
             <ListingCard key={listing.id} listing={{ ...listing }} />
           ))}
         </div>

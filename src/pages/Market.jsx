@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from "react";
 import fetchListings from "../utils/fetchListings";
 import ListingCard from "../components/ListingCard";
+import ListingFilters from "../components/ListingFilters";
 
 // Market.jsx
 // Displays the main marketplace with filters and a grid of listing cards.
 
 function Market() {
-  // State for listings, filter options, and search
+  // State for listings, filter options, search, and sort
   const [listings, setListings] = useState([]);
   const [filters, setFilters] = useState({
     category: "",
@@ -15,20 +16,36 @@ function Market() {
   });
   const [search, setSearch] = useState(""); // Search bar state
   const [allListings, setAllListings] = useState([]); // For client-side search
+  const [sort, setSort] = useState("newest"); // Sort option
 
-  // Fetch listings whenever filters change
+  // Map sort option to Firestore orderBy/orderDir
+  const getSortParams = () => {
+    switch (sort) {
+      case "priceLow":
+        return { orderBy: "price", orderDir: "asc" };
+      case "priceHigh":
+        return { orderBy: "price", orderDir: "desc" };
+      case "newest":
+      default:
+        return { orderBy: "createdAt", orderDir: "desc" };
+    }
+  };
+
+  // Fetch listings whenever filters or sort change
   useEffect(() => {
     const loadListings = async () => {
+      const sortParams = getSortParams();
       const data = await fetchListings({
         category: filters.category || null,
         minPrice: filters.minPrice ? Number(filters.minPrice) : null,
         maxPrice: filters.maxPrice ? Number(filters.maxPrice) : null,
+        ...sortParams,
       });
       setListings(data);
       setAllListings(data); // Save unfiltered for search
     };
     loadListings();
-  }, [filters]);
+  }, [filters, sort]);
 
   // Filter listings by search (title only, case-insensitive)
   const filteredListings = search
@@ -37,58 +54,22 @@ function Market() {
       )
     : listings;
 
+
   return (
     <div style={{ maxWidth: 1200, margin: '40px auto', padding: 24, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
       <h1 style={{ color: '#d50032', fontWeight: 700, fontSize: 36, marginBottom: 24, textAlign: 'center' }}>Marketplace</h1>
 
-      {/* Search bar */}
-      <input
-        type="text"
-        placeholder="Search by title..."
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        style={{
-          marginBottom: 18,
-          padding: '10px 18px',
-          borderRadius: 8,
-          border: '1.5px solid #d50032',
-          fontSize: 17,
-          width: 340,
-          outline: 'none',
-          textAlign: 'center',
-        }}
+      {/* Reusable ListingFilters component */}
+      <ListingFilters
+        filters={filters}
+        setFilters={setFilters}
+        search={search}
+        setSearch={setSearch}
+        sort={sort}
+        setSort={setSort}
+        showSearch={true}
+        showSort={true}
       />
-
-      {/* Filters section */}
-      <div style={{ marginBottom: 28, display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center' }}>
-        <select
-          value={filters.category}
-          onChange={(e) => setFilters((f) => ({ ...f, category: e.target.value }))}
-          style={{ padding: '8px 16px', borderRadius: 6, border: '1.5px solid #d50032', fontSize: 16 }}
-        >
-          <option value="">All Categories</option>
-          <option value="Electronics">Electronics</option>
-          <option value="Furniture">Furniture</option>
-          <option value="Books">Books</option>
-          <option value="Clothing">Clothing</option>
-        </select>
-
-        <input
-          type="number"
-          placeholder="Min Price"
-          value={filters.minPrice}
-          onChange={(e) => setFilters((f) => ({ ...f, minPrice: e.target.value }))}
-          style={{ padding: '8px 12px', borderRadius: 6, border: '1.5px solid #d50032', fontSize: 16 }}
-        />
-
-        <input
-          type="number"
-          placeholder="Max Price"
-          value={filters.maxPrice}
-          onChange={(e) => setFilters((f) => ({ ...f, maxPrice: e.target.value }))}
-          style={{ padding: '8px 12px', borderRadius: 6, border: '1.5px solid #d50032', fontSize: 16 }}
-        />
-      </div>
 
       {/* Listings grid */}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, justifyContent: 'center', width: '100%' }}>
