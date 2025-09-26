@@ -3,8 +3,10 @@
 
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { doc, getDoc } from "firebase/firestore";
+// Remove direct Firestore imports for user fetching
 import { db } from "../services/firebase";
+import { doc, getDoc } from "firebase/firestore";
+import { getSellerByListingId } from "../utils/userUtils";
 import { startDirect } from "../utils/messageUtils";
 import { getAuth } from "firebase/auth";
 import MeetingTimeButton from "../components/MeetingTimeButton";
@@ -23,17 +25,17 @@ function ListingDetails() {
 
   // Fetch the listing and its seller info on mount
   useEffect(() => {
+    // Onboarding: fetch listing and seller using utility for reliability/readability
     const fetchListing = async () => {
-      const docRef = doc(db, "listings", id);
-      const docSnap = await getDoc(docRef);
+      // Onboarding: use Firestore modular API for reliability
+      const listingRef = doc(db, "listings", id);
+      const docSnap = await getDoc(listingRef);
       if (docSnap.exists()) {
         const data = docSnap.data();
         setListing({ ...data, id });
-        if (data.createdBy) {
-          const sellerRef = doc(db, "users", data.createdBy);
-          const sellerSnap = await getDoc(sellerRef);
-          if (sellerSnap.exists()) setSeller({ ...sellerSnap.data(), id: sellerSnap.id });
-        }
+        // Use utility to fetch seller details
+        const sellerObj = await getSellerByListingId(id);
+        setSeller(sellerObj);
       }
       setLoading(false);
     };
@@ -129,6 +131,7 @@ function ListingDetails() {
             <span style={{ fontWeight: 500 }}>Description:</span>
             <p style={{ marginTop: 4, color: '#444' }}>{listing.description}</p>
           </div>
+          {/* Seller info: always fetched via utility for reliability */}
           {seller && (
             <div style={{ marginBottom: 24, background: '#f8f8f8', padding: 12, borderRadius: 6 }}>
               <div><span style={{ fontWeight: 500 }}>Seller:</span> {seller.name || 'Unknown'}</div>
@@ -138,29 +141,38 @@ function ListingDetails() {
           {/* Only show message/invite if not the seller */}
           {user && listing.createdBy !== user.uid && (
             <>
+              {/* Message Seller button: always uses seller info from utility */}
               <button onClick={handleMessageSeller} style={{ alignSelf: 'flex-start', background: '#d50032', color: '#fff', border: 'none', borderRadius: 6, padding: '10px 24px', fontWeight: 600, fontSize: 16, cursor: 'pointer', marginTop: 8 }}>
                 Message Seller
               </button>
-              {/* MeetingTimeButton under Message Seller */}
+              {/* MeetingTimeButton: schedules meet and sends notification, always uses utility for user info */}
               <div style={{ marginTop: 10 }}>
-                <MeetingTimeButton onSubmit={async ({ date, time }) => {
-                  if (!seller || !user) {
-                    alert("Seller or user not loaded. Please try again later.");
-                    return;
-                  }
-                  const recipientId = seller.id || seller.uid;
-                  if (!recipientId) {
-                    alert("Seller ID is missing. Cannot send invite.");
-                    return;
-                  }
-                  await sendInviteNotification({
-                    recipientId,
-                    senderId: user.uid,
-                    date,
-                    time,
-                    message: `Invite to meet for listing: ${listing.title}`
-                  });
-                  alert(`Invite sent to seller for ${date} at ${time}`);
+                <MeetingTimeButton label="Schedule Meet" onSubmit={async ({ date, time }) => {
+                  // Onboarding: prompt for location, validate
+                  const location = prompt("Enter location for the meet (e.g. Milner Library)");
+                  if (!location) return alert("Location is required.");
+                  // Save event to Firestore
+                  await import("../utils/calendarUtils").then(({ addCalendarEvent }) =>
+                    addCalendarEvent({
+                      listingId: listing.id,
+                      buyerId: user.uid,
+                      sellerId: seller?.id, // Always use seller from utility
+                      date,
+                      time,
+                      location,
+                      title: `Meetup for listing ${listing.title}`
+                    })
+                  );
+                  // Notify buyer
+                    sendInviteNotification({
+                      recipientId: seller?.id,
+                      senderId: user.uid,
+                      date,
+                      time,
+                      message: `Meet scheduled for ${date} at ${time} at ${location}`,
+                      location
+                    });
+                  alert(`Meet scheduled for ${date} at ${time} at ${location}`);
                 }} />
               </div>
             </>

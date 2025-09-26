@@ -25,11 +25,11 @@ export async function sendNotification({ recipientId, senderId, type = "general"
 }
 
 /**
- * Send a meeting invite notification to a user (legacy, invite-specific).
- * @param {Object} invite - { recipientId, senderId, date, time, message }
+ * Send a meeting invite notification to a user (invite-specific).
+ * @param {Object} invite - { recipientId, senderId, date, time, message, location }
  * @returns {Promise<string>} notificationId
  */
-export async function sendInviteNotification({ recipientId, senderId, date, time, message }) {
+export async function sendInviteNotification({ recipientId, senderId, date, time, message, location }) {
   return sendNotification({
     recipientId,
     senderId,
@@ -38,6 +38,7 @@ export async function sendInviteNotification({ recipientId, senderId, date, time
     message,
     date,
     time,
+    category: location,
     status: "pending"
   });
 }

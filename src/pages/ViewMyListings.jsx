@@ -93,8 +93,9 @@ function ViewMyListings() {
         showSearch={true}
         showSort={true}
       />
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, justifyContent: 'center', width: '100%' }}>
       {filteredListings.length === 0 ? (
-        <p>No listings found.</p>
+        <div style={{ color: '#888', fontSize: 20, marginTop: 40 }}>No listings found.</div>
       ) : (
         <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center" }}>
           {filteredListings.map((listing) => (
@@ -149,6 +150,7 @@ function ViewMyListings() {
           ))}
         </div>
       )}
+    </div>
     </div>
   );
       

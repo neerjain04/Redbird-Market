@@ -3,7 +3,8 @@
 
 import React, { useEffect, useState } from "react";
 import { auth, db, storage } from "../services/firebase";
-import { doc, getDoc, setDoc, updateDoc, serverTimestamp } from "firebase/firestore";
+import { doc, setDoc, updateDoc, serverTimestamp } from "firebase/firestore";
+import { getUserById } from "../utils/userUtils";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { useNavigate } from "react-router-dom";
 
@@ -19,12 +20,12 @@ function EditProfile() {
     const load = async () => {
       const u = auth.currentUser;
       if (!u) return navigate("/login");
-      const refDoc = doc(db, "users", u.uid);
-      const snap = await getDoc(refDoc);
-      if (snap.exists()) {
-        setName(snap.data().name || "");
+      const userObj = await getUserById(u.uid);
+      if (userObj) {
+        setName(userObj.name || "");
       } else {
         // If user doc doesn't exist, create it
+        const refDoc = doc(db, "users", u.uid);
         await setDoc(refDoc, {
           name: u.displayName || "",
           email: u.email,

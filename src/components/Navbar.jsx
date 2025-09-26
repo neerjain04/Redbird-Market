@@ -21,7 +21,7 @@ function Navbar() {
     }
   };
 
-  // Navigates to the market if logged in, otherwise home
+  // Navigates to the market if logged in, otherwise welcome page
   const goToProfile = () => {
     if (user) {
       navigate("/market");
@@ -44,6 +44,7 @@ function Navbar() {
             <Link to="/my-listings" style={styles.link}>My Listings</Link>
             <Link to="/direct" style={styles.link}>Messages</Link>
             <Link to="/notifications" style={styles.link}>Notifications</Link>
+            <Link to="/calendar" style={styles.link}>Calendar</Link>
             <Link to="/profile" style={styles.link}>Profile</Link>
           </>
         )}

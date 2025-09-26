@@ -56,7 +56,6 @@ function Login() {
         });
       }
 
-      alert(`Welcome, ${user.email}`);
       navigate("/market");
 
     } catch (error) {

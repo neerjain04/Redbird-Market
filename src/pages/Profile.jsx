@@ -3,8 +3,8 @@
 // Displays the current user's profile information and allows navigation to edit profile.
 
 import React, { useEffect, useState } from "react";
-import { auth, db } from "../services/firebase";
-import { doc, getDoc } from "firebase/firestore";
+import { auth } from "../services/firebase";
+import { getUserById } from "../utils/userUtils";
 import { useNavigate } from "react-router-dom";
 
 function Profile() {
@@ -17,9 +17,8 @@ function Profile() {
     const load = async () => {
       const user = auth.currentUser;
       if (!user) return navigate("/login");
-      const snap = await getDoc(doc(db, "users", user.uid));
-      if (snap.exists()) setUserData(snap.data());
-      else setUserData({ name: user.displayName || "New User", email: user.email });
+      const userObj = await getUserById(user.uid);
+      setUserData(userObj || { name: user.displayName || "New User", email: user.email });
     };
     load();
     // Poll for profile updates every 3 seconds

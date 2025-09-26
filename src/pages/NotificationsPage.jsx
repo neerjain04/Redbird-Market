@@ -4,7 +4,7 @@ import { collection, query, where, onSnapshot, orderBy } from "firebase/firestor
 import { db } from "../services/firebase";
 import { sendNotification } from "../utils/notifications";
 import NotificationCard from "../components/NotificationCard";
-import useSenderProfiles from "../hooks/useSenderProfiles";
+import { getUserById } from "../utils/userUtils";
 
 // Utility to group notifications by senderId and type
 function groupNotifications(notifications) {
@@ -91,9 +91,19 @@ function NotificationsPage() {
     return () => unsub();
   }, [user]);
 
-  // Get unique senderIds from notifications
-  const senderIds = [...new Set(notifications.map(n => n.senderId).filter(Boolean))];
-  const senders = useSenderProfiles(senderIds);
+  // Get sender profiles using userUtils
+  const [senders, setSenders] = useState({});
+  useEffect(() => {
+    async function fetchSenders() {
+      const senderIds = [...new Set(notifications.map(n => n.senderId).filter(Boolean))];
+      const profiles = {};
+      for (const id of senderIds) {
+        profiles[id] = await getUserById(id);
+      }
+      setSenders(profiles);
+    }
+    if (notifications.length > 0) fetchSenders();
+  }, [notifications]);
 
   // Group notifications by senderId and type
   const grouped = groupNotifications(notifications);

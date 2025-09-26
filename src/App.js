@@ -21,6 +21,7 @@ import ListingDetails from "./pages/ListingDetails";
 import Messages from "./pages/Messages";
 import DirectPage from "./pages/DirectPage";
 import NotificationsPage from "./pages/NotificationsPage";
+import CalendarPage from "./pages/CalendarPage";
 
 // Firebase authentication imports
 import { auth } from "./services/firebase";
@@ -57,19 +58,19 @@ function App() {
         <Route path="/" element={<Welcome />} />
 
         {/* Profile page, requires user prop */}
-        <Route path="/profile" element={<Profile user={user} />} />
+        <Route path="/profile" element={user ? <Profile user={user} /> : <Navigate to="/login" />} />
 
         {/* Edit profile, only accessible if logged in */}
         <Route path="/edit-profile" element={user ? <EditProfile user={user} /> : <Navigate to="/login" />} />
 
         {/* Login page, redirect to market if already logged in */}
-        <Route path="/login" element={!user ? <Login /> : <Navigate to="/market" />} />
+        <Route path="/login" element={<Login />} />
 
         {/* Signup page, redirect to login if already logged in */}
-        <Route path="/signup" element={!user ? <Signup /> : <Navigate to="/login" />} />
+        <Route path="/signup" element={<Signup />} />
 
         {/* Marketplace page, public */}
-        <Route path="/market" element={<Market />} />
+        <Route path="/market" element={user ? <Market /> : <Navigate to="/login" />} />
 
         {/* Add listing, only accessible if logged in */}
         <Route path="/add-listing" element={user ? <AddListing /> : <Navigate to="/login" />} />
@@ -80,17 +81,20 @@ function App() {
         {/* Edit a specific listing, only accessible if logged in */}
         <Route path="/edit-listing/:id" element={user ? <EditListing /> : <Navigate to="/login" />} />
 
-        {/* View details for a specific listing (public) */}
-        <Route path="/listing/:id" element={<ListingDetails />} />
+        {/* View details for a specific listing */}
+        <Route path="/listing/:id" element={user ? <ListingDetails /> : <Navigate to="/login" />} />
 
         {/* Messaging page, only accessible if logged in */}
-        <Route path="/direct" element={<Messages />} />
+        <Route path="/direct" element={user ? <Messages /> : <Navigate to="/login" />} />
 
         {/* Direct chat page for a specific conversation */}
-        <Route path="/direct/:threadId" element={<DirectPage />} />
+        <Route path="/direct/:threadId" element={user ? <DirectPage /> : <Navigate to="/login" />} />
 
         {/* Notifications page for invites and responses */}
-        <Route path="/notifications" element={<NotificationsPage />} />
+        <Route path="/notifications" element={user ? <NotificationsPage /> : <Navigate to="/login" />} />
+
+        {/* Calendar page, only accessible if logged in */}
+        <Route path="/calendar" element={user ? <CalendarPage /> : <Navigate to="/login" />} />
       </Routes>
     </Router>
   );

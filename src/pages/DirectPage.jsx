@@ -1,39 +1,32 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import {
-  collection,
-  addDoc,
-  query,
-  orderBy,
-  onSnapshot,
-  serverTimestamp,
-  doc,
-  updateDoc,
-} from "firebase/firestore";
+import { collection, addDoc, query, orderBy, onSnapshot, serverTimestamp, doc, updateDoc } from "firebase/firestore";
 import { db, auth } from "../services/firebase";
 import MeetingTimeButton from "../components/MeetingTimeButton";
+import { getUserById } from "../utils/userUtils";
 
 function DirectPage() {
   const { threadId } = useParams();
   const [directs, setDirects] = useState([]);
   const [text, setText] = useState("");
-  const [otherUser, setOtherUser] = useState(null);
+  const [seller, setSeller] = useState(null);
   const user = auth.currentUser;
 
-  // Fetch other user's info
+  // Fetch seller's info using userUtils for reliability/readability
   useEffect(() => {
-    const fetchOtherUser = async () => {
-      const threadSnap = await import("firebase/firestore").then(firestore => firestore.getDoc(firestore.doc(db, "messages", threadId)));
+    const fetchSeller = async () => {
+      const threadRef = doc(db, "messages", threadId);
+      const threadSnap = await import("firebase/firestore").then(firestore => firestore.getDoc(threadRef));
       if (threadSnap.exists()) {
         const data = threadSnap.data();
-        const otherUid = (data.participants || []).find(uid => uid !== user.uid);
-        if (otherUid) {
-          const userSnap = await import("firebase/firestore").then(firestore => firestore.getDoc(firestore.doc(db, "users", otherUid)));
-          if (userSnap.exists()) setOtherUser(userSnap.data());
+        const sellerUid = (data.participants || []).find(uid => uid !== user.uid);
+        if (sellerUid) {
+          const sellerObj = await getUserById(sellerUid);
+          setSeller(sellerObj);
         }
       }
     };
-    if (user && threadId) fetchOtherUser();
+    if (user && threadId) fetchSeller();
   }, [user, threadId]);
 
   // Listen for messages
@@ -71,9 +64,9 @@ function DirectPage() {
   return (
     <div style={{ maxWidth: 700, margin: '40px auto', padding: 24 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 18, marginBottom: 24 }}>
-        <img src={otherUser?.profilePic || '/default-avatar.png'} alt="avatar" style={{ width: 60, height: 60, borderRadius: '50%', objectFit: 'cover', border: '2px solid #d50032', background: '#fafafa' }} />
+  <img src={seller?.profilePic || '/default-avatar.png'} alt="avatar" style={{ width: 60, height: 60, borderRadius: '50%', objectFit: 'cover', border: '2px solid #d50032', background: '#fafafa' }} />
         <div>
-          <div style={{ color: '#d50032', fontWeight: 700, fontSize: 24 }}>{otherUser?.name || 'User'}</div>
+          <div style={{ color: '#d50032', fontWeight: 700, fontSize: 24 }}>{seller?.name || 'Seller'}</div>
         </div>
       </div>
       <div style={{ background: '#fff', borderRadius: 12, boxShadow: '0 2px 8px #0001', padding: 24, minHeight: 350, maxHeight: 400, overflowY: 'auto', marginBottom: 18, display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -100,7 +93,7 @@ function DirectPage() {
                 {isOtherUser && (
                   <div style={{ width: 24, height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     {showAvatar ? (
-                      <img src={otherUser?.profilePic || '/default-avatar.png'} alt="avatar" style={{ width: 24, height: 24, borderRadius: '50%', objectFit: 'cover', border: '1.5px solid #d50032', background: '#fafafa' }} />
+                      <img src={seller?.profilePic || '/default-avatar.png'} alt="avatar" style={{ width: 24, height: 24, borderRadius: '50%', objectFit: 'cover', border: '1.5px solid #d50032', background: '#fafafa' }} />
                     ) : null}
                   </div>
                 )}
@@ -133,10 +126,35 @@ function DirectPage() {
           style={{ flex: 1, padding: '12px 16px', borderRadius: 8, border: '1px solid #ccc', fontSize: 16 }}
         />
   {/* MeetingTimeButton next to Send button */}
-  <MeetingTimeButton onSubmit={({ date, time }) => {
-          // You can handle the invite logic here (e.g., show a toast, call an API, etc.)
-          alert(`Invite to meet on ${date} at ${time}`);
-        }} />
+  <MeetingTimeButton label="Schedule Meet" onSubmit={async ({ date, time }) => {
+    // Onboarding: prompt for location, validate
+    const location = prompt("Enter location for the meet (e.g. Milner Library)");
+    if (!location) return alert("Location is required.");
+    // Save event to Firestore
+    await import("../utils/calendarUtils").then(({ addCalendarEvent }) =>
+      addCalendarEvent({
+        listingId: threadId,
+        buyerId: user.uid,
+        sellerId: seller?.id, // Always use seller from utility
+        date,
+        time,
+        location,
+        title: `Meetup for chat ${threadId}`
+      })
+    );
+    // Notify seller
+    await import("../utils/notifications").then(({ sendInviteNotification }) =>
+      sendInviteNotification({
+        recipientId: seller?.id,
+        senderId: user.uid,
+        date,
+        time,
+        message: `Meet scheduled for ${date} at ${time} at ${location}`,
+        location
+      })
+    );
+    alert(`Meet scheduled for ${date} at ${time} at ${location}`);
+  }} />
         <button type="submit" style={{ background: '#d50032', color: '#fff', border: 'none', borderRadius: 8, padding: '0 28px', fontWeight: 600, fontSize: 16, cursor: 'pointer' }}>
           Send
         </button>
