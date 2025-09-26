@@ -15,16 +15,18 @@ export default async function fetchListings(filters = {}) {
   let q = collection(db, "listings");
   const conditions = [];
 
+  // Filter by createdBy (creator) if provided
+  if (filters.userId) {
+    conditions.push(where("createdBy", "==", filters.userId));
+  }
   // Filter by category if provided
   if (filters.category) {
     conditions.push(where("category", "==", filters.category));
   }
-
   // Filter by minimum price if provided
   if (filters.minPrice) {
     conditions.push(where("price", ">=", filters.minPrice));
   }
-
   // Filter by maximum price if provided
   if (filters.maxPrice) {
     conditions.push(where("price", "<=", filters.maxPrice));

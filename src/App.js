@@ -20,6 +20,7 @@ import EditListing from "./pages/EditListing";
 import ListingDetails from "./pages/ListingDetails";
 import Messages from "./pages/Messages";
 import DirectPage from "./pages/DirectPage";
+import NotificationsPage from "./pages/NotificationsPage";
 
 // Firebase authentication imports
 import { auth } from "./services/firebase";
@@ -87,6 +88,9 @@ function App() {
 
         {/* Direct chat page for a specific conversation */}
         <Route path="/direct/:threadId" element={<DirectPage />} />
+
+        {/* Notifications page for invites and responses */}
+        <Route path="/notifications" element={<NotificationsPage />} />
       </Routes>
     </Router>
   );

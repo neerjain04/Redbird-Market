@@ -1,4 +1,3 @@
-
 // ListingDetails.jsx
 // Displays the full details of a single listing, including seller info and all images.
 
@@ -8,6 +7,8 @@ import { doc, getDoc } from "firebase/firestore";
 import { db } from "../services/firebase";
 import { startDirect } from "../utils/messageUtils";
 import { getAuth } from "firebase/auth";
+import MeetingTimeButton from "../components/MeetingTimeButton";
+import { sendInviteNotification } from "../utils/notifications";
 
 
 function ListingDetails() {
@@ -29,8 +30,9 @@ function ListingDetails() {
         const data = docSnap.data();
         setListing({ ...data, id });
         if (data.createdBy) {
-          const sellerSnap = await getDoc(doc(db, "users", data.createdBy));
-          if (sellerSnap.exists()) setSeller(sellerSnap.data());
+          const sellerRef = doc(db, "users", data.createdBy);
+          const sellerSnap = await getDoc(sellerRef);
+          if (sellerSnap.exists()) setSeller({ ...sellerSnap.data(), id: sellerSnap.id });
         }
       }
       setLoading(false);
@@ -133,9 +135,36 @@ function ListingDetails() {
               <div style={{ fontSize: 13 }}>{seller.email}</div>
             </div>
           )}
-          <button onClick={handleMessageSeller} style={{ alignSelf: 'flex-start', background: '#d50032', color: '#fff', border: 'none', borderRadius: 6, padding: '10px 24px', fontWeight: 600, fontSize: 16, cursor: 'pointer', marginTop: 8 }}>
-            Message Seller
-          </button>
+          {/* Only show message/invite if not the seller */}
+          {user && listing.createdBy !== user.uid && (
+            <>
+              <button onClick={handleMessageSeller} style={{ alignSelf: 'flex-start', background: '#d50032', color: '#fff', border: 'none', borderRadius: 6, padding: '10px 24px', fontWeight: 600, fontSize: 16, cursor: 'pointer', marginTop: 8 }}>
+                Message Seller
+              </button>
+              {/* MeetingTimeButton under Message Seller */}
+              <div style={{ marginTop: 10 }}>
+                <MeetingTimeButton onSubmit={async ({ date, time }) => {
+                  if (!seller || !user) {
+                    alert("Seller or user not loaded. Please try again later.");
+                    return;
+                  }
+                  const recipientId = seller.id || seller.uid;
+                  if (!recipientId) {
+                    alert("Seller ID is missing. Cannot send invite.");
+                    return;
+                  }
+                  await sendInviteNotification({
+                    recipientId,
+                    senderId: user.uid,
+                    date,
+                    time,
+                    message: `Invite to meet for listing: ${listing.title}`
+                  });
+                  alert(`Invite sent to seller for ${date} at ${time}`);
+                }} />
+              </div>
+            </>
+          )}
         </div>
       </div>
 

@@ -11,7 +11,7 @@ import {
   updateDoc,
 } from "firebase/firestore";
 import { db, auth } from "../services/firebase";
-
+import MeetingTimeButton from "../components/MeetingTimeButton";
 
 function DirectPage() {
   const { threadId } = useParams();
@@ -132,6 +132,11 @@ function DirectPage() {
           onChange={(e) => setText(e.target.value)}
           style={{ flex: 1, padding: '12px 16px', borderRadius: 8, border: '1px solid #ccc', fontSize: 16 }}
         />
+  {/* MeetingTimeButton next to Send button */}
+  <MeetingTimeButton onSubmit={({ date, time }) => {
+          // You can handle the invite logic here (e.g., show a toast, call an API, etc.)
+          alert(`Invite to meet on ${date} at ${time}`);
+        }} />
         <button type="submit" style={{ background: '#d50032', color: '#fff', border: 'none', borderRadius: 8, padding: '0 28px', fontWeight: 600, fontSize: 16, cursor: 'pointer' }}>
           Send
         </button>
