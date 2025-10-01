@@ -65,7 +65,12 @@ function CalendarCard({ event }) {
       </div>
       {/* Map on the right */}
       <div style={{ flex: '0 0 220px', height: 180, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '0 12px 12px 0', background: '#eee', margin: '0 20px 0 0' }}>
-        <MapComponent center={mapCenter} width={200} height={140} />
+        <MapComponent
+          center={event.location?.lat && event.location?.lng ? { lat: event.location.lat, lng: event.location.lng } : mapCenter}
+          marker={event.location?.lat && event.location?.lng ? { lat: event.location.lat, lng: event.location.lng } : undefined}
+          width={200}
+          height={140}
+        />
       </div>
     </div>
   );
