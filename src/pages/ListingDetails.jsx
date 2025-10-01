@@ -10,10 +10,15 @@ import { getSellerByListingId } from "../utils/userUtils";
 import { startDirect } from "../utils/messageUtils";
 import { getAuth } from "firebase/auth";
 import MeetingTimeButton from "../components/MeetingTimeButton";
+import GeocodeComponent from "../components/GeocodeComponent";
+import MapComponent from "../components/MapComponent";
 import { sendInviteNotification } from "../utils/notifications";
 
 
 function ListingDetails() {
+  // Location selection state
+  const [selectedLocation, setSelectedLocation] = useState(null); // { address, lat, lng }
+  const [mapCenter, setMapCenter] = useState({ lat: 40.508, lng: -88.991 });
   const { id } = useParams(); // Listing ID from URL
   const navigate = useNavigate(); // For navigation
   const auth = getAuth();
@@ -147,33 +152,25 @@ function ListingDetails() {
               </button>
               {/* MeetingTimeButton: schedules meet and sends notification, always uses utility for user info */}
               <div style={{ marginTop: 10 }}>
-                <MeetingTimeButton label="Schedule Meet" onSubmit={async ({ date, time }) => {
-                  // Onboarding: prompt for location, validate
-                  const location = prompt("Enter location for the meet (e.g. Milner Library)");
-                  if (!location) return alert("Location is required.");
-                  // Save event to Firestore
-                  await import("../utils/calendarUtils").then(({ addCalendarEvent }) =>
-                    addCalendarEvent({
-                      listingId: listing.id,
-                      buyerId: user.uid,
-                      sellerId: seller?.id, // Always use seller from utility
-                      date,
-                      time,
-                      location,
-                      title: `Meetup for listing ${listing.title}`
-                    })
-                  );
-                  // Notify buyer
+                <MeetingTimeButton
+                  label="Schedule Meet"
+                  onSubmit={async ({ date, time }) => {
+                    if (!selectedLocation) {
+                      alert("Please select a meeting location (search or click on the map).");
+                      return;
+                    }
+                    const { address, lat, lng } = selectedLocation;
                     sendInviteNotification({
                       recipientId: seller?.id,
                       senderId: user.uid,
                       date,
                       time,
-                      message: `Meet scheduled for ${date} at ${time} at ${location}`,
-                      location
+                      message: `Meet scheduled for ${date} at ${time} at ${address}`,
+                      location: { address, lat, lng }
                     });
-                  alert(`Meet scheduled for ${date} at ${time} at ${location}`);
-                }} />
+                    alert(`Meet scheduled for ${date} at ${time} at ${address}`);
+                  }}
+                />
               </div>
             </>
           )}

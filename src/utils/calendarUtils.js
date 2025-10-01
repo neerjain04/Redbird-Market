@@ -11,6 +11,7 @@ export async function addCalendarEvent({ listingId, buyerId, sellerId, date, tim
     time,
     location,
     title,
+    status: "accepted",
     createdAt: serverTimestamp(),
   });
   return ref.id;
@@ -18,14 +19,26 @@ export async function addCalendarEvent({ listingId, buyerId, sellerId, date, tim
 
 // Fetch calendar events for a user
 export async function fetchUserCalendarEvents(userId) {
-  const q = query(
+  // Firestore does not support $or queries, so run two queries and merge
+  const buyerQ = query(
     collection(db, "calendarEvents"),
-    where("$or", "in", [
-      ["buyerId", "==", userId],
-      ["sellerId", "==", userId]
-    ]),
+    where("buyerId", "==", userId),
     orderBy("createdAt", "desc")
   );
-  const snap = await getDocs(q);
-  return snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+  const sellerQ = query(
+    collection(db, "calendarEvents"),
+    where("sellerId", "==", userId),
+    orderBy("createdAt", "desc")
+  );
+  const [buyerSnap, sellerSnap] = await Promise.all([getDocs(buyerQ), getDocs(sellerQ)]);
+  const events = [
+    ...buyerSnap.docs.map(doc => ({ id: doc.id, ...doc.data() })),
+    ...sellerSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }))
+  ];
+  // Remove duplicates (if any)
+  const uniqueEvents = Object.values(events.reduce((acc, ev) => {
+    acc[ev.id] = ev;
+    return acc;
+  }, {}));
+  return uniqueEvents;
 }

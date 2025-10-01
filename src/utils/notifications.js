@@ -9,7 +9,7 @@ import { collection, addDoc, serverTimestamp } from "firebase/firestore";
  * @param {Object} notification - { recipientId, senderId, type, title, message, date, time, status }
  * @returns {Promise<string>} notificationId
  */
-export async function sendNotification({ recipientId, senderId, type = "general", title, message, date, time, status = "unread" }) {
+export async function sendNotification({ recipientId, senderId, type = "general", title, message, date, time, location = null, status = "unread" }) {
   const ref = await addDoc(collection(db, "notifications"), {
     recipientId,
     senderId,
@@ -18,6 +18,7 @@ export async function sendNotification({ recipientId, senderId, type = "general"
     message,
     date,
     time,
+    location,
     status,
     createdAt: serverTimestamp(),
   });
@@ -38,7 +39,7 @@ export async function sendInviteNotification({ recipientId, senderId, date, time
     message,
     date,
     time,
-    category: location,
+    location,
     status: "pending"
   });
 }

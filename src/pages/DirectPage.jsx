@@ -3,9 +3,14 @@ import { useParams } from "react-router-dom";
 import { collection, addDoc, query, orderBy, onSnapshot, serverTimestamp, doc, updateDoc } from "firebase/firestore";
 import { db, auth } from "../services/firebase";
 import MeetingTimeButton from "../components/MeetingTimeButton";
+import GeocodeComponent from "../components/GeocodeComponent";
+import MapComponent from "../components/MapComponent";
 import { getUserById } from "../utils/userUtils";
 
 function DirectPage() {
+  // Location selection state
+  const [selectedLocation, setSelectedLocation] = useState(null); // { address, lat, lng }
+  const [mapCenter, setMapCenter] = useState({ lat: 40.508, lng: -88.991 });
   const { threadId } = useParams();
   const [directs, setDirects] = useState([]);
   const [text, setText] = useState("");
@@ -117,47 +122,40 @@ function DirectPage() {
           })
         )}
       </div>
-      <form onSubmit={handleSend} style={{ display: 'flex', gap: 10 }}>
-        <input
-          type="text"
-          placeholder="Type a message..."
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          style={{ flex: 1, padding: '12px 16px', borderRadius: 8, border: '1px solid #ccc', fontSize: 16 }}
-        />
-  {/* MeetingTimeButton next to Send button */}
-  <MeetingTimeButton label="Schedule Meet" onSubmit={async ({ date, time }) => {
-    // Onboarding: prompt for location, validate
-    const location = prompt("Enter location for the meet (e.g. Milner Library)");
-    if (!location) return alert("Location is required.");
-    // Save event to Firestore
-    await import("../utils/calendarUtils").then(({ addCalendarEvent }) =>
-      addCalendarEvent({
-        listingId: threadId,
-        buyerId: user.uid,
-        sellerId: seller?.id, // Always use seller from utility
-        date,
-        time,
-        location,
-        title: `Meetup for chat ${threadId}`
-      })
-    );
-    // Notify seller
-    await import("../utils/notifications").then(({ sendInviteNotification }) =>
-      sendInviteNotification({
-        recipientId: seller?.id,
-        senderId: user.uid,
-        date,
-        time,
-        message: `Meet scheduled for ${date} at ${time} at ${location}`,
-        location
-      })
-    );
-    alert(`Meet scheduled for ${date} at ${time} at ${location}`);
-  }} />
-        <button type="submit" style={{ background: '#d50032', color: '#fff', border: 'none', borderRadius: 8, padding: '0 28px', fontWeight: 600, fontSize: 16, cursor: 'pointer' }}>
-          Send
-        </button>
+      <form onSubmit={handleSend} style={{ display: 'flex', gap: 10, flexDirection: 'column' }}>
+        <div style={{ display: 'flex', gap: 10 }}>
+          <input
+            type="text"
+            placeholder="Type a message..."
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            style={{ flex: 1, padding: '12px 16px', borderRadius: 8, border: '1px solid #ccc', fontSize: 16 }}
+          />
+          <MeetingTimeButton
+            label="Schedule Meet"
+            onSubmit={async ({ date, time }) => {
+              if (!selectedLocation) {
+                alert("Please select a meeting location (search or click on the map).");
+                return;
+              }
+              const { address, lat, lng } = selectedLocation;
+              await import("../utils/notifications").then(({ sendInviteNotification }) =>
+                sendInviteNotification({
+                  recipientId: seller?.id,
+                  senderId: user.uid,
+                  date,
+                  time,
+                  message: `Meet scheduled for ${date} at ${time} at ${address}`,
+                  location: { address, lat, lng }
+                })
+              );
+              alert(`Meet invite sent for ${date} at ${time} at ${address}`);
+            }}
+          />
+          <button type="submit" style={{ background: '#d50032', color: '#fff', border: 'none', borderRadius: 8, padding: '0 28px', fontWeight: 600, fontSize: 16, cursor: 'pointer' }}>
+            Send
+          </button>
+        </div>
       </form>
     </div>
   );

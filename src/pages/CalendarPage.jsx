@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from "react";
 import { auth, db } from "../services/firebase";
-import { collection, query, where, orderBy, onSnapshot, addDoc, serverTimestamp } from "firebase/firestore";
+// Remove direct Firestore imports for event fetching
 import Calendar from "react-calendar";
 import { GoogleMap, Marker, useJsApiLoader } from "@react-google-maps/api";
+import { fetchUserCalendarEvents } from "../utils/calendarUtils";
+import CalendarCard from "../components/CalendarCard";
 
 // CalendarPage: Shows user's scheduled events and lets them view details for each day
 function CalendarPage() {
@@ -11,27 +13,21 @@ function CalendarPage() {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Load events for the current user (buyer or seller)
+  // Load events for the current user (buyer or seller) using calendarUtils
   useEffect(() => {
-    if (!user) return;
-    const q = query(
-      collection(db, "calendarEvents"),
-      where("$or", "in", [
-        ["buyerId", "==", user.uid],
-        ["sellerId", "==", user.uid]
-      ]),
-      orderBy("createdAt", "desc")
-    );
-    const unsub = onSnapshot(q, (snap) => {
-      setEvents(snap.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+    async function loadEvents() {
+      if (!user) return;
+      setLoading(true);
+      const userEvents = await fetchUserCalendarEvents(user.uid);
+      setEvents(userEvents);
       setLoading(false);
-    });
-    return () => unsub();
+    }
+    loadEvents();
   }, [user]);
 
-  // Filter events for selected date
+  // Filter events for selected date and only show accepted
   const dateStr = selectedDate.toISOString().slice(0, 10);
-  const dayEvents = events.filter(e => e.date === dateStr);
+  const dayEvents = events.filter(e => e.date === dateStr && e.status === 'accepted');
 
   // Google Maps loader
   const { isLoaded } = useJsApiLoader({
@@ -50,25 +46,10 @@ function CalendarPage() {
           <div style={{ color: '#888', fontSize: 16 }}>No events scheduled.</div>
         ) : (
           dayEvents.map(event => (
-            <div key={event.id} style={{ background: '#fff', borderRadius: 10, boxShadow: '0 2px 8px #0001', padding: 18, marginBottom: 18 }}>
-              <div style={{ fontWeight: 700, fontSize: 18 }}>{event.title}</div>
-              <div style={{ fontSize: 15, color: '#444' }}>Time: {event.time}</div>
-              <div style={{ fontSize: 15, color: '#444' }}>Location: {event.location}</div>
-              {/* Google Map for location */}
-              {isLoaded && (
-                <div style={{ marginTop: 12 }}>
-                  <GoogleMap
-                    mapContainerStyle={{ width: '100%', height: '180px', borderRadius: 8 }}
-                    center={{ lat: 40.508, lng: -88.991 }} // Placeholder: Milner Library
-                    zoom={15}
-                  >
-                    <Marker position={{ lat: 40.508, lng: -88.991 }} />
-                  </GoogleMap>
-                </div>
-              )}
-            </div>
+            <CalendarCard key={event.id} event={event} />
           ))
         )}
+
       </div>
     </div>
   );

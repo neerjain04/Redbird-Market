@@ -20,17 +20,16 @@ function groupNotifications(notifications) {
 // Helper: Determines if the current user can respond to a notification
 // Determines if the current user can respond to a notification
 function canRespondToNotification(note, user, justSuggestedId) {
+  // Only allow responses if not accepted
+  if (note.status === 'accepted') return false;
   const isInvite = note.type === 'invite';
   const isInviteResponse = note.type === 'invite-response';
   const isPending = note.status === 'pending';
   const isSuggested = note.status === 'suggested';
-  // If status is 'suggested', only the recipient (not the sender) can respond
   if (isSuggested) {
-    // Sender of the resuggestion should never see buttons
     if (user.uid === note.senderId) return false;
     return note.recipientId === user.uid && note.id !== justSuggestedId;
   }
-  // For 'pending', allow response as before
   return ((isInvite && isPending) || (isInviteResponse && isPending && note.recipientId === user.uid)) && note.id !== justSuggestedId;
 }
 
@@ -152,6 +151,7 @@ function NotificationsPage() {
                         setResponse={setResponse}
                         canRespond={canRespond}
                         handleAccept={async (note) => {
+                          // Mark as accepted and notify sender
                           await sendNotification({
                             recipientId: note.senderId,
                             senderId: user.uid,
@@ -163,6 +163,18 @@ function NotificationsPage() {
                             status: 'accepted',
                           });
                           await updateInviteStatus(note.id, 'accepted');
+                          // Add calendar event for both users
+                          await import("../utils/calendarUtils").then(({ addCalendarEvent }) =>
+                            addCalendarEvent({
+                              listingId: note.listingId || '',
+                              buyerId: note.senderId,
+                              sellerId: user.uid,
+                              date: note.date,
+                              time: note.time,
+                              location: note.location || '',
+                              title: note.title || 'Meetup'
+                            })
+                          );
                           handleNotificationAction({ setNotifications, setRespondingId, setJustSuggestedId, setResponse, note }, 'accepted');
                         }}
                         handleReject={async (note) => {
