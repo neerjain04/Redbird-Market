@@ -9,7 +9,7 @@ import { doc, getDoc } from "firebase/firestore";
 import { getSellerByListingId } from "../utils/userUtils";
 import { startDirect } from "../utils/messageUtils";
 import { getAuth } from "firebase/auth";
-import MeetingTimeButton from "../components/MeetingTimeButton";
+import ScheduleMeetButton from "../components/ScheduleMeetButton";
 import GeocodeComponent from "../components/GeocodeComponent";
 import MapComponent from "../components/MapComponent";
 import { sendInviteNotification } from "../utils/notifications";
@@ -152,24 +152,9 @@ function ListingDetails() {
               </button>
               {/* MeetingTimeButton: schedules meet and sends notification, always uses utility for user info */}
               <div style={{ marginTop: 10 }}>
-                <MeetingTimeButton
-                  label="Schedule Meet"
-                  onSubmit={async ({ date, time }) => {
-                    if (!selectedLocation) {
-                      alert("Please select a meeting location (search or click on the map).");
-                      return;
-                    }
-                    const { address, lat, lng } = selectedLocation;
-                    sendInviteNotification({
-                      recipientId: seller?.id,
-                      senderId: user.uid,
-                      date,
-                      time,
-                      message: `Meet scheduled for ${date} at ${time} at ${address}`,
-                      location: { address, lat, lng }
-                    });
-                    alert(`Meet scheduled for ${date} at ${time} at ${address}`);
-                  }}
+                <ScheduleMeetButton
+                  recipientId={seller?.id}
+                  recipientName={seller?.name}
                 />
               </div>
             </>

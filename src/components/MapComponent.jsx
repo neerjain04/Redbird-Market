@@ -4,14 +4,14 @@ import { GoogleMap, Marker, useJsApiLoader } from "@react-google-maps/api";
 /**
  * MapComponent
  * Props:
- * - center: { lat, lng } (default: Milner Library)
+ * - center: { lat, lng } (default: Illinois State University)
  * - marker: { lat, lng } (default: center)
  * - width: CSS width (default: 200)
  * - height: CSS height (default: 140)
  * - zoom: number (default: 15)
  */
 function MapComponent({
-  center = { lat: 40.508, lng: -88.991 },
+  center = { lat: 40.51076, lng: -88.99346 },
   marker = null,
   width = 200,
   height = 140,
@@ -22,7 +22,6 @@ function MapComponent({
   const { isLoaded } = useJsApiLoader({
     googleMapsApiKey: process.env.REACT_APP_GOOGLE_MAPS_API_KEY || "",
   });
-  console.log("Google Maps Key:", process.env.REACT_APP_GOOGLE_MAPS_API_KEY);
   return (
     <div style={{ width, height, borderRadius: 8, background: '#eee', ...style }}>
       {isLoaded && (

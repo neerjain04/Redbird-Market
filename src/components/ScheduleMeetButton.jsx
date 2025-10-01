@@ -1,30 +1,30 @@
+
 import React, { useState } from "react";
 import GeocodeComponent from "./GeocodeComponent";
 import MapComponent from "./MapComponent";
 import buildingList from "../data/buildingList";
+import { auth } from "../services/firebase";
 
 /**
- * MeetingTimeButton
- * Generic button for sending or suggesting a meeting time.
+ * ScheduleMeetButton
+ * Handles all meeting scheduling logic, including modal, validation, and sending notifications.
  * Props:
- *   label: string (button label, e.g. "Send Invite" or "Suggest New Time")
- *   onSubmit: function({ date, time }) (called after submit)
- *   initialDate: string (optional, pre-fill date)
- *   initialTime: string (optional, pre-fill time)
+ *   recipientId: string (user id to send invite to)
+ *   recipientName: string (for display)
  *   style: object (optional, for custom button styling)
  */
 
-function MeetingTimeButton({ label = "Send Invite", onSubmit, initialDate = "", initialTime = "", style, open: forceOpen, onCancel }) {
+function ScheduleMeetButton({ recipientId, recipientName, style, open: forceOpen, onCancel }) {
   const [open, setOpen] = useState(!!forceOpen);
-  const [date, setDate] = useState(initialDate);
-  const [time, setTime] = useState(initialTime);
+  const [date, setDate] = useState("");
+  const [time, setTime] = useState("");
   const [error, setError] = useState("");
-  // Location selection state
   const [selectedLocation, setSelectedLocation] = useState(null); // { address, lat, lng }
   const [mapCenter, setMapCenter] = useState({ lat: 40.508, lng: -88.991 });
   const [selectedBuilding, setSelectedBuilding] = useState("");
+  const user = auth.currentUser;
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!date || !time) {
       setError("Please select a date and time.");
       return;
@@ -35,9 +35,22 @@ function MeetingTimeButton({ label = "Send Invite", onSubmit, initialDate = "", 
     }
     setError("");
     setOpen(false);
-    if (onSubmit) onSubmit({ date, time, location: selectedLocation });
-    setDate(initialDate);
-    setTime(initialTime);
+    // Send notification here
+    const { address, lat, lng } = selectedLocation;
+    const message = `Meet scheduled for ${date} at ${time} at ${address}`;
+    await import("../utils/notifications").then(({ sendInviteNotification }) =>
+      sendInviteNotification({
+        recipientId,
+        senderId: user.uid,
+        date,
+        time,
+        message,
+        location: { address, lat, lng }
+      })
+    );
+    alert(`Meet invite sent for ${date} at ${time} at ${address}`);
+    setDate("");
+    setTime("");
     setSelectedLocation(null);
     setMapCenter({ lat: 40.508, lng: -88.991 });
   };
@@ -63,7 +76,7 @@ function MeetingTimeButton({ label = "Send Invite", onSubmit, initialDate = "", 
           onMouseOver={e => e.currentTarget.style.background = '#b71c1c'}
           onMouseOut={e => e.currentTarget.style.background = '#d50032'}
         >
-          {label}
+          Schedule Meet
         </button>
       )}
       {open && (
@@ -72,10 +85,10 @@ function MeetingTimeButton({ label = "Send Invite", onSubmit, initialDate = "", 
           background: 'rgba(0,0,0,0.18)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center'
         }}>
           <div style={{
-            background: '#fff', borderRadius: 12, padding: 32, minWidth: 420, minHeight: 540, boxShadow: '0 4px 32px rgba(0,0,0,0.13)',
-            display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 18
+            background: '#fff', borderRadius: 12, padding: 32, minWidth: 700, minHeight: 540, boxShadow: '0 4px 32px rgba(0,0,0,0.13)',
+            display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 18, boxSizing: 'border-box'
           }}>
-            <h3 style={{ color: '#d50032', marginBottom: 8 }}>{label}</h3>
+            <h3 style={{ color: '#d50032', marginBottom: 8 }}>Schedule Meet</h3>
             <input
               type="date"
               value={date}
@@ -133,10 +146,9 @@ function MeetingTimeButton({ label = "Send Invite", onSubmit, initialDate = "", 
                   <MapComponent
                     center={mapCenter}
                     marker={selectedLocation ? { lat: selectedLocation.lat, lng: selectedLocation.lng } : mapCenter}
-                    width={'100%'}
-                    height={'100%'}
+                    width={260}
+                    height={260}
                     zoom={15}
-                    style={{ flex: 1, height: '100%' }}
                     onClick={e => {
                       if (e && e.latLng) {
                         const lat = e.latLng.lat();
@@ -160,7 +172,7 @@ function MeetingTimeButton({ label = "Send Invite", onSubmit, initialDate = "", 
                   fontSize: 15, cursor: 'pointer'
                 }}
               >
-                {label}
+                Schedule Meet
               </button>
               <button
                 onClick={() => {
@@ -179,4 +191,4 @@ function MeetingTimeButton({ label = "Send Invite", onSubmit, initialDate = "", 
   );
 }
 
-export default MeetingTimeButton;
+export default ScheduleMeetButton;

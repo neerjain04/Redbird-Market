@@ -1,5 +1,5 @@
 import React from "react";
-import MeetingTimeButton from "./MeetingTimeButton";
+import MeetingTimeButton from "./ScheduleMeetButton";
 
 const NotificationCard = ({ note, senders, user, respondingId, setRespondingId, response, setResponse, handleAccept, handleReject, handleSuggest, canRespond }) => {
   const isInvite = note.type === 'invite';
@@ -15,11 +15,14 @@ const NotificationCard = ({ note, senders, user, respondingId, setRespondingId, 
         )}
       </div>
       <div style={{ fontSize: 15, marginBottom: 4 }}>
-        Suggested new time: {note.responseDate || note.date} at {note.responseTime || note.time}
+        <span style={{ fontWeight: 500 }}>Date/Time:</span> {note.responseDate || note.date} at {note.responseTime || note.time}
+      </div>
+      <div style={{ fontSize: 15, marginBottom: 4 }}>
+        <span style={{ fontWeight: 500 }}>Location:</span> {note.location?.address || 'No location'}
       </div>
       {(isInvite || isInviteResponse) && (
         <div style={{ fontSize: 15, marginBottom: 4 }}>
-          <span style={{ fontWeight: 500 }}>Proposed:</span> {note.responseDate || note.date} at {note.responseTime || note.time}
+          <span style={{ fontWeight: 500 }}>Proposed:</span> {note.responseDate || note.date} at {note.responseTime || note.time} at {note.location?.address || 'No location'}
         </div>
       )}
       {note.status && (

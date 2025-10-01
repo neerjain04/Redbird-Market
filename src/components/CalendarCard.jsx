@@ -54,7 +54,7 @@ function CalendarCard({ event }) {
           <span style={{ fontWeight: 500 }}>Time:</span> {event.time}
         </div>
         <div style={{ fontSize: 16, color: '#444' }}>
-          <span style={{ fontWeight: 500 }}>Location:</span> {event.location}
+          <span style={{ fontWeight: 500 }}>Location:</span> {event.location?.address || "No location"}
         </div>
         <div style={{ fontSize: 15, color: '#888' }}>
           <span style={{ fontWeight: 500 }}>Buyer:</span> {buyer ? buyer.name : "Loading..."}

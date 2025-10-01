@@ -129,6 +129,11 @@ function NotificationsPage() {
                     </div>
                   )}
                   <div style={{ fontSize: 15, color: '#444' }}>{first.message}</div>
+                  {first.location && (
+                    <div style={{ fontSize: 14, color: '#888', marginTop: 2 }}>
+                      <span style={{ fontWeight: 500 }}>Location:</span> {first.location.address || 'No location'}
+                    </div>
+                  )}
                   <div style={{ fontSize: 13, color: '#888', marginTop: 2 }}>{isExpanded ? 'Click to collapse' : 'Click to expand'}</div>
                 </div>
                 <div style={{ fontSize: 22, color: '#d50032', marginLeft: 10 }}>{isExpanded ? '▾' : '▸'}</div>
@@ -157,9 +162,10 @@ function NotificationsPage() {
                             senderId: user.uid,
                             type: 'invite-response',
                             title: 'Invite Accepted',
-                            message: `Your invite for ${note.date} at ${note.time} was accepted.`,
+                            message: `Your invite for ${note.date} at ${note.time} at ${note.location?.address || ''} was accepted.`,
                             date: note.date,
                             time: note.time,
+                            location: note.location,
                             status: 'accepted',
                           });
                           await updateInviteStatus(note.id, 'accepted');
@@ -183,9 +189,10 @@ function NotificationsPage() {
                             senderId: user.uid,
                             type: 'invite-response',
                             title: 'Invite Rejected',
-                            message: `Your invite for ${note.date} at ${note.time} was rejected.`,
+                            message: `Your invite for ${note.date} at ${note.time} at ${note.location?.address || ''} was rejected.`,
                             date: note.date,
                             time: note.time,
+                            location: note.location,
                             status: 'rejected',
                           });
                           await updateInviteStatus(note.id, 'rejected');
@@ -197,9 +204,10 @@ function NotificationsPage() {
                             senderId: user.uid,
                             type: 'invite-response',
                             title: 'Invite - New Time Suggested',
-                            message: `Suggested new time: ${date} at ${time}`,
+                            message: `Suggested new time: ${date} at ${time} at ${note.location?.address || ''}`,
                             date,
                             time,
+                            location: note.location,
                             status: 'suggested',
                           });
                           await updateInviteStatus(note.id, 'suggested', `Suggested new time: ${date} at ${time}`, date, time);
