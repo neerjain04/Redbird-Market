@@ -35,6 +35,7 @@ function canRespondToNotification(note, user, justSuggestedId) {
 
 // Helper: Handles state update and alert for notification actions (accept/reject/suggest)
 function handleNotificationAction({ setNotifications, setRespondingId, setJustSuggestedId, setResponse, note, response }, action) {
+  // Handle local state update for each action
   if (action === 'suggested') {
     setNotifications(prev => prev.map(n => n.id === note.id ? { ...n, status: 'suggested', responseMessage: response.message, responseDate: response.date, responseTime: response.time } : n));
     setRespondingId(null);
@@ -59,6 +60,12 @@ function handleNotificationAction({ setNotifications, setRespondingId, setJustSu
       alert('Invite rejected.');
     }, 0);
   }
+}
+
+// Utility to get the other party's user ID for notification
+function getOtherPartyUserId(note, currentUserId) {
+  // If you are the sender, the recipient is the other party, and vice versa
+  return note.senderId === currentUserId ? note.recipientId : note.senderId;
 }
 
 /**
@@ -198,9 +205,13 @@ function NotificationsPage() {
                           await updateInviteStatus(note.id, 'rejected');
                           handleNotificationAction({ setNotifications, setRespondingId, setJustSuggestedId, setResponse, note }, 'rejected');
                         }}
+                        // Suggest New Time handler: sends a notification to the other party and updates local state
                         handleSuggest={async (note, { date, time }) => {
+                          // Get the other user's ID (recipient)
+                          const recipientUserId = getOtherPartyUserId(note, user.uid);
+                          // Send notification to the other party
                           await sendNotification({
-                            recipientId: note.senderId,
+                            recipientId: recipientUserId,
                             senderId: user.uid,
                             type: 'invite-response',
                             title: 'Invite - New Time Suggested',
@@ -210,7 +221,9 @@ function NotificationsPage() {
                             location: note.location,
                             status: 'suggested',
                           });
+                          // Update the status of the current notification
                           await updateInviteStatus(note.id, 'suggested', `Suggested new time: ${date} at ${time}`, date, time);
+                          // Update local state/UI
                           handleNotificationAction({ setNotifications, setRespondingId, setJustSuggestedId, setResponse, note, response: { date, time } }, 'suggested');
                         }}
                       />

@@ -138,7 +138,6 @@ function DirectPage() {
           </button>
           <ScheduleMeetButton
             recipientId={seller?.id}
-            recipientName={seller?.name}
             tabIndex={-1}
           />
         </div>

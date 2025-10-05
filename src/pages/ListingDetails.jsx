@@ -10,9 +10,6 @@ import { getSellerByListingId } from "../utils/userUtils";
 import { startDirect } from "../utils/messageUtils";
 import { getAuth } from "firebase/auth";
 import ScheduleMeetButton from "../components/ScheduleMeetButton";
-import GeocodeComponent from "../components/GeocodeComponent";
-import MapComponent from "../components/MapComponent";
-import { sendInviteNotification } from "../utils/notifications";
 
 
 function ListingDetails() {

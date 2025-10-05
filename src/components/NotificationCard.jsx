@@ -1,14 +1,14 @@
 import React from "react";
-import MeetingTimeButton from "./ScheduleMeetButton";
 import MapComponent from "./MapComponent";
+import ScheduleMeetButton from "./ScheduleMeetButton";
 
 const NotificationCard = ({ note, senders, user, respondingId, setRespondingId, response, setResponse, handleAccept, handleReject, handleSuggest, canRespond }) => {
   const isInvite = note.type === 'invite';
   const isInviteResponse = note.type === 'invite-response';
   const isPending = note.status === 'pending';
   const isSuggested = note.status === 'suggested';
-  // Default location (Milner Library)
-  const mapCenter = { lat: 40.508, lng: -88.991 };
+  // Default location (Illinois State University)
+  const mapCenter = { lat: 40.51076, lng: -88.99346 };
   return (
     <div style={{
       marginBottom: 16,
@@ -32,8 +32,7 @@ const NotificationCard = ({ note, senders, user, respondingId, setRespondingId, 
         padding: '20px 24px',
         display: 'flex',
         flexDirection: 'column',
-        gap: 5,
-        justifyContent: 'center',
+        justifyContent: 'space-between',
         alignItems: 'flex-start',
         textAlign: 'left',
         height: '100%',
@@ -78,33 +77,38 @@ const NotificationCard = ({ note, senders, user, respondingId, setRespondingId, 
         {/* Invite/response actions for both parties */}
         {/* Hide action buttons for whoever last acted on this notification */}
         {canRespond && respondingId === null && user.uid !== note.lastActionBy && (
-          <div style={{
-            marginTop: 12,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 8,
-            maxHeight: 120,
-            overflowY: 'auto',
-            width: '120px',
-            minWidth: 0,
-          }}>
-            <button
-              style={{ background: '#1a8917', color: '#fff', border: 'none', borderRadius: 6, padding: '6px 0', fontWeight: 600, fontSize: 14, cursor: 'pointer', transition: 'background 0.2s', width: '100%' }}
-              onClick={() => handleAccept(note)}
-            >Accept</button>
-            <button
-              style={{ background: '#d50032', color: '#fff', border: 'none', borderRadius: 6, padding: '6px 0', fontWeight: 600, fontSize: 14, cursor: 'pointer', transition: 'background 0.2s', width: '100%' }}
-              onClick={() => handleReject(note)}
-            >Reject</button>
-            <button
-              style={{ background: '#fff', color: '#d50032', border: '1.5px solid #d50032', borderRadius: 6, padding: '6px 0', fontWeight: 600, fontSize: 14, cursor: 'pointer', transition: 'background 0.2s', width: '100%' }}
-              onClick={() => setRespondingId(note.id)}
-            >Suggest New Time</button>
+          <div style={{ width: '100%' }}>
+            <div style={{
+              display: 'flex',
+              flexDirection: 'row',
+              gap: 12,
+              marginTop: 18,
+              width: '100%',
+              alignItems: 'center',
+              justifyContent: 'flex-start',
+              flexWrap: 'wrap',
+            }}>
+              <button
+                style={{ background: '#1a8917', color: '#fff', border: 'none', borderRadius: 6, padding: '6px 18px', fontWeight: 600, fontSize: 14, cursor: 'pointer', transition: 'background 0.2s', minWidth: 90, maxWidth: 120, height: 36 }}
+                onClick={() => handleAccept(note)}
+              >Accept</button>
+              <button
+                style={{ background: '#d50032', color: '#fff', border: 'none', borderRadius: 6, padding: '6px 18px', fontWeight: 600, fontSize: 14, cursor: 'pointer', transition: 'background 0.2s', minWidth: 90, maxWidth: 120, height: 36 }}
+                onClick={() => handleReject(note)}
+              >Reject</button>
+            </div>
+            <div style={{ width: 204, marginTop: 10 }}>
+              <button
+                style={{ background: '#fff', color: '#d50032', border: '1.5px solid #d50032', borderRadius: 6, padding: '4px 0', fontWeight: 600, fontSize: 14, cursor: 'pointer', transition: 'background 0.2s', width: '100%', height: 32 }}
+                onClick={() => setRespondingId(note.id)}
+              >Suggest New Time</button>
+            </div>
           </div>
         )}
         {/* Suggest new time form */}
         {canRespond && respondingId === note.id && (
-          <MeetingTimeButton
+          <ScheduleMeetButton
+            recipientId={note.senderId === user.uid ? note.recipientId : note.senderId}
             label="Suggest New Time"
             onSubmit={({ date, time }) => {
               setResponse({ ...response, date, time });
@@ -121,22 +125,46 @@ const NotificationCard = ({ note, senders, user, respondingId, setRespondingId, 
       </div>
       {/* Map on the right */}
       <div style={{
-        width: 280,
-        height: 280,
+        width: 240,
+        height: 240,
         display: 'flex',
+        flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        borderRadius: '0 10px 10px 0',
-        background: '#eee',
+        borderRadius: '0 16px 16px 0',
         margin: 0,
         boxSizing: 'border-box',
+        padding: '24px 10px',
       }}>
-        <MapComponent
-          center={note.location?.lat && note.location?.lng ? { lat: note.location.lat, lng: note.location.lng } : mapCenter}
-          marker={note.location?.lat && note.location?.lng ? { lat: note.location.lat, lng: note.location.lng } : undefined}
-          width={250}
-          height={250}
-        />
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          width: '100%',
+          height: '100%',
+        }}>
+          <div style={{
+            borderRadius: 14,
+            boxShadow: '0 2px 12px #d5003222',
+            border: '1.5px solid #e0e0e0',
+            background: '#fff',
+            padding: 4,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: 180,
+            height: 180,
+          }}>
+            <MapComponent
+              center={note.location?.lat && note.location?.lng ? { lat: note.location.lat, lng: note.location.lng } : mapCenter}
+              marker={note.location?.lat && note.location?.lng ? { lat: note.location.lat, lng: note.location.lng } : undefined}
+              width={170}
+              height={170}
+              zoom={16}
+              style={{ borderRadius: 10, maxWidth: '100%', maxHeight: '100%' }}
+            />
+          </div>
+        </div>
       </div>
     </div>
   );

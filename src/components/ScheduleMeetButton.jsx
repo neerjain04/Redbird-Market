@@ -4,6 +4,7 @@ import GeocodeComponent from "./GeocodeComponent";
 import MapComponent from "./MapComponent";
 import buildingList from "../data/buildingList";
 import { auth } from "../services/firebase";
+import { sendInviteNotification } from "../utils/notifications";
 
 /**
  * ScheduleMeetButton
@@ -14,7 +15,7 @@ import { auth } from "../services/firebase";
  *   style: object (optional, for custom button styling)
  */
 
-function ScheduleMeetButton({ recipientId, recipientName, style, open: forceOpen, onCancel }) {
+function ScheduleMeetButton({ recipientId, style, open: forceOpen, onCancel }) {
   const [open, setOpen] = useState(!!forceOpen);
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
@@ -40,12 +41,12 @@ function ScheduleMeetButton({ recipientId, recipientName, style, open: forceOpen
     const message = `Meet scheduled for ${date} at ${time} at ${address}`;
     await import("../utils/notifications").then(({ sendInviteNotification }) =>
       sendInviteNotification({
-        recipientId,
-        senderId: user.uid,
-        date,
-        time,
-        message,
-        location: { address, lat, lng }
+      recipientId,
+      senderId: user.uid,
+      date,
+      time,
+      message,
+      location: { address, lat, lng }
       })
     );
     alert(`Meet invite sent for ${date} at ${time} at ${address}`);
