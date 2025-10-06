@@ -5,6 +5,7 @@ import { db } from "../services/firebase";
 import { sendNotification } from "../utils/notifications";
 import NotificationCard from "../components/NotificationCard";
 import { getUserById } from "../utils/userUtils";
+import Years from "react-calendar/dist/DecadeView/Years.js";
 
 // Utility to group notifications by senderId and type
 function groupNotifications(notifications) {
@@ -20,31 +21,22 @@ function groupNotifications(notifications) {
 // Helper: Determines if the current user can respond to a notification
 // Determines if the current user can respond to a notification
 function canRespondToNotification(note, user, justSuggestedId) {
-  // Only allow responses if not accepted
-  if (note.status === 'accepted') return false;
-  const isInvite = note.type === 'invite';
-  const isInviteResponse = note.type === 'invite-response';
-  const isPending = note.status === 'pending';
-  const isSuggested = note.status === 'suggested';
-  if (isSuggested) {
-    if (user.uid === note.senderId) return false;
-    return note.recipientId === user.uid && note.id !== justSuggestedId;
-  }
-  return ((isInvite && isPending) || (isInviteResponse && isPending && note.recipientId === user.uid)) && note.id !== justSuggestedId;
+  // Only allow responses if not accepted or rejected
+  if (note.status === 'accepted' || note.status === 'rejected') return false;
+  // Only the recipient (not the last actor) can respond
+  if (user.uid === note.lastActionBy) return false;
+  return note.recipientId === user.uid && note.id !== justSuggestedId;
 }
 
 // Helper: Handles state update and alert for notification actions (accept/reject/suggest)
 function handleNotificationAction({ setNotifications, setRespondingId, setJustSuggestedId, setResponse, note, response }, action) {
   // Handle local state update for each action
   if (action === 'suggested') {
-    setNotifications(prev => prev.map(n => n.id === note.id ? { ...n, status: 'suggested', responseMessage: response.message, responseDate: response.date, responseTime: response.time } : n));
-    setRespondingId(null);
+    // Immediately set justSuggestedId to hide action buttons for this note
     setJustSuggestedId(note.id);
+    setNotifications(prev => prev.map(n => n.id === note.id ? { ...n, status: 'pending', responseMessage: response.message, responseDate: response.date, responseTime: response.time } : n));
+    setRespondingId(null);
     setResponse({ status: '', message: '', date: '', time: '' });
-    setTimeout(() => {
-      alert(`Suggested new time: ${response.date} at ${response.time}`);
-      setJustSuggestedId(null);
-    }, 0);
   } else if (action === 'accepted') {
     setNotifications(prev => prev.map(n => n.id === note.id ? { ...n, status: 'accepted' } : n));
     setRespondingId(null);
@@ -60,6 +52,7 @@ function handleNotificationAction({ setNotifications, setRespondingId, setJustSu
       alert('Invite rejected.');
     }, 0);
   }
+  console.log('Handling action:', action, 'for note:', note, 'canRespond:', note.canRespond);
 }
 
 // Utility to get the other party's user ID for notification
@@ -81,7 +74,6 @@ function NotificationsPage() {
   const [respondingId, setRespondingId] = useState(null);
   const [justSuggestedId, setJustSuggestedId] = useState(null); // Track which notification was just suggested
   const [response, setResponse] = useState({ status: "", message: "", date: "", time: "" });
-  const [error, setError] = useState("");
 
   // Listen for notifications for this user
   useEffect(() => {
@@ -175,7 +167,7 @@ function NotificationsPage() {
                             location: note.location,
                             status: 'accepted',
                           });
-                          await updateInviteStatus(note.id, 'accepted');
+                          await updateInviteStatus(note.id, 'accepted', '', '', '');
                           // Add calendar event for both users
                           await import("../utils/calendarUtils").then(({ addCalendarEvent }) =>
                             addCalendarEvent({
@@ -202,7 +194,7 @@ function NotificationsPage() {
                             location: note.location,
                             status: 'rejected',
                           });
-                          await updateInviteStatus(note.id, 'rejected');
+                          await updateInviteStatus(note.id, 'rejected', '', '', '');
                           handleNotificationAction({ setNotifications, setRespondingId, setJustSuggestedId, setResponse, note }, 'rejected');
                         }}
                         // Suggest New Time handler: sends a notification to the other party and updates local state
@@ -219,10 +211,10 @@ function NotificationsPage() {
                             date,
                             time,
                             location: note.location,
-                            status: 'suggested',
+                            status: 'pending',
                           });
                           // Update the status of the current notification
-                          await updateInviteStatus(note.id, 'suggested', `Suggested new time: ${date} at ${time}`, date, time);
+                          await updateInviteStatus(note.id, 'pending', `Suggested new time: ${date} at ${time}`, date, time, true);
                           // Update local state/UI
                           handleNotificationAction({ setNotifications, setRespondingId, setJustSuggestedId, setResponse, note, response: { date, time } }, 'suggested');
                         }}

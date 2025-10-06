@@ -15,7 +15,7 @@ import { sendInviteNotification } from "../utils/notifications";
  *   style: object (optional, for custom button styling)
  */
 
-function ScheduleMeetButton({ recipientId, style, open: forceOpen, onCancel }) {
+function ScheduleMeetButton({ recipientId, style, open: forceOpen, onCancel, onSubmit }) {
   const [open, setOpen] = useState(!!forceOpen);
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
@@ -54,6 +54,10 @@ function ScheduleMeetButton({ recipientId, style, open: forceOpen, onCancel }) {
     setTime("");
     setSelectedLocation(null);
     setMapCenter({ lat: 40.508, lng: -88.991 });
+    // Call parent's onSubmit if provided
+    if (onSubmit) {
+      onSubmit({ date, time, address, lat, lng });
+    }
   };
 
   return (

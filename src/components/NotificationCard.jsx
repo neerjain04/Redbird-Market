@@ -6,7 +6,6 @@ const NotificationCard = ({ note, senders, user, respondingId, setRespondingId, 
   const isInvite = note.type === 'invite';
   const isInviteResponse = note.type === 'invite-response';
   const isPending = note.status === 'pending';
-  const isSuggested = note.status === 'suggested';
   // Default location (Illinois State University)
   const mapCenter = { lat: 40.51076, lng: -88.99346 };
   return (
@@ -62,7 +61,6 @@ const NotificationCard = ({ note, senders, user, respondingId, setRespondingId, 
               fontSize: 14,
               color:
                 note.status === 'pending' ? '#b71c1c' :
-                note.status === 'suggested' ? '#1a8917' :
                 note.status === 'rejected' ? '#b71c1c' :
                 '#1a8917',
               fontWeight: 600
