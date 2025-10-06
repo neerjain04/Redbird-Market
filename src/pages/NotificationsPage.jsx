@@ -52,7 +52,6 @@ function handleNotificationAction({ setNotifications, setRespondingId, setJustSu
       alert('Invite rejected.');
     }, 0);
   }
-  console.log('Handling action:', action, 'for note:', note, 'canRespond:', note.canRespond);
 }
 
 // Utility to get the other party's user ID for notification
@@ -201,6 +200,8 @@ function NotificationsPage() {
                         handleSuggest={async (note, { date, time }) => {
                           // Get the other user's ID (recipient)
                           const recipientUserId = getOtherPartyUserId(note, user.uid);
+                          // Update local state/UI
+                          handleNotificationAction({ setNotifications, setRespondingId, setJustSuggestedId, setResponse, note, response: { date, time } }, 'suggested');
                           // Send notification to the other party
                           await sendNotification({
                             recipientId: recipientUserId,
@@ -215,8 +216,6 @@ function NotificationsPage() {
                           });
                           // Update the status of the current notification
                           await updateInviteStatus(note.id, 'pending', `Suggested new time: ${date} at ${time}`, date, time, true);
-                          // Update local state/UI
-                          handleNotificationAction({ setNotifications, setRespondingId, setJustSuggestedId, setResponse, note, response: { date, time } }, 'suggested');
                         }}
                       />
                     );
