@@ -5,7 +5,6 @@ import { db } from "../services/firebase";
 import { sendNotification } from "../utils/notifications";
 import NotificationCard from "../components/NotificationCard";
 import { getUserById } from "../utils/userUtils";
-import Years from "react-calendar/dist/DecadeView/Years.js";
 
 // Utility to group notifications by senderId and type
 function groupNotifications(notifications) {
@@ -64,7 +63,6 @@ function getOtherPartyUserId(note, currentUserId) {
  * NotificationsPage
  * Shows meeting invites and lets seller accept, reject, or suggest new time/date with a message.
  */
-
 
 function NotificationsPage() {
   const [notifications, setNotifications] = useState([]);
