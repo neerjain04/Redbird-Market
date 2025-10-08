@@ -4,7 +4,6 @@ import GeocodeComponent from "./GeocodeComponent";
 import MapComponent from "./MapComponent";
 import buildingList from "../data/buildingList";
 import { auth } from "../services/firebase";
-import { sendInviteNotification } from "../utils/notifications";
 
 /**
  * ScheduleMeetButton

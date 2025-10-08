@@ -2,7 +2,7 @@
 // Signup.jsx
 // Handles user registration, validation, and email verification for new accounts.
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { auth } from "../services/firebase";
 import { createUserWithEmailAndPassword, sendEmailVerification, signOut, updateProfile } from "firebase/auth";
 import { useNavigate } from "react-router-dom";
@@ -15,6 +15,14 @@ function Signup() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const navigate = useNavigate();
+
+  // If already logged in (should be rare if email unverified), redirect away
+  useEffect(() => {
+    const u = auth.currentUser;
+    if (u && u.emailVerified) {
+      navigate('/market');
+    }
+  }, [navigate]);
 
   // Handle signup and validation
   const handleSignup = async () => {
@@ -41,14 +49,18 @@ function Signup() {
         displayName: `${firstName} ${lastName}`
       });
 
+      // Send verification email with actionCodeSettings
+      const actionCodeSettings = {
+        url: "https://redbird-market.web.app/login",
+        handleCodeInApp: true,
+      };
+      await sendEmailVerification(userCredential.user, actionCodeSettings);
+
       // Immediately sign the user out so they can't log in without verifying
       await signOut(auth);
 
       // Redirect back to login
       navigate("/login");
-
-      // Send verification email
-      await sendEmailVerification(userCredential.user);
 
       alert(
         "Account created successfully! Please check your email for a verification link before logging in."

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import fetchListings from "../utils/fetchListings";
 import ListingCard from "../components/ListingCard";
 import ListingFilters from "../components/ListingFilters";
@@ -19,7 +19,7 @@ function Market() {
   const [sort, setSort] = useState("newest"); // Sort option
 
   // Map sort option to Firestore orderBy/orderDir
-  const getSortParams = () => {
+  const sortParams = useMemo(() => {
     switch (sort) {
       case "priceLow":
         return { orderBy: "price", orderDir: "asc" };
@@ -29,12 +29,11 @@ function Market() {
       default:
         return { orderBy: "createdAt", orderDir: "desc" };
     }
-  };
+  }, [sort]);
 
   // Fetch listings whenever filters or sort change
   useEffect(() => {
     const loadListings = async () => {
-      const sortParams = getSortParams();
       const data = await fetchListings({
         category: filters.category || null,
         minPrice: filters.minPrice ? Number(filters.minPrice) : null,
@@ -45,7 +44,7 @@ function Market() {
       setAllListings(data); // Save unfiltered for search
     };
     loadListings();
-  }, [filters, sort]);
+  }, [filters, sortParams]);
 
   // Filter listings by search (title only, case-insensitive)
   const filteredListings = search

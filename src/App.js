@@ -45,6 +45,8 @@ function App() {
     return () => unsubscribe();
   }, []);
 
+  const isVerified = !!(user && user.emailVerified);
+
   // Show loading message until authentication check is complete
   if (!authChecked) return <p>Loading...</p>;
 
@@ -52,16 +54,16 @@ function App() {
   return (
     <Router>
       {/* Navbar is always visible, receives user info as prop */}
-      <Navbar user={user} />
+  <Navbar user={isVerified ? user : null} needsVerify={user && !user.emailVerified} />
       <Routes>
         {/* Public welcome page */}
         <Route path="/" element={<Welcome />} />
 
         {/* Profile page, requires user prop */}
-        <Route path="/profile" element={user ? <Profile user={user} /> : <Navigate to="/login" />} />
+  <Route path="/profile" element={isVerified ? <Profile user={user} /> : <Navigate to="/login" />} />
 
         {/* Edit profile, only accessible if logged in */}
-        <Route path="/edit-profile" element={user ? <EditProfile user={user} /> : <Navigate to="/login" />} />
+  <Route path="/edit-profile" element={isVerified ? <EditProfile user={user} /> : <Navigate to="/login" />} />
 
         {/* Login page, redirect to market if already logged in */}
         <Route path="/login" element={<Login />} />
@@ -70,31 +72,31 @@ function App() {
         <Route path="/signup" element={<Signup />} />
 
         {/* Marketplace page, public */}
-        <Route path="/market" element={user ? <Market /> : <Navigate to="/login" />} />
+  <Route path="/market" element={isVerified ? <Market /> : <Navigate to="/login" />} />
 
         {/* Add listing, only accessible if logged in */}
-        <Route path="/add-listing" element={user ? <AddListing /> : <Navigate to="/login" />} />
+  <Route path="/add-listing" element={isVerified ? <AddListing /> : <Navigate to="/login" />} />
 
         {/* View user's own listings, only accessible if logged in */}
-        <Route path="/my-listings" element={user ? <ViewMyListings /> : <Navigate to="/login" />} />
+  <Route path="/my-listings" element={isVerified ? <ViewMyListings /> : <Navigate to="/login" />} />
 
         {/* Edit a specific listing, only accessible if logged in */}
-        <Route path="/edit-listing/:id" element={user ? <EditListing /> : <Navigate to="/login" />} />
+  <Route path="/edit-listing/:id" element={isVerified ? <EditListing /> : <Navigate to="/login" />} />
 
         {/* View details for a specific listing */}
-        <Route path="/listing/:id" element={user ? <ListingDetails /> : <Navigate to="/login" />} />
+  <Route path="/listing/:id" element={isVerified ? <ListingDetails /> : <Navigate to="/login" />} />
 
         {/* Messaging page, only accessible if logged in */}
-        <Route path="/direct" element={user ? <Messages /> : <Navigate to="/login" />} />
+  <Route path="/direct" element={isVerified ? <Messages /> : <Navigate to="/login" />} />
 
         {/* Direct chat page for a specific conversation */}
-        <Route path="/direct/:threadId" element={user ? <DirectPage /> : <Navigate to="/login" />} />
+  <Route path="/direct/:threadId" element={isVerified ? <DirectPage /> : <Navigate to="/login" />} />
 
         {/* Notifications page for invites and responses */}
-        <Route path="/notifications" element={user ? <NotificationsPage /> : <Navigate to="/login" />} />
+  <Route path="/notifications" element={isVerified ? <NotificationsPage /> : <Navigate to="/login" />} />
 
         {/* Calendar page, only accessible if logged in */}
-        <Route path="/calendar" element={user ? <CalendarPage /> : <Navigate to="/login" />} />
+  <Route path="/calendar" element={isVerified ? <CalendarPage /> : <Navigate to="/login" />} />
       </Routes>
     </Router>
   );

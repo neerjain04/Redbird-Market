@@ -241,8 +241,4 @@ async function updateInviteStatus(inviteId, status, message, date, time) {
   });
 }
 
-const btnStyle = {
-  background: '#d50032', color: '#fff', border: 'none', borderRadius: 6, padding: '7px 18px', fontWeight: 600, fontSize: 15, cursor: 'pointer', transition: 'background 0.2s',
-};
-
 export default NotificationsPage;

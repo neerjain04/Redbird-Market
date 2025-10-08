@@ -7,6 +7,9 @@ const admin = require("firebase-admin");
 const functions = require("firebase-functions/v1"); // v1 import
 const auth = require("firebase-functions/v1/auth"); // auth triggers
 
+// Set a default region for all functions (adjust to your Firestore database location)
+const REGION = 'us-central1';
+
 admin.initializeApp();
 
 /**
@@ -31,7 +34,7 @@ exports.validateISUEmail = auth.user().onCreate(async (user) => {
 /**
  * Scheduled function to delete unverified ISU accounts older than 24 hours
  */
-exports.deleteUnverifiedUsers = functions.pubsub
+exports.deleteUnverifiedUsers = functions.region(REGION).pubsub
   .schedule("every 24 hours") // Adjust as needed
   .onRun(async () => {
     console.log("Running daily cleanup of unverified users...");

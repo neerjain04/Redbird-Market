@@ -13,9 +13,6 @@ import ScheduleMeetButton from "../components/ScheduleMeetButton";
 
 
 function ListingDetails() {
-  // Location selection state
-  const [selectedLocation, setSelectedLocation] = useState(null); // { address, lat, lng }
-  const [mapCenter, setMapCenter] = useState({ lat: 40.508, lng: -88.991 });
   const { id } = useParams(); // Listing ID from URL
   const navigate = useNavigate(); // For navigation
   const auth = getAuth();

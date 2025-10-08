@@ -2,7 +2,7 @@
 // Welcome.jsx
 // Landing page for the app. Shows a welcome message, login/signup buttons, and a filterable list of all listings.
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { auth } from "../services/firebase";
 import fetchListings from "../utils/fetchListings";
@@ -22,7 +22,7 @@ function Welcome() {
   const navigate = useNavigate();
 
   // Map sort option to Firestore orderBy/orderDir
-  const getSortParams = () => {
+  const sortParams = useMemo(() => {
     switch (sort) {
       case "priceLow":
         return { orderBy: "price", orderDir: "asc" };
@@ -32,12 +32,11 @@ function Welcome() {
       default:
         return { orderBy: "createdAt", orderDir: "desc" };
     }
-  };
+  }, [sort]);
 
   // Fetch all listings, with filters and sort
   useEffect(() => {
     const loadListings = async () => {
-      const sortParams = getSortParams();
       const data = await fetchListings({
         category: filters.category || null,
         minPrice: filters.minPrice ? Number(filters.minPrice) : null,
@@ -49,7 +48,7 @@ function Welcome() {
       setLoading(false);
     };
     loadListings();
-  }, [filters, sort]);
+  }, [filters, sortParams]);
 
   // Filter listings by search (title only, case-insensitive)
   const filteredListings = search

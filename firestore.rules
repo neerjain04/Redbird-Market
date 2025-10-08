@@ -45,5 +45,40 @@ service cloud.firestore {
         request.auth.uid == request.resource.data.senderId
       );
     }
+
+    // Users profile collection: users/{uid}
+    match /users/{userId} {
+      allow read: if true; // Publicly readable basic profiles (adjust if needed)
+      allow create: if request.auth != null && request.auth.uid == userId;
+      allow update: if request.auth != null && request.auth.uid == userId;
+      allow delete: if false; // Prevent accidental deletes (adjust if you support account deletion)
+
+      // Optional: simple schema constraints
+      allow create, update: if request.resource.data.keys().hasAll(['email'])
+        && (request.resource.data.email is string)
+        && (request.resource.data.email.size() < 320);
+    }
+
+    // Listings collection
+    match /listings/{listingId} {
+      allow read: if true; // Marketplace is public
+      allow create: if request.auth != null
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.keys().hasAll(['title','description','price','category','createdBy','createdAt'])
+        && (request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 120)
+        && (request.resource.data.description is string && request.resource.data.description.size() > 0 && request.resource.data.description.size() <= 5000)
+        && (request.resource.data.category is string && request.resource.data.category.size() > 0 && request.resource.data.category.size() <= 60)
+        && (request.resource.data.price is number && request.resource.data.price >= 0 && request.resource.data.price <= 1000000);
+
+      allow update: if request.auth != null
+        && resource.data.createdBy == request.auth.uid
+        // Immutable creator
+        && request.resource.data.createdBy == resource.data.createdBy
+        // Re-validate basic fields if present
+        && (!('price' in request.resource.data) || (request.resource.data.price is number && request.resource.data.price >= 0 && request.resource.data.price <= 1000000));
+
+      // Prevent deletion except by owner (or disable entirely)
+      allow delete: if request.auth != null && resource.data.createdBy == request.auth.uid;
+    }
   }
 }

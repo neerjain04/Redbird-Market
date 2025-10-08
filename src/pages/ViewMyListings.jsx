@@ -3,7 +3,7 @@
 // Displays all listings created by the currently logged-in user.
 // Allows editing or deleting each listing.
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { auth, db } from "../services/firebase";
 import fetchListings from "../utils/fetchListings";
@@ -21,7 +21,7 @@ function ViewMyListings() {
   const navigate = useNavigate();
 
   // Map sort option to Firestore orderBy/orderDir
-  const getSortParams = () => {
+  const sortParams = useMemo(() => {
     switch (sort) {
       case "priceLow":
         return { orderBy: "price", orderDir: "asc" };
@@ -31,7 +31,7 @@ function ViewMyListings() {
       default:
         return { orderBy: "createdAt", orderDir: "desc" };
     }
-  };
+  }, [sort]);
 
   // Fetch all listings created by the current user, with filters/sort
   useEffect(() => {
@@ -41,7 +41,6 @@ function ViewMyListings() {
         alert("You must be logged in to view your listings.");
         return navigate("/login");
       }
-      const sortParams = getSortParams();
       // Fetch only listings created by the current user, with filters
       const listings = await fetchListings({
         userId: user.uid,
@@ -55,7 +54,7 @@ function ViewMyListings() {
       setLoading(false);
     };
     loadMyListings();
-  }, [navigate, filters, sort]);
+  }, [navigate, filters, sortParams]);
 
   // Filter listings by search (title only, case-insensitive)
   const filteredListings = search

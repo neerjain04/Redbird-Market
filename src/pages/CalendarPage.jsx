@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { auth, db } from "../services/firebase";
-// Remove direct Firestore imports for event fetching
+import { auth } from "../services/firebase";
 import Calendar from "react-calendar";
-import { GoogleMap, Marker, useJsApiLoader } from "@react-google-maps/api";
 import { fetchUserCalendarEvents } from "../utils/calendarUtils";
 import CalendarCard from "../components/CalendarCard";
 
@@ -29,10 +27,7 @@ function CalendarPage() {
   const dateStr = selectedDate.toISOString().slice(0, 10);
   const dayEvents = events.filter(e => e.date === dateStr && e.status === 'accepted');
 
-  // Google Maps loader
-  const { isLoaded } = useJsApiLoader({
-    googleMapsApiKey: process.env.REACT_APP_GOOGLE_MAPS_API_KEY || "", // Set your API key
-  });
+  // (Removed Google Maps integration for now; add back if map display is needed.)
 
   return (
     <div style={{ maxWidth: 900, margin: "40px auto", padding: 24 }}>

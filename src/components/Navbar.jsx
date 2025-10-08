@@ -5,9 +5,8 @@ import { signOut } from "firebase/auth";
 
 // Navbar displays the top navigation bar for the app.
 // Shows links based on authentication state and handles logout.
-function Navbar() {
+function Navbar({ user, needsVerify }) {
   const navigate = useNavigate();
-  const user = auth.currentUser;
 
   // Logs out the current user and navigates to the home page
   const handleLogout = async () => {
@@ -37,6 +36,11 @@ function Navbar() {
         Redbird Market
       </div>
       <div style={styles.links}>
+        {needsVerify && !user && (
+          <div style={{ color: '#ffd166', fontSize: 14, fontWeight: 600, marginRight: 18 }}>
+            Verify your email to unlock features.
+          </div>
+        )}
         {/* Show navigation links if user is logged in */}
         {user && (
           <>
