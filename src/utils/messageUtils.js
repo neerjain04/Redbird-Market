@@ -14,15 +14,29 @@ export async function startDirect(buyerUid, sellerUid, listingId) {
   const chatId = `${buyerUid}_${sellerUid}_${listingId}`;
   const chatRef = doc(db, "messages", chatId);
 
-  const chatSnap = await getDoc(chatRef);
-  if (!chatSnap.exists()) {
-    await setDoc(chatRef, {
-      participants: [buyerUid, sellerUid],
-      listingId: listingId,
-      lastMessage: "",
-      lastUpdated: serverTimestamp(),
-    });
-  }
+  try {
+    const chatSnap = await getDoc(chatRef);
+    if (!chatSnap.exists()) {
+      await setDoc(chatRef, {
+        participants: [buyerUid, sellerUid],
+        listingId: listingId,
+        lastMessage: "",
+        lastUpdated: serverTimestamp(),
+      });
+      console.log("✅ Created new message thread:", chatId);
+    } else {
+      console.log("✅ Using existing message thread:", chatId);
+    }
 
-  return chatId;
+    // Double-check that the document was created successfully
+    const verifySnap = await getDoc(chatRef);
+    if (!verifySnap.exists()) {
+      throw new Error("Failed to create message thread document");
+    }
+
+    return chatId;
+  } catch (error) {
+    console.error("❌ Error creating message thread:", error);
+    throw error;
+  }
 }

@@ -42,6 +42,15 @@ export default async function fetchListings(filters = {}) {
   }
 
   // Fetch documents and map to array with IDs
-  const snapshot = await getDocs(q);
-  return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+  try {
+    const snapshot = await getDocs(q);
+    return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+  } catch (error) {
+    if (error.code === 'failed-precondition' && error.message.includes('index')) {
+      // Index is still building, return empty array temporarily
+      console.warn('Firestore index still building, returning empty results temporarily');
+      return [];
+    }
+    throw error;
+  }
 }

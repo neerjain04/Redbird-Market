@@ -1,14 +1,11 @@
 
-// Login.jsx
-// Handles user login, email verification, and user document creation in Firestore.
-
 import React, { useState, useRef, useEffect } from "react";
 import { auth, db } from "../services/firebase";
 import { signInWithEmailAndPassword, signOut, sendEmailVerification } from "firebase/auth";
 import { useNavigate } from "react-router-dom";
 import { doc, getDoc, setDoc, updateDoc, serverTimestamp } from "firebase/firestore";
 
-// Helper: retry Firestore getDoc for transient offline/unavailable errors
+console.log("🔧 Login component - Firebase Auth instance:", auth.app.options.projectId);
 async function safeGetDoc(ref, retries = 2) {
   for (let i = 0; i <= retries; i++) {
     try {
@@ -22,92 +19,135 @@ async function safeGetDoc(ref, retries = 2) {
 }
 
 function Login() {
-  // State for email, password, unverified user, and resend cooldown
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [unverifiedUser, setUnverifiedUser] = useState(null);
   const [errorMsg, setErrorMsg] = useState("");
+  const [cooldown, setCooldown] = useState(false);
+  const [loggingIn, setLoggingIn] = useState(false);
   const lastErrorRef = useRef(0);
   const navigate = useNavigate();
-  // Redirect authenticated & verified users away from login
-  useEffect(() => {
-    if (auth.currentUser && auth.currentUser.emailVerified) {
-      navigate('/market');
-    }
-  }, [navigate]);
-  const [cooldown, setCooldown] = useState(false);
-  // navigate already defined above
 
-  // Handle login and user verification
+  useEffect(() => {
+    // Remove automatic redirect - let App.js handle routing based on auth state
+  }, [navigate]);
   const handleLogin = async () => {
+    if (loggingIn) return; // Prevent double submission
+    
+    console.log("🔑 Login attempt started", { email, passwordLength: password.length });
     try {
+      setLoggingIn(true);
       setErrorMsg("");
-      // Only allow ISU emails
+      
       if (!email.endsWith("@ilstu.edu")) {
+        console.log("❌ Email validation failed:", email);
         setErrorMsg("Only ISU emails are allowed.");
         return;
       }
 
-      // Sign in with Firebase Auth
+      console.log("🔐 Attempting Firebase auth...");
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
+      console.log("✅ Firebase auth successful:", { uid: user.uid, email: user.email, verified: user.emailVerified });
 
-      // Require email verification
       if (!user.emailVerified) {
+        console.log("📧 Email not verified, signing out");
         setUnverifiedUser(user);
         setErrorMsg("Please verify your email before logging in.");
         await signOut(auth);
         navigate("/login");
         return;
       }
-
-      // Create or update user document in Firestore
+      
+      console.log("📄 Fetching user profile...");
       const userRef = doc(db, "users", user.uid);
       let userSnap = null;
       if (navigator.onLine !== false) {
         try {
           userSnap = await safeGetDoc(userRef);
         } catch (e) {
-          console.warn('Profile fetch failed, continuing without profile doc.', e);
+          // Profile fetch failed, continue without profile doc
         }
       }
 
       if (!userSnap || !userSnap.exists()) {
-        await setDoc(userRef, {
-          name: user.displayName,
-          email: user.email,
-          joinedAt: serverTimestamp(),
-          lastLogin: serverTimestamp(),
-          profilePic: user.photoURL || ""
-        });
+        console.log("👤 Creating new user profile...");
+        try {
+          const userData = {
+            name: user.displayName || user.email.split('@')[0], // Fallback to email username
+            email: user.email,
+            joinedAt: serverTimestamp(),
+            lastLogin: serverTimestamp(),
+            profilePic: user.photoURL || ""
+          };
+          console.log("📝 User data to create:", userData);
+          await setDoc(userRef, userData);
+          console.log("✅ User profile created successfully");
+        } catch (createError) {
+          console.error("❌ Failed to create user profile:", createError);
+          throw createError; // Re-throw to trigger the main catch block
+        }
       } else {
+        console.log("👤 Updating existing user profile...");
         await updateDoc(userRef, {
           lastLogin: serverTimestamp()
         });
+        console.log("✅ User profile updated");
       }
 
-      navigate("/market");
+      console.log("🚀 Navigating to market...");
+      // Navigate to market after successful login
+      // Don't navigate immediately - let the route guards handle it
+      // The login route will automatically redirect to /market when isVerified becomes true
+      console.log("✅ Login complete - waiting for auth state to update and trigger redirect");
+      
+      // Fallback: if route guards don't redirect within 2 seconds, force navigation
+      setTimeout(() => {
+        console.log("🔍 Checking auth state after 2 seconds:");
+        console.log("  - auth.currentUser:", auth.currentUser ? {
+          uid: auth.currentUser.uid,
+          email: auth.currentUser.email, 
+          emailVerified: auth.currentUser.emailVerified
+        } : "null");
+        console.log("  - Current path:", window.location.pathname);
+        
+        if (window.location.pathname === '/login') {
+          console.log("🔄 Route guards didn't redirect, forcing navigation to market");
+          navigate("/market");
+        }
+      }, 2000);
 
     } catch (error) {
-      console.error("Firestore/Login Error:", error);
+      console.error("❌ Login failed:", error);
       const now = Date.now();
-      // Friendly mapping
       let msg = error?.message || "Login failed.";
       const code = error?.code || "";
+      
+      console.log("Error details:", { code, message: msg, stack: error?.stack });
+      
       if (msg.includes("client is offline") || code === "unavailable" || code === "auth/network-request-failed") {
         msg = "Network issue reaching the database. Check your connection, disable aggressive ad/privacy blocking (Brave Shields), or try again.";
       } else if (code === 'permission-denied') {
         msg = "Permission denied while fetching profile. Try logging out and back in.";
+      } else if (code === 'auth/wrong-password') {
+        msg = "Incorrect password. Please try again.";
+      } else if (code === 'auth/user-not-found') {
+        msg = "No account found with this email. Please sign up first.";
+      } else if (code === 'auth/invalid-email') {
+        msg = "Invalid email format.";
+      } else if (code === 'auth/too-many-requests') {
+        msg = "Too many failed attempts. Please try again later.";
       }
-      // Debounce duplicate identical errors within 3s
+      
       if (now - lastErrorRef.current > 3000) {
         setErrorMsg(msg);
         lastErrorRef.current = now;
       }
+    } finally {
+      setLoggingIn(false);
     }
   };
 
-  // Resend email verification to unverified users
   const resendVerification = async () => {
     if (!unverifiedUser || cooldown) return;
 
@@ -121,10 +161,9 @@ function Login() {
     }
   };
 
-  // Render login form and verification prompts
   return (
     <div style={{ textAlign: "center", marginTop: "50px" }}>
-      <h1>SAMPLEEEELogin</h1>
+      <h1>Login</h1>
       <input
         type="email"
         placeholder="ISU Email"
@@ -137,7 +176,21 @@ function Login() {
         value={password}
         onChange={(e) => setPassword(e.target.value)}
       /><br /><br />
-      <button onClick={handleLogin}>Login</button>
+      <button 
+        onClick={handleLogin} 
+        disabled={loggingIn}
+        style={{
+          padding: '10px 20px',
+          fontSize: '16px',
+          backgroundColor: loggingIn ? '#ccc' : '#990000',
+          color: 'white',
+          border: 'none',
+          borderRadius: '4px',
+          cursor: loggingIn ? 'not-allowed' : 'pointer'
+        }}
+      >
+        {loggingIn ? 'Logging in...' : 'Login'}
+      </button>
       {errorMsg && (
         <div style={{ marginTop: 16, color: '#d50032', fontWeight: 500, maxWidth: 420, marginInline: 'auto' }}>
           {errorMsg}
@@ -147,7 +200,6 @@ function Login() {
         </div>
       )}
 
-      {/* Show verification prompt if user is unverified */}
       {unverifiedUser && (
         <div style={{ marginTop: "15px" }}>
           <p style={{ color: "red" }}>Your email is not verified.</p>

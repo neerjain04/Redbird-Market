@@ -1,15 +1,12 @@
-import React from "react";
+import React, { useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { auth } from "../services/firebase";
 import { signOut } from "firebase/auth";
 
-// Navbar displays the top navigation bar for the app.
-// Shows links based on authentication state and handles logout.
-function Navbar({ user, needsVerify }) {
+const Navbar = React.memo(({ user, needsVerify }) => {
   const navigate = useNavigate();
 
-  // Logs out the current user and navigates to the home page
-  const handleLogout = async () => {
+  const handleLogout = useCallback(async () => {
     try {
       await signOut(auth);
       alert("You have been logged out.");
@@ -18,30 +15,23 @@ function Navbar({ user, needsVerify }) {
       console.error("Logout Error:", error);
       alert("Failed to log out.");
     }
-  };
+  }, [navigate]);
 
-  // Navigates to the market if logged in, otherwise welcome page
-  const goToProfile = () => {
-    if (user) {
+  const goToHome = useCallback(() => {
+    if (user && user.emailVerified) {
       navigate("/market");
     } else {
       navigate("/");
     }
-  };
+  }, [user, navigate]);
 
   return (
     <nav style={styles.navbar}>
-      {/* Logo section, navigates to market or home */}
-      <div style={styles.logo} onClick={goToProfile}>
+      <div style={styles.logo} onClick={goToHome}>
         Redbird Market
       </div>
       <div style={styles.links}>
-        {needsVerify && !user && (
-          <div style={{ color: '#ffd166', fontSize: 14, fontWeight: 600, marginRight: 18 }}>
-            Verify your email to unlock features.
-          </div>
-        )}
-        {/* Show navigation links if user is logged in */}
+
         {user && (
           <>
             <Link to="/add-listing" style={styles.link}>Add Listing</Link>
@@ -52,16 +42,14 @@ function Navbar({ user, needsVerify }) {
             <Link to="/profile" style={styles.link}>Profile</Link>
           </>
         )}
-        {/* Logout button for authenticated users */}
         {user && (
           <button onClick={handleLogout} style={styles.button}>Logout</button>
         )}
       </div>
     </nav>
   );
-}
+});
 
-// Inline styles for Navbar
 const styles = {
   navbar: {
     display: "flex",

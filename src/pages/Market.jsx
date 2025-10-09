@@ -6,9 +6,10 @@ import ListingFilters from "../components/ListingFilters";
 // Market.jsx
 // Displays the main marketplace with filters and a grid of listing cards.
 
-function Market() {
+const Market = React.memo(() => {
   // State for listings, filter options, search, and sort
   const [listings, setListings] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState({
     category: "",
     minPrice: "",
@@ -34,14 +35,23 @@ function Market() {
   // Fetch listings whenever filters or sort change
   useEffect(() => {
     const loadListings = async () => {
-      const data = await fetchListings({
-        category: filters.category || null,
-        minPrice: filters.minPrice ? Number(filters.minPrice) : null,
-        maxPrice: filters.maxPrice ? Number(filters.maxPrice) : null,
-        ...sortParams,
-      });
-      setListings(data);
-      setAllListings(data); // Save unfiltered for search
+      setLoading(true);
+      try {
+        const data = await fetchListings({
+          category: filters.category || null,
+          minPrice: filters.minPrice ? Number(filters.minPrice) : null,
+          maxPrice: filters.maxPrice ? Number(filters.maxPrice) : null,
+          ...sortParams,
+        });
+        setListings(data);
+        setAllListings(data); // Save unfiltered for search
+      } catch (error) {
+        console.error("Error loading listings:", error);
+        setListings([]);
+        setAllListings([]);
+      } finally {
+        setLoading(false);
+      }
     };
     loadListings();
   }, [filters, sortParams]);
@@ -72,7 +82,9 @@ function Market() {
 
       {/* Listings grid */}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, justifyContent: 'center', width: '100%' }}>
-        {filteredListings.length === 0 ? (
+        {loading ? (
+          <div style={{ color: '#666', fontSize: 18, marginTop: 40 }}>Loading listings...</div>
+        ) : filteredListings.length === 0 ? (
           <div style={{ color: '#888', fontSize: 20, marginTop: 40 }}>No listings found.</div>
         ) : (
           filteredListings.map((listing) => (
@@ -82,6 +94,6 @@ function Market() {
       </div>
     </div>
   );
-}
+});
 
 export default Market;

@@ -18,7 +18,6 @@ function Welcome() {
   const [sort, setSort] = useState("newest");
   const [allListings, setAllListings] = useState([]);
   const [loading, setLoading] = useState(true);
-  const user = auth.currentUser;
   const navigate = useNavigate();
 
   // Map sort option to Firestore orderBy/orderDir
@@ -33,6 +32,9 @@ function Welcome() {
         return { orderBy: "createdAt", orderDir: "desc" };
     }
   }, [sort]);
+
+  // Get current user state (App.js handles auth state changes)
+  const user = auth.currentUser;
 
   // Fetch all listings, with filters and sort
   useEffect(() => {
@@ -62,8 +64,8 @@ function Welcome() {
     <div style={{ textAlign: "center", padding: "2rem" }}>
       <h1>Welcome to Redbird Market</h1>
 
-      {/* Show login/signup buttons if not logged in */}
-      {!user && (
+      {/* Show login/signup buttons if not verified (includes no user or unverified user) */}
+      {(!user || !user.emailVerified) && (
         <div style={{ marginBottom: "2rem" }}>
           <button onClick={() => navigate("/login")} style={styles.button}>
             Login

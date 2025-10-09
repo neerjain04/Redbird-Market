@@ -5,6 +5,7 @@ service cloud.firestore {
     // Top-level "messages" collection (each doc = a conversation thread)
     match /messages/{threadId} {
       allow read, update, delete: if request.auth != null
+        && resource != null && resource.data != null
         && request.auth.uid in resource.data.participants;
       allow create: if request.auth != null;
 
@@ -12,12 +13,18 @@ service cloud.firestore {
       match /direct/{messageId} {
         // Only participants can read
         allow read: if request.auth != null
+          && exists(/databases/$(database)/documents/messages/$(threadId))
           && request.auth.uid in get(/databases/$(database)/documents/messages/$(threadId)).data.participants;
 
         // Only participants can send messages
         allow create: if request.auth != null
-          && request.auth.uid in get(/databases/$(database)/documents/messages/$(threadId)).data.participants
-          && request.resource.data.senderId == request.auth.uid;
+          && (
+            // Allow if parent thread exists and user is participant
+            (exists(/databases/$(database)/documents/messages/$(threadId))
+             && request.auth.uid in get(/databases/$(database)/documents/messages/$(threadId)).data.participants)
+            // OR allow if user is the sender (for first message creation)
+            || request.resource.data.senderId == request.auth.uid
+          );
 
         // Prevent edits/deletes (optional — keeps history immutable)
         allow update, delete: if false;
@@ -80,5 +87,12 @@ service cloud.firestore {
       // Prevent deletion except by owner (or disable entirely)
       allow delete: if request.auth != null && resource.data.createdBy == request.auth.uid;
     }
+
+    // OPTIONAL: Temporary diagnostics collection used by /debug-firebase page.
+    // Uncomment to allow authenticated users to write a simple ping document while debugging.
+    // match /diagnostics/{docId} {
+    //   allow create: if request.auth != null;
+    //   allow read: if false; // or restrict as needed
+    // }
   }
 }

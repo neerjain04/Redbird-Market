@@ -50,10 +50,16 @@ function EditProfile() {
       // Upload new profile photo if selected
       let photoURL;
       if (photoFile) {
+        console.log("Uploading profile photo...");
         const ext = photoFile.name.split(".").pop() || "jpg";
         const storageRef = ref(storage, `profilePics/${u.uid}.${ext}`);
+        
+        console.log("Storage path:", `profilePics/${u.uid}.${ext}`);
         await uploadBytes(storageRef, photoFile);
+        console.log("Photo uploaded successfully");
+        
         photoURL = await getDownloadURL(storageRef);
+        console.log("Photo URL obtained:", photoURL);
       }
 
       // Update Firestore user document
@@ -63,13 +69,14 @@ function EditProfile() {
       };
       if (photoURL) updates.profilePic = photoURL;
 
+      console.log("Updating user document with:", updates);
       await updateDoc(doc(db, "users", u.uid), updates);
 
       alert("Profile updated!");
       navigate("/profile");
     } catch (err) {
-      console.error(err);
-      alert("Failed to update profile.");
+      console.error("Profile update error:", err);
+      alert(`Failed to update profile: ${err.message}`);
     } finally {
       setSaving(false);
     }

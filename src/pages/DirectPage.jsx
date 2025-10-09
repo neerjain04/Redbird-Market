@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { collection, addDoc, query, orderBy, onSnapshot, serverTimestamp, doc, updateDoc } from "firebase/firestore";
+import { doc, addDoc, updateDoc, collection, onSnapshot, orderBy, query, serverTimestamp, getDoc } from "firebase/firestore";
 import { db, auth } from "../services/firebase";
 import ScheduleMeetButton from "../components/ScheduleMeetButton";
 import { getUserById } from "../utils/userUtils";
@@ -45,21 +45,35 @@ function DirectPage() {
     e.preventDefault();
     if (text.trim() === "") return;
 
-    const directsRef = collection(db, "messages", threadId, "direct");
-    await addDoc(directsRef, {
-      senderId: user.uid,
-      text,
-      createdAt: serverTimestamp(),
-    });
+    try {
+      // Ensure parent thread document exists before creating message
+      const threadRef = doc(db, "messages", threadId);
+      const threadSnap = await getDoc(threadRef);
+      
+      if (!threadSnap.exists()) {
+        console.error("Thread document doesn't exist:", threadId);
+        alert("Unable to send message. Please try refreshing the page.");
+        return;
+      }
 
-    // update parent doc with lastMessage + lastUpdated
-    const threadRef = doc(db, "messages", threadId);
-    await updateDoc(threadRef, {
-      lastMessage: text,
-      lastUpdated: serverTimestamp(),
-    });
+      const directsRef = collection(db, "messages", threadId, "direct");
+      await addDoc(directsRef, {
+        senderId: user.uid,
+        text,
+        createdAt: serverTimestamp(),
+      });
 
-    setText("");
+      // update parent doc with lastMessage + lastUpdated
+      await updateDoc(threadRef, {
+        lastMessage: text,
+        lastUpdated: serverTimestamp(),
+      });
+
+      setText("");
+    } catch (error) {
+      console.error("Error sending message:", error);
+      alert("Failed to send message. Please try again.");
+    }
   };
 
   return (

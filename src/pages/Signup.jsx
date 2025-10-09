@@ -3,8 +3,9 @@
 // Handles user registration, validation, and email verification for new accounts.
 
 import React, { useState, useEffect } from "react";
-import { auth } from "../services/firebase";
-import { createUserWithEmailAndPassword, sendEmailVerification, signOut, updateProfile } from "firebase/auth";
+import { auth, db } from "../services/firebase";
+import { createUserWithEmailAndPassword, sendEmailVerification, updateProfile } from "firebase/auth";
+import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import { useNavigate } from "react-router-dom";
 
 function Signup() {
@@ -45,27 +46,34 @@ function Signup() {
     try {
       // Create the account in Firebase Auth
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-      await updateProfile(userCredential.user, {
+      const user = userCredential.user;
+      
+      // Update the user's display name
+      await updateProfile(user, {
         displayName: `${firstName} ${lastName}`
       });
 
-      // Send verification email with actionCodeSettings
-      const actionCodeSettings = {
-        url: "https://redbird-market.web.app/login",
-        handleCodeInApp: true,
-      };
-      await sendEmailVerification(userCredential.user, actionCodeSettings);
+      // Create user profile document in Firestore immediately
+      const userRef = doc(db, "users", user.uid);
+      await setDoc(userRef, {
+        name: `${firstName} ${lastName}`,
+        email: user.email,
+        joinedAt: serverTimestamp(),
+        profilePic: ""
+      });
+      console.log("✅ User profile document created during signup");
 
-      // Immediately sign the user out so they can't log in without verifying
-      await signOut(auth);
+      // Send verification email pointing to custom verify page and prevent auto-consumption
+      await sendEmailVerification(user, {
+        url: "https://redbird-market.web.app/verify-email",
+        handleCodeInApp: true
+      });
 
-      // Redirect back to login
-      navigate("/login");
-
-      alert(
-        "Account created successfully! Please check your email for a verification link before logging in."
-      );
+      // Show success message and redirect to login
+      alert("Account created! Check your email for a verification link, then return to login.");
+      navigate('/login');
     } catch (error) {
+      console.error("Signup error:", error);
       alert(error.message);
     }
   };
