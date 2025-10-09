@@ -34,8 +34,10 @@ const Navbar = React.memo(({ user, needsVerify }) => {
 
         {user && (
           <>
+            <Link to="/seller-dashboard" style={styles.link}>Dashboard</Link>
             <Link to="/add-listing" style={styles.link}>Add Listing</Link>
             <Link to="/my-listings" style={styles.link}>My Listings</Link>
+            <Link to="/transactions" style={styles.link}>Transactions</Link>
             <Link to="/direct" style={styles.link}>Messages</Link>
             <Link to="/notifications" style={styles.link}>Notifications</Link>
             <Link to="/calendar" style={styles.link}>Calendar</Link>

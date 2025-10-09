@@ -53,3 +53,6 @@ extra.txt
 
 # Ignore all temporary files in assets directory
 src/assets/Chair images/*
+
+# Environment files
+.env

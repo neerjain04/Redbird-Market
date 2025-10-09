@@ -10,6 +10,7 @@ import { getSellerByListingId } from "../utils/userUtils";
 import { startDirect } from "../utils/messageUtils";
 import { getAuth } from "firebase/auth";
 import ScheduleMeetButton from "../components/ScheduleMeetButton";
+import PurchaseButton from "../components/PurchaseButton";
 
 
 function ListingDetails() {
@@ -137,21 +138,43 @@ function ListingDetails() {
               <div style={{ fontSize: 13 }}>{seller.email}</div>
             </div>
           )}
-          {/* Only show message/invite if not the seller */}
+          {/* Only show actions if not the seller */}
           {user && listing.createdBy !== user.uid && (
-            <>
-              {/* Message Seller button: always uses seller info from utility */}
-              <button onClick={handleMessageSeller} style={{ alignSelf: 'flex-start', background: '#d50032', color: '#fff', border: 'none', borderRadius: 6, padding: '10px 24px', fontWeight: 600, fontSize: 16, cursor: 'pointer', marginTop: 8 }}>
-                Message Seller
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'flex-start' }}>
+              {/* Purchase Button - primary action */}
+              <PurchaseButton listing={listing} />
+              
+              {/* Message Seller button - secondary action */}
+              <button onClick={handleMessageSeller} style={{ alignSelf: 'flex-start', background: '#d50032', color: '#fff', border: 'none', borderRadius: 6, padding: '10px 24px', fontWeight: 600, fontSize: 16, cursor: 'pointer' }}>
+                💬 Message Seller
               </button>
-              {/* MeetingTimeButton: schedules meet and sends notification, always uses utility for user info */}
-              <div style={{ marginTop: 10 }}>
-                <ScheduleMeetButton
-                  recipientId={seller?.id}
-                  recipientName={seller?.name}
-                />
-              </div>
-            </>
+              
+              {/* Meeting schedule button */}
+              <ScheduleMeetButton
+                recipientId={seller?.id}
+                recipientName={seller?.name}
+              />
+            </div>
+          )}
+          
+          {/* Show sold status if item is sold */}
+          {listing.status === 'sold' && (
+            <div style={{ 
+              background: 'linear-gradient(135deg, #4caf50, #66bb6a)', 
+              color: 'white', 
+              padding: '12px 20px', 
+              borderRadius: '10px', 
+              fontWeight: '600',
+              textAlign: 'center',
+              marginTop: '20px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '8px'
+            }}>
+              <span style={{ fontSize: '1.2rem' }}>✅</span>
+              SOLD - This item is no longer available
+            </div>
           )}
         </div>
       </div>

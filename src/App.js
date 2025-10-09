@@ -17,6 +17,11 @@ import NotificationsPage from "./pages/NotificationsPage";
 import CalendarPage from "./pages/CalendarPage";
 import VerifyEmail from "./pages/VerifyEmail";
 import DebugFirebase from "./pages/DebugFirebase";
+import Transactions from "./pages/Transactions";
+import SellerSuccess from "./pages/SellerSuccess";
+import SellerRetry from "./pages/SellerRetry";
+import SellerDashboard from "./components/SellerDashboard";
+import SellerOnboardingPage from "./pages/SellerOnboardingPage";
 
 import { auth } from "./services/firebase";
 import { onAuthStateChanged, signOut } from "firebase/auth";
@@ -125,6 +130,11 @@ function App() {
         <Route path="/direct/:threadId" element={isVerified ? <DirectPage /> : <Navigate to="/login" />} />
         <Route path="/notifications" element={isVerified ? <NotificationsPage /> : <Navigate to="/login" />} />
         <Route path="/calendar" element={isVerified ? <CalendarPage /> : <Navigate to="/login" />} />
+        <Route path="/transactions" element={isVerified ? <Transactions /> : <Navigate to="/login" />} />
+        <Route path="/seller-success" element={isVerified ? <SellerSuccess /> : <Navigate to="/login" />} />
+        <Route path="/seller-retry" element={isVerified ? <SellerRetry /> : <Navigate to="/login" />} />
+        <Route path="/seller-dashboard" element={isVerified ? <SellerDashboard /> : <Navigate to="/login" />} />
+        <Route path="/seller-onboarding" element={isVerified ? <SellerOnboardingPage /> : <Navigate to="/login" />} />
       </Routes>
     </Router>
   );

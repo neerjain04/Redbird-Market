@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { auth } from "../services/firebase";
+import PurchaseButton from "./PurchaseButton";
 
 // ListingCard displays a summary of a single listing, including images, title, price, and seller info.
 // Clicking the card navigates to the detailed listing page.
@@ -89,6 +90,40 @@ function ListingCard({ listing, user }) {
             <div style={{ fontSize: 12 }}>{listing.seller.email}</div>
           </div>
         )}
+
+        {/* Quick Purchase Button */}
+        <div style={{ marginTop: 12, display: 'flex', gap: 8, alignItems: 'center' }}>
+          <PurchaseButton listing={listing} compact={true} />
+          {user && listing.createdBy !== user.uid && listing.status !== 'sold' && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                navigate(`/listing/${listing.id}`);
+              }}
+              style={{
+                padding: '8px 12px',
+                background: 'transparent',
+                border: '2px solid var(--isu-red)',
+                color: 'var(--isu-red)',
+                borderRadius: '8px',
+                fontSize: '0.85rem',
+                fontWeight: '600',
+                cursor: 'pointer',
+                transition: 'all 0.3s ease'
+              }}
+              onMouseEnter={(e) => {
+                e.target.style.background = 'var(--isu-red)';
+                e.target.style.color = 'white';
+              }}
+              onMouseLeave={(e) => {
+                e.target.style.background = 'transparent';
+                e.target.style.color = 'var(--isu-red)';
+              }}
+            >
+              View Details
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -99,3 +99,11 @@ exports.diagnosticsPing = functions.region(REGION).https.onRequest(async (req, r
   }
   res.json(result);
 });
+
+// Import Stripe Connect Express endpoints
+const stripeEndpoints = require('./stripe-endpoints');
+
+// Export Stripe functions
+exports.createSellerAccount = stripeEndpoints.createSellerAccount;
+exports.createCheckoutSession = stripeEndpoints.createCheckoutSession;
+exports.handleStripeWebhook = stripeEndpoints.handleStripeWebhook;

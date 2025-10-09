@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { db, auth, storage } from "../services/firebase";
 import { useNavigate } from "react-router-dom";
 import {
@@ -7,8 +7,10 @@ import {
   serverTimestamp,
   updateDoc,
   doc,
+  getDoc,
 } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import SellerOnboarding from "../components/SellerOnboarding";
 
 // AddListing.jsx
 // Allows users to add a new marketplace listing with images, title, price, and category.
@@ -26,7 +28,44 @@ function AddListing() {
   const [previews, setPreviews] = useState([]); // Preview URLs
   const [error, setError] = useState(""); // Error message
   const [loading, setLoading] = useState(false);
+  const [sellerStatus, setSellerStatus] = useState(null);
+  const [checkingStatus, setCheckingStatus] = useState(true);
   const navigate = useNavigate();
+  const user = auth.currentUser;
+
+  // Check seller status on component mount
+  useEffect(() => {
+    const checkSellerStatus = async () => {
+      if (!user) {
+        navigate('/login');
+        return;
+      }
+
+      try {
+        const userRef = doc(db, 'users', user.uid);
+        const userSnap = await getDoc(userRef);
+        
+        if (userSnap.exists()) {
+          const userData = userSnap.data();
+          setSellerStatus(userData.sellerStatus || 'not_started');
+        } else {
+          setSellerStatus('not_started');
+        }
+      } catch (err) {
+        console.error('Error checking seller status:', err);
+        setSellerStatus('not_started');
+      } finally {
+        setCheckingStatus(false);
+      }
+    };
+
+    checkSellerStatus();
+  }, [user, navigate]);
+
+  // Handle seller onboarding completion
+  const handleSellerOnboardingComplete = () => {
+    setSellerStatus('active');
+  };
 
   // Handle form field changes
   const handleChange = (e) => {
@@ -160,6 +199,45 @@ function AddListing() {
       setLoading(false);
     }
   };
+
+  // Show loading while checking seller status
+  if (checkingStatus) {
+    return (
+      <div style={{ 
+        display: 'flex', 
+        justifyContent: 'center', 
+        alignItems: 'center', 
+        height: '50vh',
+        fontSize: '18px',
+        color: '#666'
+      }}>
+        <div>
+          <div style={{
+            width: '40px',
+            height: '40px',
+            border: '3px solid #f3f4f6',
+            borderTop: '3px solid var(--isu-red)',
+            borderRadius: '50%',
+            animation: 'spin 1s linear infinite',
+            margin: '0 auto 15px'
+          }}></div>
+          Checking seller status...
+        </div>
+      </div>
+    );
+  }
+
+  // Show seller onboarding if not active
+  if (sellerStatus !== 'active') {
+    return (
+      <div style={{ margin: '50px auto', maxWidth: '800px', padding: '20px' }}>
+        <SellerOnboarding 
+          user={user} 
+          onComplete={handleSellerOnboardingComplete}
+        />
+      </div>
+    );
+  }
 
   return (
     <div
