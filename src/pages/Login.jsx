@@ -5,7 +5,7 @@ import { signInWithEmailAndPassword, signOut, sendEmailVerification } from "fire
 import { useNavigate } from "react-router-dom";
 import { doc, getDoc, setDoc, updateDoc, serverTimestamp } from "firebase/firestore";
 
-console.log("🔧 Login component - Firebase Auth instance:", auth.app.options.projectId);
+
 async function safeGetDoc(ref, retries = 2) {
   for (let i = 0; i <= retries; i++) {
     try {
@@ -34,32 +34,25 @@ function Login() {
   const handleLogin = async () => {
     if (loggingIn) return; // Prevent double submission
     
-    console.log("🔑 Login attempt started", { email, passwordLength: password.length });
     try {
       setLoggingIn(true);
       setErrorMsg("");
       
       if (!email.endsWith("@ilstu.edu")) {
-        console.log("❌ Email validation failed:", email);
         setErrorMsg("Only ISU emails are allowed.");
         return;
       }
 
-      console.log("🔐 Attempting Firebase auth...");
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
-      console.log("✅ Firebase auth successful:", { uid: user.uid, email: user.email, verified: user.emailVerified });
 
       if (!user.emailVerified) {
-        console.log("📧 Email not verified, signing out");
         setUnverifiedUser(user);
         setErrorMsg("Please verify your email before logging in.");
         await signOut(auth);
         navigate("/login");
         return;
       }
-      
-      console.log("📄 Fetching user profile...");
       const userRef = doc(db, "users", user.uid);
       let userSnap = null;
       if (navigator.onLine !== false) {
@@ -71,59 +64,35 @@ function Login() {
       }
 
       if (!userSnap || !userSnap.exists()) {
-        console.log("👤 Creating new user profile...");
         try {
           const userData = {
-            name: user.displayName || user.email.split('@')[0], // Fallback to email username
+            name: user.displayName || user.email.split('@')[0],
             email: user.email,
             joinedAt: serverTimestamp(),
             lastLogin: serverTimestamp(),
             profilePic: user.photoURL || ""
           };
-          console.log("📝 User data to create:", userData);
           await setDoc(userRef, userData);
-          console.log("✅ User profile created successfully");
         } catch (createError) {
-          console.error("❌ Failed to create user profile:", createError);
-          throw createError; // Re-throw to trigger the main catch block
+          throw createError;
         }
       } else {
-        console.log("👤 Updating existing user profile...");
         await updateDoc(userRef, {
           lastLogin: serverTimestamp()
         });
-        console.log("✅ User profile updated");
       }
 
-      console.log("🚀 Navigating to market...");
-      // Navigate to market after successful login
-      // Don't navigate immediately - let the route guards handle it
-      // The login route will automatically redirect to /market when isVerified becomes true
-      console.log("✅ Login complete - waiting for auth state to update and trigger redirect");
-      
       // Fallback: if route guards don't redirect within 2 seconds, force navigation
       setTimeout(() => {
-        console.log("🔍 Checking auth state after 2 seconds:");
-        console.log("  - auth.currentUser:", auth.currentUser ? {
-          uid: auth.currentUser.uid,
-          email: auth.currentUser.email, 
-          emailVerified: auth.currentUser.emailVerified
-        } : "null");
-        console.log("  - Current path:", window.location.pathname);
-        
         if (window.location.pathname === '/login') {
-          console.log("🔄 Route guards didn't redirect, forcing navigation to market");
           navigate("/market");
         }
       }, 2000);
 
     } catch (error) {
-      console.error("❌ Login failed:", error);
       const now = Date.now();
       let msg = error?.message || "Login failed.";
       const code = error?.code || "";
-      
-      console.log("Error details:", { code, message: msg, stack: error?.stack });
       
       if (msg.includes("client is offline") || code === "unavailable" || code === "auth/network-request-failed") {
         msg = "Network issue reaching the database. Check your connection, disable aggressive ad/privacy blocking (Brave Shields), or try again.";

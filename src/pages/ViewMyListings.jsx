@@ -70,7 +70,6 @@ function ViewMyListings() {
         await deleteDoc(doc(db, "listings", id));
         setMyListings((prev) => prev.filter((listing) => listing.id !== id));
       } catch (error) {
-        console.error("Error deleting listing:", error);
         alert("Failed to delete listing.");
       }
     }

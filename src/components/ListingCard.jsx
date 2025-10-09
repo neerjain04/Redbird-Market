@@ -9,11 +9,8 @@ import PurchaseButton from "./PurchaseButton";
 function ListingCard({ listing, user }) {
   const navigate = useNavigate();
 
-
-  // Only allow navigation if user is logged in
   const handleClick = () => {
-    user = auth.currentUser;
-    if (user) {
+    if (auth.currentUser) {
       navigate(`/listing/${listing.id}`);
     }
   };

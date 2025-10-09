@@ -41,7 +41,6 @@ function CheckoutForm({ listing, onSuccess, onCancel }) {
 
   const fees = calculateFees(listing.price);
 
-  // Create payment intent when component mounts
   useEffect(() => {
     const createPaymentIntent = async () => {
       try {
@@ -53,15 +52,13 @@ function CheckoutForm({ listing, onSuccess, onCancel }) {
         const result = await createCheckoutSession({
           listingId: listing.id,
           listingTitle: listing.title,
-          amount: Math.round(listing.price * 100), // Convert to cents
+          amount: Math.round(listing.price * 100),
           sellerId: listing.createdBy,
         });
         
         setClientSecret(result.data.clientSecret);
-        console.log('Payment intent created successfully');
       } catch (err) {
         setError('Failed to initialize payment. Please try again.');
-        console.error('Payment intent creation failed:', err);
       }
     };
 
@@ -107,9 +104,6 @@ function CheckoutForm({ listing, onSuccess, onCancel }) {
       }
 
       if (paymentIntent.status === 'succeeded') {
-        console.log('Payment confirmed successfully');
-        
-        // Create transaction record in Firestore
         const transactionData = {
           stripePaymentIntentId: paymentIntent.id,
           listingId: listing.id,
@@ -118,9 +112,9 @@ function CheckoutForm({ listing, onSuccess, onCancel }) {
           buyerId: user.uid,
           buyerEmail: user.email,
           sellerId: listing.createdBy,
-          amount: Math.round(listing.price * 100), // Store in cents
-          sellerAmount: Math.round(listing.price * 100 * 0.95), // 95% to seller (5% platform fee)
-          platformFee: Math.round(listing.price * 100 * 0.05), // 5% platform fee
+          amount: Math.round(listing.price * 100),
+          sellerAmount: Math.round(listing.price * 100 * 0.95),
+          platformFee: Math.round(listing.price * 100 * 0.05),
           status: 'completed',
           paymentMethodId: paymentMethod.id,
           createdAt: serverTimestamp(),
@@ -128,9 +122,7 @@ function CheckoutForm({ listing, onSuccess, onCancel }) {
         };
 
         const transactionRef = await addDoc(collection(db, 'transactions'), transactionData);
-        console.log('Transaction created:', transactionRef.id);
 
-        // Update listing status to sold
         await updateDoc(doc(db, 'listings', listing.id), {
           status: 'sold',
           soldAt: serverTimestamp(),
@@ -140,7 +132,6 @@ function CheckoutForm({ listing, onSuccess, onCancel }) {
 
         setPaymentSucceeded(true);
         
-        // Call success callback after a short delay
         setTimeout(() => {
           onSuccess({
             transactionId: transactionRef.id,
@@ -154,7 +145,6 @@ function CheckoutForm({ listing, onSuccess, onCancel }) {
 
     } catch (err) {
       setError(err.message || 'Payment failed. Please try again.');
-      console.error('Payment error:', err);
     } finally {
       setProcessing(false);
     }

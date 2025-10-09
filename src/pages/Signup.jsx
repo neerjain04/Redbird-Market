@@ -61,7 +61,6 @@ function Signup() {
         joinedAt: serverTimestamp(),
         profilePic: ""
       });
-      console.log("✅ User profile document created during signup");
 
       // Send verification email pointing to custom verify page and prevent auto-consumption
       await sendEmailVerification(user, {
@@ -73,7 +72,6 @@ function Signup() {
       alert("Account created! Check your email for a verification link, then return to login.");
       navigate('/login');
     } catch (error) {
-      console.error("Signup error:", error);
       alert(error.message);
     }
   };

@@ -46,7 +46,6 @@ const Market = React.memo(() => {
         setListings(data);
         setAllListings(data); // Save unfiltered for search
       } catch (error) {
-        console.error("Error loading listings:", error);
         setListings([]);
         setAllListings([]);
       } finally {

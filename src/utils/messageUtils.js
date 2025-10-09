@@ -20,11 +20,9 @@ export async function startDirect(buyerUid, sellerUid, listingId) {
   const chatRef = doc(db, "messages", chatId);
 
   try {
-    console.log("🔍 Checking if message thread exists:", chatId);
     const chatSnap = await getDoc(chatRef);
     
     if (!chatSnap.exists()) {
-      console.log("📝 Creating new message thread:", chatId);
       await setDoc(chatRef, {
         participants: [buyerUid, sellerUid],
         listingId: listingId,
@@ -32,7 +30,6 @@ export async function startDirect(buyerUid, sellerUid, listingId) {
         lastUpdated: serverTimestamp(),
         createdAt: serverTimestamp(),
       });
-      console.log("✅ Created new message thread:", chatId);
 
       // Wait a moment and verify creation
       await new Promise(resolve => setTimeout(resolve, 500));
@@ -40,21 +37,10 @@ export async function startDirect(buyerUid, sellerUid, listingId) {
       if (!verifySnap.exists()) {
         throw new Error("Failed to create message thread document - verification failed");
       }
-    } else {
-      console.log("✅ Using existing message thread:", chatId);
     }
 
     return chatId;
   } catch (error) {
-    console.error("❌ Error creating message thread:", error);
-    console.error("Error details:", {
-      code: error.code,
-      message: error.message,
-      buyerUid,
-      sellerUid,
-      listingId,
-      chatId
-    });
     throw error;
   }
 }

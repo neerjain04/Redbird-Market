@@ -1,19 +1,10 @@
-// functions/stripe-endpoints.js
-// Firebase Cloud Functions for Stripe Connect Express Marketplace
-// RedBird Market - Multi-vendor marketplace for ISU students
+// Stripe Connect Express endpoints for RedBird Market
 
 const functions = require('firebase-functions/v1');
 const admin = require('firebase-admin');
 const cors = require('cors')({ origin: true });
 
-// Initialize Stripe (will be configured when you set up your keys)
-let stripe;
-try {
-  stripe = require('stripe')(functions.config().stripe?.secret_key || 'sk_test_placeholder');
-} catch (error) {
-  console.log('Stripe configuration not found, using placeholder');
-  stripe = require('stripe')('sk_test_placeholder');
-}
+const stripe = require('stripe')(functions.config().stripe?.secret_key || 'sk_test_placeholder');
 
 // Stripe Connect Express configuration
 const CONNECT_CONFIG = {
@@ -27,11 +18,9 @@ const CONNECT_CONFIG = {
   }
 };
 
-// ========================================
-// STRIPE CONNECT EXPRESS FUNCTIONS
-// ========================================
 
-// Create Stripe Connect Express Account for Seller
+
+// Create seller account
 exports.createSellerAccount = functions.region('us-central1').https.onCall(async (data, context) => {
   if (!context.auth) {
     throw new functions.https.HttpsError('unauthenticated', 'User must be authenticated');
@@ -100,20 +89,17 @@ exports.createSellerAccount = functions.region('us-central1').https.onCall(async
       sellerOnboardingStarted: admin.firestore.FieldValue.serverTimestamp(),
     });
 
-    console.log(`Created Connect Express account for user ${userId}: ${account.id}`);
-
     return {
       accountId: account.id,
       onboardingUrl: accountLink.url,
       existing: false,
     };
   } catch (error) {
-    console.error('Error creating seller account:', error);
     throw new functions.https.HttpsError('internal', 'Unable to create seller account');
   }
 });
 
-// Refresh Seller Onboarding Link
+// Refresh onboarding link
 exports.refreshSellerOnboardingLink = functions.https.onCall(async (data, context) => {
   if (!context.auth) {
     throw new functions.https.HttpsError('unauthenticated', 'User must be authenticated');
@@ -143,12 +129,11 @@ exports.refreshSellerOnboardingLink = functions.https.onCall(async (data, contex
       onboardingUrl: accountLink.url,
     };
   } catch (error) {
-    console.error('Error refreshing onboarding link:', error);
     throw new functions.https.HttpsError('internal', 'Unable to refresh onboarding link');
   }
 });
 
-// Create Checkout Session for Marketplace Purchase
+// Create checkout session
 exports.createCheckoutSession = functions.region('us-central1').https.onCall(async (data, context) => {
   if (!context.auth) {
     throw new functions.https.HttpsError('unauthenticated', 'User must be authenticated');
@@ -222,12 +207,11 @@ exports.createCheckoutSession = functions.region('us-central1').https.onCall(asy
       paymentIntentId: paymentIntent.id,
     };
   } catch (error) {
-    console.error('Error creating checkout session:', error);
     throw new functions.https.HttpsError('internal', 'Unable to create checkout session');
   }
 });
 
-// Handle successful payments (webhook)
+// Stripe webhook handler
 exports.handleStripeWebhook = functions.region('us-central1').https.onRequest(async (req, res) => {
   const sig = req.headers['stripe-signature'];
   const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET;
@@ -237,7 +221,6 @@ exports.handleStripeWebhook = functions.region('us-central1').https.onRequest(as
   try {
     event = stripe.webhooks.constructEvent(req.body, sig, endpointSecret);
   } catch (err) {
-    console.error('Webhook signature verification failed:', err.message);
     return res.status(400).send(`Webhook Error: ${err.message}`);
   }
 
@@ -254,7 +237,7 @@ exports.handleStripeWebhook = functions.region('us-central1').https.onRequest(as
       break;
     
     default:
-      console.log(`Unhandled event type ${event.type}`);
+      // Unhandled event type
   }
 
   res.json({ received: true });
@@ -284,12 +267,9 @@ async function handlePaymentSuccess(paymentIntent) {
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
     });
 
-    // Send notifications to both parties
     await sendTransactionNotifications(listingId, sellerId, buyerId, paymentIntent);
-
-    console.log(`Payment successful for listing ${listingId}`);
   } catch (error) {
-    console.error('Error handling payment success:', error);
+    // Handle error silently
   }
 }
 
@@ -304,9 +284,8 @@ async function handlePaymentFailure(paymentIntent) {
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     });
 
-    console.log(`Payment failed for listing ${listingId}`);
   } catch (error) {
-    console.error('Error handling payment failure:', error);
+    // Handle error silently
   }
 }
 
@@ -387,12 +366,11 @@ exports.processRefund = functions.https.onCall(async (data, context) => {
       amount: refund.amount / 100,
     };
   } catch (error) {
-    console.error('Error processing refund:', error);
     throw new functions.https.HttpsError('internal', 'Unable to process refund');
   }
 });
 
-// Get user's Stripe customer ID or create one
+// Get or create Stripe customer
 exports.getOrCreateCustomer = functions.https.onCall(async (data, context) => {
   if (!context.auth) {
     throw new functions.https.HttpsError('unauthenticated', 'User must be authenticated');
@@ -431,7 +409,6 @@ exports.getOrCreateCustomer = functions.https.onCall(async (data, context) => {
 
     return { customerId: customer.id };
   } catch (error) {
-    console.error('Error creating Stripe customer:', error);
     throw new functions.https.HttpsError('internal', 'Unable to create customer');
   }
 });

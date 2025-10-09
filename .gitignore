@@ -45,14 +45,14 @@ hosting/.cache
 # Logs
 *.log
 
-# Environment files (local configs)
-/.env.*
+# Environment files (local configs only)
+.env
+.env.local
+.env.development
+.env.production
 
 # Unecessary files
 extra.txt
 
 # Ignore all temporary files in assets directory
 src/assets/Chair images/*
-
-# Environment files
-.env

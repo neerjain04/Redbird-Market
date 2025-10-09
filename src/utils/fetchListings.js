@@ -48,7 +48,7 @@ export default async function fetchListings(filters = {}) {
   } catch (error) {
     if (error.code === 'failed-precondition' && error.message.includes('index')) {
       // Index is still building, return empty array temporarily
-      console.warn('Firestore index still building, returning empty results temporarily');
+      // Firestore index still building, returning empty results temporarily
       return [];
     }
     throw error;

@@ -17,10 +17,8 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-// Ensure session persists across reloads (helps with production refresh losing state)
-setPersistence(auth, browserLocalPersistence).catch(() => {
-  // Non-fatal: ignore silently
-});
+// Ensure session persists across reloads
+setPersistence(auth, browserLocalPersistence).catch(() => {});
 // Force long-polling to mitigate networks / extensions blocking WebChannel (400 Bad Request issues)
 const db = initializeFirestore(app, {
   experimentalForceLongPolling: true,
@@ -36,12 +34,9 @@ if (process.env.REACT_APP_USE_EMULATORS === "true") {
     connectFirestoreEmulator(db, "127.0.0.1", 8080);
     connectStorageEmulator(storage, "127.0.0.1", 9199);
     connectFunctionsEmulator(functions, "127.0.0.1", 5001);
-    console.log("🔧 Connected to Firebase Emulators");
   } catch (error) {
-    console.warn("Emulator connection failed (likely already connected):", error.message);
+    // Silently handle emulator connection errors (likely already connected)
   }
-} else {
-  console.log("🌐 Using Production Firebase");
 }
 
 export { auth, db };

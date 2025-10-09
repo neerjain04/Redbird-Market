@@ -1,19 +1,10 @@
 import React, { useState, useRef, useEffect } from "react";
 import { db, auth, storage } from "../services/firebase";
 import { useNavigate } from "react-router-dom";
-import {
-  collection,
-  addDoc,
-  serverTimestamp,
-  updateDoc,
-  doc,
-  getDoc,
-} from "firebase/firestore";
+import { collection, addDoc, serverTimestamp, updateDoc, doc, getDoc } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import SellerOnboarding from "../components/SellerOnboarding";
-
-// AddListing.jsx
-// Allows users to add a new marketplace listing with images, title, price, and category.
+import { LOADING_STYLES } from "../constants";
 function AddListing() {
   // Form state
   const [formData, setFormData] = useState({
@@ -23,10 +14,9 @@ function AddListing() {
     category: "",
   });
 
-  // Image state
-  const [files, setFiles] = useState([]); // Selected image files
-  const [previews, setPreviews] = useState([]); // Preview URLs
-  const [error, setError] = useState(""); // Error message
+  const [files, setFiles] = useState([]);
+  const [previews, setPreviews] = useState([]);
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [sellerStatus, setSellerStatus] = useState(null);
   const [checkingStatus, setCheckingStatus] = useState(true);
@@ -52,7 +42,6 @@ function AddListing() {
           setSellerStatus('not_started');
         }
       } catch (err) {
-        console.error('Error checking seller status:', err);
         setSellerStatus('not_started');
       } finally {
         setCheckingStatus(false);
@@ -193,48 +182,25 @@ function AddListing() {
       alert("Listing added successfully!");
       navigate("/my-listings");
     } catch (err) {
-      console.error("Error adding listing:", err);
       setError(err?.message || "Failed to add listing.");
     } finally {
       setLoading(false);
     }
   };
 
-  // Show loading while checking seller status
   if (checkingStatus) {
     return (
-      <div style={{ 
-        display: 'flex', 
-        justifyContent: 'center', 
-        alignItems: 'center', 
-        height: '50vh',
-        fontSize: '18px',
-        color: '#666'
-      }}>
-        <div>
-          <div style={{
-            width: '40px',
-            height: '40px',
-            border: '3px solid #f3f4f6',
-            borderTop: '3px solid var(--isu-red)',
-            borderRadius: '50%',
-            animation: 'spin 1s linear infinite',
-            margin: '0 auto 15px'
-          }}></div>
-          Checking seller status...
-        </div>
+      <div style={LOADING_STYLES.container}>
+        <div style={LOADING_STYLES.spinner}></div>
+        <p>Checking seller status...</p>
       </div>
     );
   }
 
-  // Show seller onboarding if not active
   if (sellerStatus !== 'active') {
     return (
       <div style={{ margin: '50px auto', maxWidth: '800px', padding: '20px' }}>
-        <SellerOnboarding 
-          user={user} 
-          onComplete={handleSellerOnboardingComplete}
-        />
+        <SellerOnboarding user={user} onComplete={handleSellerOnboardingComplete} />
       </div>
     );
   }

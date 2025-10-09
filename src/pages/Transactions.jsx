@@ -71,7 +71,6 @@ function Transactions() {
                 otherUser
               };
             } catch (error) {
-              console.error('Error fetching user details:', error);
               return transaction;
             }
           })
@@ -79,7 +78,7 @@ function Transactions() {
 
         setTransactions(enrichedTransactions);
       } catch (error) {
-        console.error('Error fetching transactions:', error);
+        // Error fetching transactions
       } finally {
         setLoading(false);
       }

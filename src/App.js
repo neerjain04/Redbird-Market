@@ -24,45 +24,7 @@ import SellerDashboard from "./components/SellerDashboard";
 import SellerOnboardingPage from "./pages/SellerOnboardingPage";
 
 import { auth } from "./services/firebase";
-import { onAuthStateChanged, signOut } from "firebase/auth";
-
-// Remove AuthRedirect - let React Router handle navigation naturally
-
-// Component to clear authentication state for debugging
-function ClearAuth() {
-  const clearAuth = async () => {
-    try {
-      await signOut(auth);
-      localStorage.clear();
-      sessionStorage.clear();
-      alert("Authentication cleared! Reload the page.");
-      window.location.reload();
-    } catch (error) {
-      alert("Error clearing auth: " + error.message);
-    }
-  };
-
-  return (
-    <div style={{ textAlign: 'center', padding: '40px' }}>
-      <h2>Clear Authentication State</h2>
-      <p>This will sign you out and clear all local authentication data.</p>
-      <button 
-        onClick={clearAuth}
-        style={{ 
-          padding: '12px 24px', 
-          fontSize: '16px', 
-          backgroundColor: '#d50032', 
-          color: 'white', 
-          border: 'none', 
-          borderRadius: '4px',
-          cursor: 'pointer'
-        }}
-      >
-        Clear Auth State
-      </button>
-    </div>
-  );
-}
+import { onAuthStateChanged } from "firebase/auth";
 
 function App() {
   const [user, setUser] = useState(null);
@@ -70,30 +32,14 @@ function App() {
   const [isVerified, setIsVerified] = useState(false);
 
   useEffect(() => {
-    console.log("🎯 Setting up auth state listener...");
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      console.log("🔥 Auth state changed:", currentUser ? {
-        uid: currentUser.uid,
-        email: currentUser.email,
-        emailVerified: currentUser.emailVerified,
-        providerId: currentUser.providerData?.[0]?.providerId
-      } : "❌ No user");
-      
-      console.log("🌐 Environment:", process.env.REACT_APP_USE_EMULATORS === "true" ? "EMULATOR" : "PRODUCTION");
-      console.log("🔧 Firebase Auth instance:", auth.app.options.projectId);
-      
-      // Calculate and update isVerified state
       const verified = !!(currentUser && currentUser.emailVerified);
-      console.log("✅ Auth state updated, isVerified will be:", verified);
-      
       setUser(currentUser);
       setIsVerified(verified);
       setAuthChecked(true);
     });
     return () => unsubscribe();
   }, []);
-
-  // isVerified is now managed as state
 
   if (!authChecked) {
     return (
@@ -119,8 +65,6 @@ function App() {
         <Route path="/login" element={isVerified ? <Navigate to="/market" /> : <Login />} />
         <Route path="/signup" element={isVerified ? <Navigate to="/market" /> : <Signup />} />
         <Route path="/verify-email" element={<VerifyEmail />} />
-        <Route path="/debug-firebase" element={<DebugFirebase />} />
-        <Route path="/clear-auth" element={<ClearAuth />} />
         <Route path="/market" element={isVerified ? <Market /> : <Navigate to="/login" />} />
         <Route path="/add-listing" element={isVerified ? <AddListing /> : <Navigate to="/login" />} />
         <Route path="/my-listings" element={isVerified ? <ViewMyListings /> : <Navigate to="/login" />} />
