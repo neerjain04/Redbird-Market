@@ -4,6 +4,7 @@ import { Elements, CardElement, useStripe, useElements } from '@stripe/react-str
 import stripePromise, { calculateFees, PAYMENT_STATUS } from '../services/stripe';
 import { auth, db } from '../services/firebase';
 import { doc, addDoc, collection, updateDoc, serverTimestamp } from 'firebase/firestore';
+import { COLORS } from '../constants';
 
 // Stripe Card Element styling to match ISU theme
 const cardElementOptions = {
@@ -18,8 +19,8 @@ const cardElementOptions = {
       padding: '12px',
     },
     invalid: {
-      color: '#CE1126',
-      iconColor: '#CE1126',
+      color: COLORS.primary,
+      iconColor: COLORS.primary,
     },
     complete: {
       color: '#4caf50',
@@ -154,7 +155,7 @@ function CheckoutForm({ listing, onSuccess, onCancel }) {
     return (
       <div className="checkout-success">
         <div className="success-animation">
-          <span className="success-icon">🎉</span>
+          <div className="success-icon">✓</div>
           <h2>Payment Successful!</h2>
           <p>Your purchase of "{listing.title}" has been completed.</p>
           <div className="success-details">
@@ -298,7 +299,7 @@ function CheckoutForm({ listing, onSuccess, onCancel }) {
 
       {error && (
         <div className="error-message">
-          <span className="error-icon">⚠️</span>
+          <span className="error-icon">!</span>
           <span>{error}</span>
         </div>
       )}

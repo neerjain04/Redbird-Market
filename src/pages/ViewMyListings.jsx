@@ -10,6 +10,7 @@ import fetchListings from "../utils/fetchListings";
 import ListingCard from "../components/ListingCard";
 import ListingFilters from "../components/ListingFilters";
 import { deleteDoc, doc } from "firebase/firestore";
+import { COLORS, LAYOUT, TYPOGRAPHY, BUTTON_STYLES, PAGE_STYLES, LOADING_STYLES } from "../constants";
 
 function ViewMyListings() {
   const [myListings, setMyListings] = useState([]); // User's listings
@@ -75,12 +76,19 @@ function ViewMyListings() {
     }
   };
 
-  if (loading) return <p style={{ textAlign: "center" }}>Loading your listings...</p>;
+  if (loading) return (
+    <div style={LOADING_STYLES.container}>
+      <div style={LOADING_STYLES.spinner}></div>
+      <div style={LOADING_STYLES.text}>Loading your listings...</div>
+    </div>
+  );
 
   // Render user's listings with edit and delete options, plus filters/search/sort
   return (
-    <div style={{ padding: "2rem" }}>
-  <h1 style={{ color: '#d50032', fontWeight: 700, fontSize: 36, marginBottom: 24, textAlign: 'center' }}>Your Listings</h1>
+    <div style={PAGE_STYLES.container}>
+      <div style={PAGE_STYLES.header}>
+        <h1 style={TYPOGRAPHY.heading1}>Your Listings</h1>
+      </div>
       <ListingFilters
         filters={filters}
         setFilters={setFilters}
@@ -91,64 +99,61 @@ function ViewMyListings() {
         showSearch={true}
         showSort={true}
       />
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, justifyContent: 'center', width: '100%' }}>
-      {filteredListings.length === 0 ? (
-        <div style={{ color: '#888', fontSize: 20, marginTop: 40 }}>No listings found.</div>
-      ) : (
-        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center" }}>
-          {filteredListings.map((listing) => (
-            <div key={listing.id} style={{ marginBottom: 32, display: "flex", flexDirection: "column", alignItems: "center" }}>
-              <ListingCard listing={listing} />
-              <div style={{
-                display: "flex",
-                gap: 16,
-                marginTop: 10,
-                justifyContent: "center"
+      <div style={PAGE_STYLES.content}>
+        {filteredListings.length === 0 ? (
+          <div style={{
+            textAlign: 'center',
+            padding: LAYOUT.spacing.xxxl,
+            color: COLORS.text.secondary,
+            fontSize: '18px'
+          }}>
+            No listings found. Create your first listing to get started!
+          </div>
+        ) : (
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+            gap: LAYOUT.spacing.xl,
+            marginTop: LAYOUT.spacing.lg
+          }}>
+            {filteredListings.map((listing) => (
+              <div key={listing.id} style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: LAYOUT.spacing.md
               }}>
-                <button
-                  onClick={e => { e.stopPropagation(); navigate(`/edit-listing/${listing.id}`); }}
-                  style={{
-                    background: "#d50032",
-                    color: "#fff",
-                    border: "none",
-                    borderRadius: 6,
-                    padding: "7px 18px",
-                    fontWeight: 600,
-                    fontSize: 15,
-                    boxShadow: "0 2px 8px rgba(213,0,50,0.08)",
-                    cursor: "pointer",
-                    transition: "background 0.2s",
-                  }}
-                  onMouseOver={e => e.currentTarget.style.background = '#b71c1c'}
-                  onMouseOut={e => e.currentTarget.style.background = '#d50032'}
-                >
-                  Edit
-                </button>
-                <button
-                  onClick={e => { e.stopPropagation(); handleDelete(listing.id); }}
-                  style={{
-                    background: "#fff",
-                    color: "#d50032",
-                    border: "2px solid #d50032",
-                    borderRadius: 6,
-                    padding: "7px 18px",
-                    fontWeight: 600,
-                    fontSize: 15,
-                    boxShadow: "0 2px 8px rgba(213,0,50,0.08)",
-                    cursor: "pointer",
-                    transition: "background 0.2s, color 0.2s",
-                  }}
-                  onMouseOver={e => { e.currentTarget.style.background = '#d50032'; e.currentTarget.style.color = '#fff'; }}
-                  onMouseOut={e => { e.currentTarget.style.background = '#fff'; e.currentTarget.style.color = '#d50032'; }}
-                >
-                  Delete
-                </button>
+                <ListingCard listing={listing} />
+                <div style={{
+                  display: 'flex',
+                  gap: LAYOUT.spacing.md,
+                  justifyContent: 'center'
+                }}>
+                  <button
+                    onClick={e => { e.stopPropagation(); navigate(`/edit-listing/${listing.id}`); }}
+                    style={{
+                      ...BUTTON_STYLES.primary,
+                      padding: '8px 20px',
+                      fontSize: '14px'
+                    }}
+                  >
+                    Edit
+                  </button>
+                  <button
+                    onClick={e => { e.stopPropagation(); handleDelete(listing.id); }}
+                    style={{
+                      ...BUTTON_STYLES.secondary,
+                      padding: '8px 20px',
+                      fontSize: '14px'
+                    }}
+                  >
+                    Delete
+                  </button>
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
       

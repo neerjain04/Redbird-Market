@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { auth, db } from '../services/firebase';
 import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import { STRIPE_CONFIG } from '../services/stripe';
+import { COLORS } from '../constants';
 
 function SellerOnboarding({ user, onComplete }) {
   const [loading, setLoading] = useState(false);
@@ -268,7 +269,7 @@ function SellerOnboarding({ user, onComplete }) {
       
       {error && (
         <div className="error-message">
-          <span className="error-icon">⚠️</span>
+          <span className="error-icon">!</span>
           <span>{error}</span>
         </div>
       )}
@@ -356,7 +357,7 @@ function SellerOnboarding({ user, onComplete }) {
 
         .stat-value {
           font-weight: 600;
-          color: #CE1126;
+          color: ${COLORS.primary};
         }
 
         .onboarding-button {
@@ -377,15 +378,15 @@ function SellerOnboarding({ user, onComplete }) {
         }
 
         .onboarding-button.primary {
-          background: linear-gradient(135deg, #CE1126, #a00f20);
+          background: linear-gradient(135deg, ${COLORS.primary}, ${COLORS.primaryDark});
           color: white;
-          box-shadow: 0 4px 15px rgba(206, 17, 38, 0.3);
+          box-shadow: 0 4px 15px ${COLORS.shadow};
         }
 
         .onboarding-button.primary:hover:not(:disabled) {
           transform: translateY(-2px);
-          background: linear-gradient(135deg, #a00f20, #800c19);
-          box-shadow: 0 8px 25px rgba(206, 17, 38, 0.4);
+          background: linear-gradient(135deg, ${COLORS.primaryDark}, #800c19);
+          box-shadow: 0 8px 25px ${COLORS.shadow};
         }
 
         .onboarding-button.secondary {
@@ -396,8 +397,8 @@ function SellerOnboarding({ user, onComplete }) {
 
         .onboarding-button.secondary:hover:not(:disabled) {
           background: #eee;
-          border-color: #CE1126;
-          color: #CE1126;
+          border-color: ${COLORS.primary};
+          color: ${COLORS.primary};
         }
 
         .onboarding-button:disabled {

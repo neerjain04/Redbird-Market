@@ -6,6 +6,7 @@ import React, { useEffect, useState } from "react";
 import { auth } from "../services/firebase";
 import { getUserById } from "../utils/userUtils";
 import { useNavigate } from "react-router-dom";
+import { COLORS, LAYOUT, TYPOGRAPHY, BUTTON_STYLES, PAGE_STYLES, LOADING_STYLES } from "../constants";
 
 function Profile() {
   // State for user profile data
@@ -26,53 +27,84 @@ function Profile() {
     return () => clearInterval(interval);
   }, [navigate]);
 
-  if (!userData) return <p style={{ textAlign: "center" }}>Loading...</p>;
+  if (!userData) return (
+    <div style={LOADING_STYLES.container}>
+      <div style={LOADING_STYLES.spinner}></div>
+      <div style={LOADING_STYLES.text}>Loading your profile...</div>
+    </div>
+  );
 
-
-  // Modern, spacious profile card
+  // Modern, spacious profile card with proper white space
   return (
-    <div style={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "80vh", background: "#f9f6f7" }}>
+    <div style={PAGE_STYLES.container}>
       <div style={{
-        width: 520,
-        maxWidth: "96vw",
-        background: "#fff",
-        borderRadius: 20,
-        boxShadow: "0 4px 32px rgba(213,0,50,0.10)",
-        padding: "40px 36px 32px 36px",
-        textAlign: "center",
-        border: "2px solid #d50032"
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        minHeight: '60vh'
       }}>
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-          <img
-            src={userData.profilePic || "/default-avatar.png"}
-            alt="profile"
-            style={{ width: 120, height: 120, borderRadius: "50%", objectFit: "cover", border: "3px solid #d50032", marginBottom: 18, background: "#fafafa" }}
-          />
-          <h2 style={{ margin: "0 0 8px 0", fontWeight: 700, fontSize: 28, color: "#d50032" }}>{userData.name}</h2>
-          <p style={{ margin: 0, color: "#444", fontSize: 17 }}>{userData.email}</p>
-          {userData.joinedAt?.toDate && (
-            <small style={{ margin: 12, color: "#777", fontSize: 15 }}>
-              Joined: {userData.joinedAt.toDate().toLocaleDateString()}
-            </small>
-          )}
-          <button
-            style={{
-              marginTop: 24,
-              padding: "12px 28px",
-              border: "none",
-              background: "#d50032",
-              color: "#fff",
-              borderRadius: 8,
-              fontWeight: 700,
-              fontSize: 18,
-              cursor: "pointer",
-              letterSpacing: 1,
-              boxShadow: "0 2px 8px rgba(213,0,50,0.08)"
-            }}
-            onClick={() => navigate("/edit-profile")}
-          >
-            Edit Profile
-          </button>
+        <div style={{
+          ...PAGE_STYLES.content,
+          maxWidth: '500px',
+          textAlign: 'center',
+          padding: LAYOUT.spacing.xxxl
+        }}>
+          <div style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: LAYOUT.spacing.lg
+          }}>
+            <img
+              src={userData.profilePic || "/default-avatar.png"}
+              alt="profile"
+              style={{
+                width: '120px',
+                height: '120px',
+                borderRadius: LAYOUT.borderRadius.full,
+                objectFit: 'cover',
+                border: `3px solid ${COLORS.primary}`,
+                backgroundColor: COLORS.grayLight
+              }}
+            />
+            <div style={{ textAlign: 'center' }}>
+              <h2 style={{
+                ...TYPOGRAPHY.heading2,
+                color: COLORS.primary,
+                marginBottom: LAYOUT.spacing.sm
+              }}>
+                {userData.name}
+              </h2>
+              <p style={{
+                ...TYPOGRAPHY.body,
+                color: COLORS.text.secondary,
+                marginBottom: 0
+              }}>
+                {userData.email}
+              </p>
+              {userData.joinedAt?.toDate && (
+                <small style={{
+                  ...TYPOGRAPHY.caption,
+                  color: COLORS.text.muted,
+                  marginTop: LAYOUT.spacing.sm,
+                  display: 'block'
+                }}>
+                  Member since {userData.joinedAt.toDate().toLocaleDateString()}
+                </small>
+              )}
+            </div>
+            <button
+              style={{
+                ...BUTTON_STYLES.primary,
+                marginTop: LAYOUT.spacing.lg,
+                padding: '12px 32px',
+                fontSize: '16px'
+              }}
+              onClick={() => navigate("/edit-profile")}
+            >
+              Edit Profile
+            </button>
+          </div>
         </div>
       </div>
     </div>

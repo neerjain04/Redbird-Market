@@ -2,9 +2,7 @@ import React, { useEffect, useState, useMemo } from "react";
 import fetchListings from "../utils/fetchListings";
 import ListingCard from "../components/ListingCard";
 import ListingFilters from "../components/ListingFilters";
-
-// Market.jsx
-// Displays the main marketplace with filters and a grid of listing cards.
+import { COLORS, LAYOUT, TYPOGRAPHY, LOADING_STYLES } from "../constants";
 
 const Market = React.memo(() => {
   // State for listings, filter options, search, and sort
@@ -64,35 +62,102 @@ const Market = React.memo(() => {
 
 
   return (
-    <div style={{ maxWidth: 1200, margin: '40px auto', padding: 24, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-      <h1 style={{ color: '#d50032', fontWeight: 700, fontSize: 36, marginBottom: 24, textAlign: 'center' }}>Marketplace</h1>
+    <div style={styles.container}>
+      <div style={styles.content}>
+        <header style={styles.header}>
+          <h1 style={styles.title}>Marketplace</h1>
+          <p style={styles.subtitle}>
+            Discover items from your Illinois State University community
+          </p>
+        </header>
+        
+        <div style={styles.filtersSection}>
+          <ListingFilters
+            filters={filters}
+            setFilters={setFilters}
+            search={search}
+            setSearch={setSearch}
+            sort={sort}
+            setSort={setSort}
+            showSearch={true}
+            showSort={true}
+          />
+        </div>
 
-      {/* Reusable ListingFilters component */}
-      <ListingFilters
-        filters={filters}
-        setFilters={setFilters}
-        search={search}
-        setSearch={setSearch}
-        sort={sort}
-        setSort={setSort}
-        showSearch={true}
-        showSort={true}
-      />
-
-      {/* Listings grid */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, justifyContent: 'center', width: '100%' }}>
+        {/* Listings Grid */}
         {loading ? (
-          <div style={{ color: '#666', fontSize: 18, marginTop: 40 }}>Loading listings...</div>
+          <div style={LOADING_STYLES.container}>
+            <div style={LOADING_STYLES.spinner} />
+            <p style={LOADING_STYLES.text}>Loading marketplace items...</p>
+          </div>
         ) : filteredListings.length === 0 ? (
-          <div style={{ color: '#888', fontSize: 20, marginTop: 40 }}>No listings found.</div>
+          <div style={styles.emptyState}>
+            <h3 style={styles.emptyTitle}>No items found</h3>
+            <p style={styles.emptyText}>
+              Try adjusting your search criteria or check back later for new listings.
+            </p>
+          </div>
         ) : (
-          filteredListings.map((listing) => (
-            <ListingCard key={listing.id} listing={listing} />
-          ))
+          <div style={styles.listingsGrid}>
+            {filteredListings.map((listing) => (
+              <ListingCard key={listing.id} listing={listing} />
+            ))}
+          </div>
         )}
       </div>
     </div>
   );
 });
+
+const styles = {
+  container: {
+    minHeight: '80vh',
+    backgroundColor: COLORS.white,
+  },
+  content: {
+    maxWidth: LAYOUT.maxWidth,
+    margin: '0 auto',
+    padding: `${LAYOUT.spacing.xxxl} ${LAYOUT.containerPadding}`,
+  },
+  header: {
+    textAlign: 'center',
+    marginBottom: LAYOUT.spacing.xxxl,
+  },
+  title: {
+    ...TYPOGRAPHY.heading1,
+    color: COLORS.primary,
+    marginBottom: LAYOUT.spacing.md,
+  },
+  subtitle: {
+    ...TYPOGRAPHY.body,
+    fontSize: '1.125rem',
+    color: COLORS.text.secondary,
+    marginBottom: 0,
+  },
+  filtersSection: {
+    marginBottom: LAYOUT.spacing.xl,
+  },
+  listingsGrid: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
+    gap: LAYOUT.spacing.lg,
+    marginTop: LAYOUT.spacing.lg,
+  },
+  emptyState: {
+    textAlign: 'center',
+    padding: LAYOUT.spacing.xxxl,
+  },
+  emptyTitle: {
+    ...TYPOGRAPHY.heading3,
+    color: COLORS.text.secondary,
+    marginBottom: LAYOUT.spacing.md,
+  },
+  emptyText: {
+    ...TYPOGRAPHY.body,
+    color: COLORS.text.muted,
+    maxWidth: '400px',
+    margin: '0 auto',
+  },
+};
 
 export default Market;

@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { collection, addDoc, serverTimestamp, updateDoc, doc, getDoc } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import SellerOnboarding from "../components/SellerOnboarding";
-import { LOADING_STYLES } from "../constants";
+import { COLORS, LAYOUT, TYPOGRAPHY, BUTTON_STYLES, PAGE_STYLES, LOADING_STYLES } from "../constants";
 function AddListing() {
   // Form state
   const [formData, setFormData] = useState({

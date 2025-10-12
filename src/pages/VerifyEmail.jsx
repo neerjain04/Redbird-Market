@@ -4,6 +4,7 @@ import { applyActionCode, reload, sendEmailVerification } from 'firebase/auth';
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from '../services/firebase';
 import { useNavigate } from 'react-router-dom';
+import { COLORS, LAYOUT, TYPOGRAPHY, BUTTON_STYLES, PAGE_STYLES } from '../constants';
 
 // Custom email verification handler page.
 // We deliberately require a user click to apply the code so that link prefetch / security scanners
@@ -71,44 +72,53 @@ export default function VerifyEmail() {
     }
   };
 
-  const boxStyle = {
-    maxWidth: 480,
-    margin: '60px auto',
-    background: '#fff',
-    padding: '32px 36px',
-    borderRadius: 14,
-    boxShadow: '0 4px 32px #0002',
-    border: '2px solid #d50032',
-    fontFamily: 'Segoe UI, Arial, sans-serif'
+  const containerStyle = {
+    ...PAGE_STYLES.container,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    minHeight: '80vh'
+  };
+
+  const cardStyle = {
+    ...PAGE_STYLES.content,
+    maxWidth: '500px',
+    textAlign: 'center',
+    border: `2px solid ${COLORS.primary}`
   };
 
   function content() {
     switch (status) {
       case 'init':
-        return <p style={{color:'#444'}}>Validating link...</p>;
+        return <p style={{...TYPOGRAPHY.body, color: COLORS.text.secondary}}>Validating link...</p>;
       case 'ready':
-        return <p style={{color:'#444'}}>Verifying your email...</p>;
+        return <p style={{...TYPOGRAPHY.body, color: COLORS.text.secondary}}>Verifying your email...</p>;
       case 'applying':
-        return <p style={{color:'#444'}}>Verifying your email...</p>;
+        return <p style={{...TYPOGRAPHY.body, color: COLORS.text.secondary}}>Verifying your email...</p>;
       case 'success':
-        return <p style={{color:'#0a7b34', fontWeight:600}}>Email verified! Redirecting to marketplace...</p>;
+        return <p style={{...TYPOGRAPHY.body, color: COLORS.success, fontWeight: '600'}}>Email verified! Redirecting to marketplace...</p>;
       case 'resent':
-        return <p style={{color:'#0a7b34'}}>A new verification email was sent. Check your inbox.</p>;
+        return <p style={{...TYPOGRAPHY.body, color: COLORS.success}}>A new verification email was sent. Check your inbox.</p>;
       case 'invalid':
         return (
           <>
-            <p style={{color:'#d50032', fontWeight:600}}>Invalid verification link.</p>
-            <button onClick={() => navigate('/login')} style={btnStyle}>Go to Login</button>
+            <p style={{...TYPOGRAPHY.body, color: COLORS.error, fontWeight: '600'}}>Invalid verification link.</p>
+            <button onClick={() => navigate('/login')} style={BUTTON_STYLES.primary}>Go to Login</button>
           </>
         );
       case 'error':
         return (
           <>
-            <p style={{color:'#d50032', fontWeight:600}}>Problem verifying email.</p>
-            <p style={{color:'#555', fontSize:14}}>{errorMsg}</p>
-            <div style={{display:'flex', gap:12}}>
-              <button onClick={() => window.location.reload()} style={btnStyle}>Retry</button>
-              <button onClick={resend} style={secondaryBtn}>Resend Email</button>
+            <p style={{...TYPOGRAPHY.body, color: COLORS.error, fontWeight: '600'}}>Problem verifying email.</p>
+            <p style={{...TYPOGRAPHY.caption, color: COLORS.text.secondary}}>{errorMsg}</p>
+            <div style={{
+              display: 'flex',
+              gap: LAYOUT.spacing.md,
+              justifyContent: 'center',
+              marginTop: LAYOUT.spacing.lg
+            }}>
+              <button onClick={() => window.location.reload()} style={BUTTON_STYLES.primary}>Retry</button>
+              <button onClick={resend} style={BUTTON_STYLES.secondary}>Resend Email</button>
             </div>
           </>
         );
@@ -117,19 +127,23 @@ export default function VerifyEmail() {
     }
   }
 
-  const btnStyle = {
-    background:'#d50032', color:'#fff', border:'none', padding:'12px 20px', borderRadius:8, cursor:'pointer', fontWeight:600, letterSpacing:0.5
-  };
-  const secondaryBtn = {
-    background:'#fff', color:'#d50032', border:'2px solid #d50032', padding:'10px 18px', borderRadius:8, cursor:'pointer', fontWeight:600
-  };
-
   return (
-    <div style={boxStyle}>
-      {content()}
-      {status !== 'success' && status !== 'ready' && (
-        <p style={{marginTop:24, fontSize:12, color:'#777'}}>If this keeps happening, open the link in a private window or request a new verification email from the login page.</p>
-      )}
+    <div style={containerStyle}>
+      <div style={cardStyle}>
+        <div style={{ marginBottom: LAYOUT.spacing.lg }}>
+          <h1 style={TYPOGRAPHY.heading2}>Email Verification</h1>
+        </div>
+        {content()}
+        {status !== 'success' && status !== 'ready' && (
+          <p style={{
+            ...TYPOGRAPHY.caption,
+            marginTop: LAYOUT.spacing.lg,
+            color: COLORS.text.muted
+          }}>
+            If this keeps happening, open the link in a private window or request a new verification email from the login page.
+          </p>
+        )}
+      </div>
     </div>
   );
 }

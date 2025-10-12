@@ -107,12 +107,12 @@ function Transactions() {
 
   const getStatusIcon = (status) => {
     switch (status) {
-      case PAYMENT_STATUS.SUCCEEDED: return '✅';
-      case PAYMENT_STATUS.PENDING: return '⏳';
-      case PAYMENT_STATUS.PROCESSING: return '🔄';
-      case PAYMENT_STATUS.FAILED: return '❌';
-      case PAYMENT_STATUS.REFUNDED: return '↩️';
-      default: return '❓';
+      case PAYMENT_STATUS.SUCCEEDED: return '●';
+      case PAYMENT_STATUS.PENDING: return '○';
+      case PAYMENT_STATUS.PROCESSING: return '◐';
+      case PAYMENT_STATUS.FAILED: return '×';
+      case PAYMENT_STATUS.REFUNDED: return '↺';
+      default: return '?';
     }
   };
 
@@ -143,7 +143,6 @@ function Transactions() {
       <div className="transactions-header">
         <div className="header-content">
           <h1 className="transactions-title">
-            <span className="title-icon">💰</span>
             Transaction History
           </h1>
           <p className="transactions-subtitle">
@@ -258,7 +257,6 @@ function Transactions() {
 
                 <div className="transaction-footer">
                   <div className="transaction-date">
-                    <span className="date-icon">📅</span>
                     {formatDate(transaction.createdAt)}
                   </div>
                   <div className="transaction-id">

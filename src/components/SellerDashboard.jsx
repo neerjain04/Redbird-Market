@@ -128,7 +128,7 @@ const SellerDashboard = () => {
   return (
     <div style={styles.container}>
       <div style={styles.header}>
-        <h1>💰 Seller Dashboard</h1>
+        <h1>Seller Dashboard</h1>
         <div style={styles.statusBadge}>
           <span style={styles.statusDot}></span>
           Active Seller
@@ -170,12 +170,36 @@ const SellerDashboard = () => {
           <p>Manage your active listings</p>
         </Link>
         <Link to="/transactions" style={{...styles.card, textDecoration: 'none', color: '#333'}}>
-          <div style={{fontSize: '2.5rem', marginBottom: '15px'}}>💳</div>
+          <div style={{
+            width: '48px',
+            height: '48px',
+            backgroundColor: '#f0f0f0',
+            borderRadius: '12px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginBottom: '15px',
+            fontSize: '20px',
+            fontWeight: 'bold',
+            color: '#666'
+          }}>₹</div>
           <h3>All Transactions</h3>
           <p>View complete sales history</p>
         </Link>
         <div style={{...styles.card, cursor: 'pointer'}} onClick={() => window.open('https://dashboard.stripe.com/express', '_blank')}>
-          <div style={{fontSize: '2.5rem', marginBottom: '15px'}}>⚙️</div>
+          <div style={{
+            width: '48px',
+            height: '48px',
+            backgroundColor: '#f0f0f0',
+            borderRadius: '12px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginBottom: '15px',
+            fontSize: '18px',
+            fontWeight: 'bold',
+            color: '#666'
+          }}>⚙</div>
           <h3>Stripe Dashboard</h3>
           <p>Manage payouts & settings</p>
         </div>

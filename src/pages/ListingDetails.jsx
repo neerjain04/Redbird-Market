@@ -146,7 +146,7 @@ function ListingDetails() {
               
               {/* Message Seller button - secondary action */}
               <button onClick={handleMessageSeller} style={{ alignSelf: 'flex-start', background: '#d50032', color: '#fff', border: 'none', borderRadius: 6, padding: '10px 24px', fontWeight: 600, fontSize: 16, cursor: 'pointer' }}>
-                💬 Message Seller
+                Message Seller
               </button>
               
               {/* Meeting schedule button */}

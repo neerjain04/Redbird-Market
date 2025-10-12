@@ -68,21 +68,21 @@ function SellerSuccess() {
         return (
           <div className="status-content success">
             <div className="success-animation">
-              <span className="success-icon">🎉</span>
+              <div className="success-icon">✓</div>
             </div>
             <h2>Welcome to RedBird Market!</h2>
             <p>Your seller account is now active. You can start listing items and receiving payments.</p>
             <div className="success-features">
               <div className="feature-item">
-                <span className="feature-icon">💰</span>
+                <span className="feature-icon">$</span>
                 <span>Direct bank deposits</span>
               </div>
               <div className="feature-item">
-                <span className="feature-icon">📊</span>
+                <span className="feature-icon">⚡</span>
                 <span>Sales dashboard</span>
               </div>
               <div className="feature-item">
-                <span className="feature-icon">🔒</span>
+                <span className="feature-icon">⚫</span>
                 <span>Secure payments</span>
               </div>
             </div>

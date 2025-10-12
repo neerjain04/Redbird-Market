@@ -29,7 +29,7 @@ function PurchaseButton({ listing, className = '', compact = false }) {
     setShowCheckout(false);
     
     setTimeout(() => {
-      alert(`🎉 Purchase successful! You've bought "${listing.title}" for $${fees.total}. Check your email for receipt details.`);
+      alert(`Purchase successful! You've bought "${listing.title}" for $${fees.total}. Check your email for receipt details.`);
       window.location.reload();
     }, 500);
   };

@@ -4,6 +4,7 @@ import { doc, addDoc, updateDoc, collection, onSnapshot, orderBy, query, serverT
 import { db, auth } from "../services/firebase";
 import ScheduleMeetButton from "../components/ScheduleMeetButton";
 import { getUserById } from "../utils/userUtils";
+import { COLORS, LAYOUT, TYPOGRAPHY, BUTTON_STYLES, CARD_STYLES, PAGE_STYLES } from "../constants";
 
 function DirectPage() {
   // Location selection state
@@ -77,17 +78,62 @@ function DirectPage() {
   };
 
   return (
-    <div style={{ maxWidth: 700, margin: '40px auto', padding: 24 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 18, marginBottom: 24 }}>
-  <img src={seller?.profilePic || '/default-avatar.png'} alt="avatar" style={{ width: 60, height: 60, borderRadius: '50%', objectFit: 'cover', border: '2px solid #d50032', background: '#fafafa' }} />
-        <div>
-          <div style={{ color: '#d50032', fontWeight: 700, fontSize: 24 }}>{seller?.name || 'Seller'}</div>
+    <div style={PAGE_STYLES.container}>
+      <div style={PAGE_STYLES.content}>
+        {/* Chat Header */}
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: LAYOUT.spacing.lg,
+          marginBottom: LAYOUT.spacing.xl,
+          paddingBottom: LAYOUT.spacing.lg,
+          borderBottom: `2px solid ${COLORS.border}`
+        }}>
+          <img 
+            src={seller?.profilePic || '/default-avatar.png'} 
+            alt="avatar" 
+            style={{
+              width: '60px',
+              height: '60px',
+              borderRadius: LAYOUT.borderRadius.full,
+              objectFit: 'cover',
+              border: `3px solid ${COLORS.primary}`,
+              backgroundColor: COLORS.grayLight
+            }} 
+          />
+          <div>
+            <h2 style={{
+              ...TYPOGRAPHY.heading2,
+              color: COLORS.primary,
+              marginBottom: LAYOUT.spacing.xs
+            }}>
+              {seller?.name || 'Seller'}
+            </h2>
+          </div>
         </div>
-      </div>
-      <div style={{ background: '#fff', borderRadius: 12, boxShadow: '0 2px 8px #0001', padding: 24, minHeight: 350, maxHeight: 400, overflowY: 'auto', marginBottom: 18, display: 'flex', flexDirection: 'column', gap: 10 }}>
-        {directs.length === 0 ? (
-          <div style={{ color: '#888', textAlign: 'center', marginTop: 80 }}>No messages yet.</div>
-        ) : (
+
+        {/* Messages Container */}
+        <div style={{
+          ...CARD_STYLES.base,
+          padding: CARD_STYLES.padding.lg,
+          minHeight: '400px',
+          maxHeight: '500px',
+          overflowY: 'auto',
+          marginBottom: LAYOUT.spacing.lg,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: LAYOUT.spacing.md
+        }}>
+          {directs.length === 0 ? (
+            <div style={{
+              textAlign: 'center',
+              color: COLORS.text.secondary,
+              marginTop: LAYOUT.spacing.xxxl,
+              ...TYPOGRAPHY.body
+            }}>
+              No messages yet. Start the conversation!
+            </div>
+          ) : (
           directs.map((msg, idx) => {
             const prev = directs[idx - 1];
             const showAvatar =
@@ -99,63 +145,108 @@ function DirectPage() {
                 key={msg.id}
                 style={{
                   display: 'flex',
-                  flexDirection: 'row',
                   alignItems: 'center',
-                  gap: 8,
+                  gap: LAYOUT.spacing.sm,
                   justifyContent: isOtherUser ? 'flex-start' : 'flex-end',
+                  margin: `${LAYOUT.spacing.xs} 0`
                 }}
               >
                 {isOtherUser && (
-                  <div style={{ width: 24, height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <div style={{
+                    width: '24px',
+                    height: '24px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                  }}>
                     {showAvatar ? (
-                      <img src={seller?.profilePic || '/default-avatar.png'} alt="avatar" style={{ width: 24, height: 24, borderRadius: '50%', objectFit: 'cover', border: '1.5px solid #d50032', background: '#fafafa' }} />
+                      <img 
+                        src={seller?.profilePic || '/default-avatar.png'} 
+                        alt="avatar" 
+                        style={{
+                          width: '24px',
+                          height: '24px',
+                          borderRadius: LAYOUT.borderRadius.full,
+                          objectFit: 'cover',
+                          border: `2px solid ${COLORS.primary}`,
+                          backgroundColor: COLORS.grayLight
+                        }} 
+                      />
                     ) : null}
                   </div>
                 )}
-                <span
+                <div
                   style={{
                     display: 'inline-block',
-                    padding: '10px 18px',
-                    borderRadius: 18,
-                    background: msg.senderId === user.uid ? '#d50032' : '#f1f1f1',
-                    color: msg.senderId === user.uid ? '#fff' : '#222',
-                    fontSize: 16,
-                    maxWidth: 340,
+                    padding: '12px 18px',
+                    borderRadius: '18px',
+                    backgroundColor: msg.senderId === user.uid ? COLORS.primary : COLORS.grayLight,
+                    color: msg.senderId === user.uid ? COLORS.white : COLORS.text.primary,
+                    ...TYPOGRAPHY.body,
+                    fontSize: '14px',
+                    maxWidth: '60%',
                     wordBreak: 'break-word',
-                    boxShadow: msg.senderId === user.uid ? '0 2px 8px #d5003233' : '0 2px 8px #0001',
+                    boxShadow: msg.senderId === user.uid ? COLORS.shadow : '0 2px 8px rgba(0,0,0,0.05)',
                   }}
                 >
                   {msg.text}
-                </span>
+                </div>
               </div>
             );
           })
         )}
       </div>
-      <form onSubmit={handleSend} style={{ display: 'flex', gap: 10, flexDirection: 'column' }}>
-        <div style={{ display: 'flex', gap: 10 }}>
-          <input
-            type="text"
-            placeholder="Type a message..."
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            style={{ flex: 1, padding: '12px 16px', borderRadius: 8, border: '1px solid #ccc', fontSize: 16 }}
-            onKeyDown={e => {
-              if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                handleSend(e);
-              }
-            }}
-          />
-          <button type="submit" style={{ background: '#d50032', color: '#fff', border: 'none', borderRadius: 8, padding: '0 28px', fontWeight: 600, fontSize: 16, cursor: 'pointer' }}>
-            Send
-          </button>
-          <ScheduleMeetButton
-            recipientId={seller?.id}
-            tabIndex={-1}
-          />
-        </div>
-      </form>
+        {/* Message Input Form */}
+        <form onSubmit={handleSend} style={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: LAYOUT.spacing.md
+        }}>
+          <div style={{
+            display: 'flex',
+            gap: LAYOUT.spacing.md,
+            alignItems: 'center'
+          }}>
+            <input
+              type="text"
+              placeholder="Type a message..."
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              style={{
+                flex: 1,
+                padding: '12px 16px',
+                borderRadius: LAYOUT.borderRadius.md,
+                border: `2px solid ${COLORS.border}`,
+                fontSize: '16px',
+                outline: 'none',
+                transition: 'border-color 0.2s',
+                '&:focus': {
+                  borderColor: COLORS.primary
+                }
+              }}
+              onKeyDown={e => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  handleSend(e);
+                }
+              }}
+            />
+            <button 
+              type="submit" 
+              style={{
+                ...BUTTON_STYLES.primary,
+                padding: '12px 24px'
+              }}
+            >
+              Send
+            </button>
+            <ScheduleMeetButton
+              recipientId={seller?.id}
+              tabIndex={-1}
+            />
+          </div>
+        </form>
+      </div>
     </div>
   );
 }
