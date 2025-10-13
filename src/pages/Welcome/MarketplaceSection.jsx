@@ -5,6 +5,7 @@ import ListingFilters from '../../components/ListingFilters';
 import LoadingState from './LoadingState';
 import EmptyState from './EmptyState';
 import ListingsGrid from './ListingsGrid';
+import { SearchIcon } from '../../components/Icons';
 
 const MarketplaceSection = ({
   loading,
@@ -19,9 +20,16 @@ const MarketplaceSection = ({
   return (
     <section style={welcomeStyles.marketplace}>
       <div style={welcomeStyles.marketplaceContent}>
-        <h2 style={welcomeStyles.sectionTitle}>Browse Marketplace</h2>
+        <div style={{ textAlign: 'center', marginBottom: welcomeStyles.sectionTitle.marginBottom }}>
+          <h2 style={welcomeStyles.sectionTitle}>
+            Discover Amazing Deals
+          </h2>
+          <p style={welcomeStyles.sectionSubtitle}>
+            Find everything you need from textbooks to furniture, all from your fellow RedBirds
+          </p>
+        </div>
         
-        {/* Filters */}
+        {/* Enhanced Filters Section */}
         <div style={welcomeStyles.filtersContainer}>
           <ListingFilters
             filters={filters}

@@ -6,7 +6,7 @@ const LoadingState = () => {
   return (
     <div style={welcomeStyles.loadingContainer}>
       <div style={welcomeStyles.loadingSpinner} />
-      <p style={welcomeStyles.loadingText}>Loading marketplace items...</p>
+      <p style={welcomeStyles.loadingText}>Discovering amazing deals for you...</p>
     </div>
   );
 };

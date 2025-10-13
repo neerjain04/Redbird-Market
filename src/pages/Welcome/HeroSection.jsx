@@ -2,17 +2,21 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { welcomeStyles } from './styles';
+import { ArrowRightIcon } from '../../components/Icons';
 
 const HeroSection = ({ user }) => {
   const navigate = useNavigate();
 
   return (
     <section style={welcomeStyles.hero}>
+      <div style={welcomeStyles.heroBackground} />
       <div style={welcomeStyles.heroContent}>
-        <h1 style={welcomeStyles.heroTitle}>Welcome to RedBird Market</h1>
+        <h1 style={welcomeStyles.heroTitle}>
+          RedBird Market
+        </h1>
         <p style={welcomeStyles.heroSubtitle}>
-          The official marketplace for Illinois State University students, faculty, and staff.
-          Buy and sell items safely within our campus community.
+          The premier marketplace for Illinois State University community. 
+          Connect, trade, and thrive in our secure campus marketplace.
         </p>
 
         {/* Show login/signup buttons if not verified */}
@@ -21,17 +25,36 @@ const HeroSection = ({ user }) => {
             <button 
               onClick={() => navigate('/login')} 
               style={welcomeStyles.primaryButton}
+              onMouseEnter={(e) => {
+                e.target.style.transform = 'translateY(-2px)';
+                e.target.style.boxShadow = '0 8px 30px rgba(0, 0, 0, 0.3)';
+              }}
+              onMouseLeave={(e) => {
+                e.target.style.transform = 'translateY(0)';
+                e.target.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.2)';
+              }}
             >
               Sign In
+              <ArrowRightIcon size={20} style={{ marginLeft: '8px' }} />
             </button>
             <button 
               onClick={() => navigate('/signup')} 
               style={welcomeStyles.secondaryButton}
+              onMouseEnter={(e) => {
+                e.target.style.background = 'rgba(255, 255, 255, 0.1)';
+                e.target.style.borderColor = '#ffffff';
+              }}
+              onMouseLeave={(e) => {
+                e.target.style.background = 'transparent';
+                e.target.style.borderColor = 'rgba(255, 255, 255, 0.8)';
+              }}
             >
               Create Account
             </button>
           </div>
         )}
+
+
       </div>
     </section>
   );

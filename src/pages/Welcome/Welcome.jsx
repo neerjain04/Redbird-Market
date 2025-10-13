@@ -4,6 +4,7 @@ import { auth } from '../../services/firebase';
 import { welcomeStyles } from './styles';
 import { useWelcomeData } from './useWelcomeData';
 import HeroSection from './HeroSection';
+import FeaturesSection from './FeaturesSection';
 import MarketplaceSection from './MarketplaceSection';
 
 const Welcome = () => {
@@ -23,7 +24,7 @@ const Welcome = () => {
   return (
     <div style={welcomeStyles.container}>
       <HeroSection user={user} />
-      
+      <FeaturesSection />
       <MarketplaceSection
         loading={loading}
         filteredListings={filteredListings}
