@@ -4,9 +4,16 @@ const functions = require('firebase-functions/v1');
 const admin = require('firebase-admin');
 const cors = require('cors')({ origin: true });
 
-const stripe = require('stripe')(functions.config().stripe?.secret_key || 'sk_test_placeholder');
+// Load environment variables in development
+if (process.env.NODE_ENV !== 'production') {
+  require('dotenv').config();
+}
+
+const stripeSecretKey = process.env.STRIPE_SECRET_KEY || functions.config().stripe?.secret_key || 'sk_test_placeholder';
+const stripe = require('stripe')(stripeSecretKey);
 
 // Stripe Connect Express configuration
+// NOTE: This must match PLATFORM.FEE_PERCENTAGE in src/constants/index.js
 const CONNECT_CONFIG = {
   platformFeePercentage: 0.05, // 5% platform fee for RedBird Market
   returnUrl: 'https://redbird-market.web.app/seller-success',
@@ -28,6 +35,16 @@ exports.createSellerAccount = functions.region('us-central1').https.onCall(async
 
   const { email, name } = data;
   const userId = context.auth.uid;
+
+  // Development mode: return mock data instead of calling Stripe
+  if (stripeSecretKey === 'sk_test_placeholder' || process.env.NODE_ENV !== 'production') {
+    console.log('Development mode: returning mock Stripe account data');
+    return {
+      accountId: `acct_dev_${userId.slice(0, 8)}`,
+      onboardingUrl: `https://localhost:3000/seller-success?mock=true`,
+      success: true
+    };
+  }
 
   try {
     // Check if user already has a Connect account

@@ -1,0 +1,138 @@
+// Signup/useSignupForm.js
+// Custom hook for signup form logic and validation
+
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { auth, db } from '../../services/firebase';
+import { createUserWithEmailAndPassword, sendEmailVerification, updateProfile } from 'firebase/auth';
+import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
+
+export const useSignupForm = () => {
+  const [formData, setFormData] = useState({
+    email: '',
+    firstName: '',
+    lastName: '',
+    password: '',
+    confirmPassword: ''
+  });
+  const [loading, setLoading] = useState(false);
+  const [validationErrors, setValidationErrors] = useState({});
+  const navigate = useNavigate();
+
+  // Redirect if already logged in and verified
+  useEffect(() => {
+    const user = auth.currentUser;
+    if (user && user.emailVerified) {
+      navigate('/market');
+    }
+  }, [navigate]);
+
+  const updateField = (field, value) => {
+    setFormData(prev => ({
+      ...prev,
+      [field]: value
+    }));
+    // Clear validation error for this field when user starts typing
+    if (validationErrors[field]) {
+      setValidationErrors(prev => ({
+        ...prev,
+        [field]: null
+      }));
+    }
+  };
+
+  const validateForm = () => {
+    const errors = {};
+
+    // Email validation
+    if (!formData.email.endsWith('@ilstu.edu')) {
+      errors.email = 'Only ISU emails (@ilstu.edu) are allowed.';
+    }
+
+    // Name validation
+    if (!formData.firstName.trim()) {
+      errors.firstName = 'First name is required.';
+    }
+    if (!formData.lastName.trim()) {
+      errors.lastName = 'Last name is required.';
+    }
+
+    // Password validation
+    if (formData.password.length < 8) {
+      errors.password = 'Password must be at least 8 characters.';
+    } else if (!/\d/.test(formData.password)) {
+      errors.password = 'Password must contain at least one number.';
+    }
+
+    // Confirm password validation
+    if (formData.password !== formData.confirmPassword) {
+      errors.confirmPassword = 'Passwords do not match.';
+    }
+
+    setValidationErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  const handleSignup = async () => {
+    if (!validateForm()) {
+      return;
+    }
+
+    setLoading(true);
+    
+    try {
+      // Create the account in Firebase Auth
+      const userCredential = await createUserWithEmailAndPassword(
+        auth, 
+        formData.email, 
+        formData.password
+      );
+      const user = userCredential.user;
+      
+      // Update the user's display name
+      await updateProfile(user, {
+        displayName: `${formData.firstName} ${formData.lastName}`
+      });
+
+      // Create user profile document in Firestore
+      const userRef = doc(db, 'users', user.uid);
+      await setDoc(userRef, {
+        name: `${formData.firstName} ${formData.lastName}`,
+        email: user.email,
+        joinedAt: serverTimestamp(),
+        profilePic: ''
+      });
+
+      // Send verification email
+      await sendEmailVerification(user, {
+        url: 'https://redbird-market.web.app/verify-email',
+        handleCodeInApp: true
+      });
+
+      // Show success and redirect
+      alert('Account created! Check your email for a verification link, then return to login.');
+      navigate('/login');
+      
+    } catch (error) {
+      console.error('Signup error:', error);
+      setValidationErrors({
+        general: error.message || 'An error occurred during signup.'
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const navigateToLogin = () => {
+    navigate('/login');
+  };
+
+  return {
+    formData,
+    updateField,
+    validationErrors,
+    loading,
+    handleSignup,
+    navigateToLogin
+  };
+};

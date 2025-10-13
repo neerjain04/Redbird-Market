@@ -17,11 +17,11 @@ import DirectPage from "./pages/DirectPage";
 import NotificationsPage from "./pages/NotificationsPage";
 import CalendarPage from "./pages/CalendarPage";
 import VerifyEmail from "./pages/VerifyEmail";
-import DebugFirebase from "./pages/DebugFirebase";
+// import DebugFirebase from "./pages/DebugFirebase"; // Commented out - not used
 import Transactions from "./pages/Transactions";
 import SellerSuccess from "./pages/SellerSuccess";
 import SellerRetry from "./pages/SellerRetry";
-import SellerDashboard from "./components/SellerDashboard";
+import SellerDashboard from "./pages/SellerDashboard";
 import SellerOnboardingPage from "./pages/SellerOnboardingPage";
 
 import { auth } from "./services/firebase";

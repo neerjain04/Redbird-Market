@@ -23,8 +23,14 @@
   },
   "scripts": {
     "start": "react-scripts start",
-    "start:emulator": "cross-env REACT_APP_USE_EMULATORS=true react-scripts start",
-    "start:prod": "cross-env REACT_APP_USE_EMULATORS=false react-scripts start",
+    "dev": "concurrently --names \"🔥Firebase,⚛️React\" --prefix-colors \"yellow,cyan\" \"npm run emulators:with-data\" \"npm run dev:app\"",
+    "dev:clean": "concurrently --names \"🔥Firebase,⚛️React\" --prefix-colors \"yellow,cyan\" \"npm run emulators\" \"npm run dev:app\"",
+    "dev:app": "cross-env REACT_APP_USE_EMULATORS=true react-scripts start",
+    "emulators": "firebase emulators:start --export-on-exit",
+    "emulators:with-data": "firebase emulators:start --import=./firebase-export-1759991850999DfD6Ns --export-on-exit",
+    "deploy": "npm run build && firebase deploy",
+    "deploy:quick": "firebase deploy --only hosting",
+    "start:prod": "cross-env REACT_APP_USE_EMULATORS=false react-scripts start", 
     "build": "react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
@@ -48,6 +54,7 @@
     ]
   },
   "devDependencies": {
+    "concurrently": "^9.2.1",
     "cross-env": "^10.1.0"
   }
 }

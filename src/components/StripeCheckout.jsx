@@ -4,7 +4,7 @@ import { Elements, CardElement, useStripe, useElements } from '@stripe/react-str
 import stripePromise, { calculateFees, PAYMENT_STATUS } from '../services/stripe';
 import { auth, db } from '../services/firebase';
 import { doc, addDoc, collection, updateDoc, serverTimestamp } from 'firebase/firestore';
-import { COLORS } from '../constants';
+import { COLORS, PLATFORM } from '../constants';
 
 // Stripe Card Element styling to match ISU theme
 const cardElementOptions = {
@@ -272,13 +272,9 @@ function CheckoutForm({ listing, onSuccess, onCancel }) {
             <span>Item Price:</span>
             <span>${fees.subtotal}</span>
           </div>
-          <div className="summary-row">
-            <span>Service Fee (5%):</span>
-            <span>${fees.serviceFee}</span>
-          </div>
-          <div className="summary-row">
-            <span>Processing Fee:</span>
-            <span>${fees.stripeFee}</span>
+          <div className="info-note">
+            <i className="fas fa-info-circle"></i>
+            <span>No additional fees for buyers! The seller pays a {(PLATFORM.FEE_PERCENTAGE * 100)}% commission.</span>
           </div>
           <div className="summary-row total-row">
             <span>Total:</span>
@@ -426,6 +422,24 @@ function CheckoutForm({ listing, onSuccess, onCancel }) {
           border-top: 2px solid var(--isu-red);
           margin-top: 10px;
           padding-top: 12px;
+        }
+
+        .info-note {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          padding: 12px 16px;
+          background: linear-gradient(135deg, rgba(249, 208, 22, 0.1), rgba(249, 208, 22, 0.05));
+          border: 1px solid rgba(249, 208, 22, 0.3);
+          border-radius: 8px;
+          margin: 12px 0;
+          font-size: 0.9rem;
+          color: var(--text-primary);
+        }
+
+        .info-note i {
+          color: var(--isu-yellow);
+          font-size: 1rem;
         }
 
         .card-section {

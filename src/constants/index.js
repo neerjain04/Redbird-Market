@@ -244,7 +244,7 @@ export const TYPOGRAPHY = {
 
 // Platform configuration
 export const PLATFORM = {
-  FEE_PERCENTAGE: 0.05, // 5%
+  FEE_PERCENTAGE: 0.05, // 5% - Must match backend functions/stripe-endpoints.js
   NAME: 'RedBird Market',
   EMAIL_DOMAIN: '@ilstu.edu',
 };

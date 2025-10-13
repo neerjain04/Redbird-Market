@@ -1,5 +1,6 @@
 // src/services/stripe.js
 import { loadStripe } from '@stripe/stripe-js';
+import { PLATFORM } from '../constants';
 
 // Initialize Stripe with your publishable key
 // In production, this should be your live publishable key
@@ -13,7 +14,7 @@ export const STRIPE_CONFIG = {
   currency: 'usd',
   country: 'US',
   // Platform fee structure (you as marketplace owner)
-  platformFeePercentage: 0.05, // 5% platform fee (goes to you, Neer)
+  platformFeePercentage: PLATFORM.FEE_PERCENTAGE, // Centralized fee percentage from constants
   // Stripe's processing fees are handled automatically
   
   // Connect Express URLs
@@ -28,32 +29,38 @@ export const STRIPE_CONFIG = {
   }
 };
 
-// Calculate fees for Connect Express marketplace
+// Calculate fees for seller-commission marketplace (UPDATED: Seller pays commission)
 export const calculateMarketplaceFees = (amount) => {
   const itemPrice = parseFloat(amount);
   const platformFee = itemPrice * STRIPE_CONFIG.platformFeePercentage;
+  const sellerReceives = itemPrice - platformFee;
   
-  // In Connect Express, buyer pays the full amount
-  // Stripe automatically deducts processing fees and your platform fee
-  // Seller receives: itemPrice - platformFee - Stripe's processing fee
+  // NEW STRUCTURE: Buyer pays exact listing price, seller pays commission
+  // Stripe automatically deducts your platform fee via application_fee_amount
+  // Seller receives: itemPrice - platformFee - Stripe's processing fee (~2.9%)
   
   return {
     itemPrice: Math.round(itemPrice * 100) / 100,
     platformFee: Math.round(platformFee * 100) / 100,
-    buyerPays: Math.round(itemPrice * 100) / 100, // Buyer pays full item price
-    sellerReceives: Math.round((itemPrice - platformFee) * 100) / 100, // Approximate (Stripe fees deducted separately)
-    platformRevenue: Math.round(platformFee * 100) / 100, // Your cut as marketplace owner
+    buyerPays: Math.round(itemPrice * 100) / 100, // Buyer pays EXACT listing price (no extra fees!)
+    sellerReceives: Math.round(sellerReceives * 100) / 100, // Seller gets listing price minus commission
+    platformRevenue: Math.round(platformFee * 100) / 100, // Your 5% commission from seller
+    commissionRate: STRIPE_CONFIG.platformFeePercentage * 100, // 5% displayed to seller
   };
 };
 
-// Legacy fee calculation (for backward compatibility)
+// Updated fee calculation for seller-commission model
 export const calculateFees = (amount) => {
   const fees = calculateMarketplaceFees(amount);
   return {
     subtotal: fees.itemPrice,
-    serviceFee: fees.platformFee,
+    serviceFee: 0, // NO buyer fees anymore!
     stripeFee: 0, // Hidden in Connect Express
-    total: fees.buyerPays,
+    total: fees.buyerPays, // Buyer pays exact listing price
+    // New seller-focused fields
+    sellerCommission: fees.platformFee,
+    sellerPayout: fees.sellerReceives,
+    commissionRate: fees.commissionRate,
   };
 };
 
