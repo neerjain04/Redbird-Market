@@ -9,8 +9,6 @@ import MarketHeader from './MarketHeader';
 import ListingsGrid from './ListingsGrid';
 import EmptyState from './EmptyState';
 import LoadingState from './LoadingState';
-import DebugInfo from '../../components/DebugInfo';
-import { auth } from '../../services/firebase';
 import './Market.css';
 
 const Market = React.memo(() => {
@@ -27,28 +25,6 @@ const Market = React.memo(() => {
 
   return (
     <div style={styles.container}>
-      {/* Debug info for development */}
-      {process.env.NODE_ENV === 'development' && (
-        <div style={{
-          position: 'fixed',
-          top: '80px',
-          right: '10px',
-          background: 'rgba(0,0,0,0.8)',
-          color: 'white',
-          padding: '10px',
-          borderRadius: '8px',
-          fontSize: '12px',
-          maxWidth: '300px',
-          zIndex: 9999
-        }}>
-          <h4>🛒 Market Debug</h4>
-          <div><strong>User ID:</strong> {auth.currentUser?.uid || 'Not logged in'}</div>
-          <div><strong>Total Listings:</strong> {listings.length}</div>
-          <div><strong>Loading:</strong> {loading ? 'YES' : 'NO'}</div>
-          <div><strong>User's Listings:</strong> {listings.filter(l => l.createdBy === auth.currentUser?.uid).length}</div>
-        </div>
-      )}
-      
       {/* Background decoration for modern aesthetic */}
       <div style={styles.backgroundDecoration}></div>
       
