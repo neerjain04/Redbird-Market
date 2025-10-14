@@ -165,6 +165,28 @@ export const styles = {
     cursor: 'pointer'
   },
 
+  ownerMessage: {
+    background: 'rgba(206, 17, 38, 0.1)',
+    border: '2px solid rgba(206, 17, 38, 0.2)',
+    borderRadius: '12px',
+    padding: '16px 20px',
+    textAlign: 'center',
+    marginTop: '16px'
+  },
+
+  ownerText: {
+    color: COLORS.primary,
+    fontWeight: '600',
+    fontSize: '16px',
+    margin: '0 0 8px 0'
+  },
+
+  ownerSubtext: {
+    color: COLORS.text.secondary,
+    fontSize: '14px',
+    margin: '0'
+  },
+
   soldBanner: {
     background: 'linear-gradient(135deg, #4caf50, #66bb6a)',
     color: 'white',

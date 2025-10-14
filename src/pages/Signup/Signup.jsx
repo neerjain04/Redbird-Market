@@ -1,10 +1,12 @@
 // Signup/Signup.jsx
-// Refactored signup page with extracted components
+// Modern, professional signup page with enhanced UX
 
 import React from 'react';
 import { styles } from './styles';
 import { useSignupForm } from './useSignupForm';
 import SignupForm from './SignupForm';
+import { UniversityIcon } from '../../components/Icons';
+import './Signup.css';
 
 const Signup = () => {
   const {
@@ -18,23 +20,61 @@ const Signup = () => {
 
   return (
     <div style={styles.container}>
-      <div style={styles.formCard}>
-        <h1 style={styles.title}>Create Account</h1>
+      {/* Background decoration for modern aesthetic */}
+      <div style={styles.backgroundDecoration}></div>
+      
+      {/* Main signup card with professional design */}
+      <div style={styles.signupCard} className="signup-card">
+        {/* Header with ISU branding and modern typography */}
+        <div style={styles.header}>
+          <div style={styles.brandSection}>
+            <div style={styles.brandIcon}>
+              <UniversityIcon size={24} color="white" />
+            </div>
+            <h1 style={styles.brandText} className="brand-text">RedBird Market</h1>
+          </div>
+          <h2 style={styles.title} className="signup-title">Join Our Community</h2>
+          <p style={styles.subtitle} className="signup-subtitle">
+            Create your Illinois State University marketplace account and start connecting with fellow Redbirds to buy and sell safely.
+          </p>
+        </div>
         
-        <SignupForm
-          formData={formData}
-          onFieldUpdate={updateField}
-          validationErrors={validationErrors}
-          loading={loading}
-          onSubmit={handleSignup}
-        />
+        {/* Signup form section with modern inputs */}
+        <div style={styles.formSection}>
+          <SignupForm
+            formData={formData}
+            onFieldUpdate={updateField}
+            validationErrors={validationErrors}
+            loading={loading}
+            onSubmit={handleSignup}
+          />
+        </div>
         
-        <p 
-          style={styles.loginLink}
-          onClick={navigateToLogin}
-        >
-          Already have an account? Log in here
-        </p>
+        {/* Login prompt with call-to-action design */}
+        <div style={styles.loginSection}>
+          <p style={styles.loginText}>
+            Already have an account?
+          </p>
+          <button
+            style={styles.loginButton}
+            onClick={navigateToLogin}
+            className="login-button"
+            onMouseEnter={(e) => {
+              e.target.style.backgroundColor = '#CE1126';
+              e.target.style.color = 'white';
+              e.target.style.transform = 'translateY(-2px)';
+              e.target.style.boxShadow = '0 8px 24px rgba(206, 17, 38, 0.3)';
+            }}
+            onMouseLeave={(e) => {
+              e.target.style.backgroundColor = 'transparent';
+              e.target.style.color = '#CE1126';
+              e.target.style.transform = 'translateY(0)';
+              e.target.style.boxShadow = 'none';
+            }}
+          >
+            Sign In Instead
+          </button>
+        </div>
       </div>
     </div>
   );

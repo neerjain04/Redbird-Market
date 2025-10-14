@@ -1,8 +1,9 @@
 // LoginForm.jsx
-// Form component for email and password input
+// Modern form component with enhanced UX and professional design
 
-import React from 'react';
+import React, { useState } from 'react';
 import { styles } from './styles';
+import { EmailIcon, LockIcon } from '../../components/Icons';
 
 const LoginForm = ({ 
   email, 
@@ -12,10 +13,17 @@ const LoginForm = ({
   onSubmit, 
   loggingIn 
 }) => {
+  const [focusedField, setFocusedField] = useState(null);
+
   const handleSubmit = (e) => {
     e.preventDefault();
     onSubmit();
   };
+
+  const getInputStyle = (fieldName) => ({
+    ...styles.input,
+    ...(focusedField === fieldName ? styles.inputFocused : {})
+  });
 
   const buttonStyle = {
     ...styles.loginButton,
@@ -24,34 +32,83 @@ const LoginForm = ({
 
   return (
     <form onSubmit={handleSubmit}>
-      <div>
-        <input
-          type="email"
-          placeholder="ISU Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          style={styles.input}
-          required
-        />
+      {/* Email Input Group */}
+      <div style={styles.inputGroup}>
+        <label style={styles.inputLabel} htmlFor="email">
+          Email Address
+        </label>
+        <div style={styles.inputWrapper}>
+          <EmailIcon 
+            size={20} 
+            color="#666" 
+            style={styles.inputIcon}
+          />
+          <input
+            id="email"
+            type="email"
+            placeholder="your.name@ilstu.edu"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            onFocus={() => setFocusedField('email')}
+            onBlur={() => setFocusedField(null)}
+            style={getInputStyle('email')}
+            className="login-input"
+            required
+            autoComplete="email"
+          />
+        </div>
       </div>
       
-      <div>
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          style={styles.input}
-          required
-        />
+      {/* Password Input Group */}
+      <div style={styles.inputGroup}>
+        <label style={styles.inputLabel} htmlFor="password">
+          Password
+        </label>
+        <div style={styles.inputWrapper}>
+          <LockIcon 
+            size={20} 
+            color="#666" 
+            style={styles.inputIcon}
+          />
+          <input
+            id="password"
+            type="password"
+            placeholder="Enter your password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            onFocus={() => setFocusedField('password')}
+            onBlur={() => setFocusedField(null)}
+            style={getInputStyle('password')}
+            className="login-input"
+            required
+            autoComplete="current-password"
+          />
+        </div>
       </div>
       
+      {/* Submit Button with Loading State */}
       <button 
         type="submit"
         disabled={loggingIn}
         style={buttonStyle}
+        className="login-button"
+        onMouseEnter={(e) => {
+          if (!loggingIn) {
+            e.target.style.transform = 'translateY(-2px)';
+            e.target.style.boxShadow = '0 8px 24px rgba(206, 17, 38, 0.5)';
+          }
+        }}
+        onMouseLeave={(e) => {
+          if (!loggingIn) {
+            e.target.style.transform = 'translateY(0)';
+            e.target.style.boxShadow = '0 4px 16px rgba(206, 17, 38, 0.4)';
+          }
+        }}
       >
-        {loggingIn ? 'Logging in...' : 'Login'}
+        {loggingIn && (
+          <div style={styles.loadingSpinner} className="loading-spinner"></div>
+        )}
+        {loggingIn ? 'Signing In...' : 'Sign In'}
       </button>
     </form>
   );

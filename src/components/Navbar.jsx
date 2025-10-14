@@ -1,11 +1,35 @@
-import React, { useCallback } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import React, { useCallback, useState, useEffect } from "react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { auth } from "../services/firebase";
 import { signOut } from "firebase/auth";
 import { COLORS, LAYOUT } from "../constants";
 
 const Navbar = React.memo(({ user, needsVerify }) => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const [isScrolled, setIsScrolled] = useState(false);
+  const isWelcomePage = location.pathname === '/' || location.pathname === '/welcome';
+
+  // Scroll detection for welcome page
+  useEffect(() => {
+    if (!isWelcomePage) {
+      setIsScrolled(false);
+      return;
+    }
+
+    const handleScroll = () => {
+      // Hero section is 100vh, trigger exactly when leaving the red section
+      const scrollThreshold = window.innerHeight - 72; // Subtract navbar height for perfect timing
+      const currentScrollY = window.scrollY;
+      setIsScrolled(currentScrollY > scrollThreshold);
+    };
+
+    // Set initial state
+    handleScroll();
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [isWelcomePage]);
 
   const handleLogout = useCallback(async () => {
     try {
@@ -25,11 +49,101 @@ const Navbar = React.memo(({ user, needsVerify }) => {
     }
   }, [user, navigate]);
 
+  // Dynamic styles based on scroll state and page
+  const getNavbarStyles = () => {
+    if (isWelcomePage) {
+      return isScrolled ? styles.navbar : styles.navbarTransparent;
+    }
+    return styles.navbar;
+  };
+
+  const getTextColor = () => {
+    if (isWelcomePage && !isScrolled) {
+      return COLORS.text.primary; // Dark text on white navbar
+    }
+    return COLORS.white; // White text on red navbar
+  };
+
+  const getLogoColor = () => {
+    if (isWelcomePage && !isScrolled) {
+      return COLORS.primary; // Red logo on white navbar
+    }
+    return COLORS.white; // White logo on red navbar
+  };
+
+  const getLogoStyles = () => ({
+    ...styles.logo,
+    color: getLogoColor(),
+  });
+
+  const getLinkStyles = () => ({
+    ...styles.link,
+    color: getTextColor(),
+  });
+
+  const getLinksContainerStyles = () => {
+    if (isWelcomePage && !isScrolled) {
+      return {
+        ...styles.links,
+        backgroundColor: 'rgba(0, 0, 0, 0.05)',
+        border: '1px solid rgba(0, 0, 0, 0.1)',
+      };
+    }
+    return styles.links;
+  };
+
+  const getLogoutButtonStyles = () => {
+    if (isWelcomePage && !isScrolled) {
+      return {
+        ...styles.logoutButton,
+        backgroundColor: COLORS.primary,
+        color: COLORS.white,
+        border: `2px solid ${COLORS.primary}`,
+      };
+    }
+    return styles.logoutButton;
+  };
+
+  const getLinkHoverHandlers = () => ({
+    onMouseOver: (e) => {
+      const hoverBg = isWelcomePage && !isScrolled ? 'rgba(0, 0, 0, 0.08)' : 'rgba(255, 255, 255, 0.15)';
+      e.target.style.backgroundColor = hoverBg;
+      e.target.style.transform = 'translateY(-1px)';
+      e.target.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.1)';
+    },
+    onMouseOut: (e) => {
+      e.target.style.backgroundColor = 'transparent';
+      e.target.style.transform = 'translateY(0)';
+      e.target.style.boxShadow = 'none';
+    }
+  });
+
+  const getLogoutHoverHandlers = () => ({
+    onMouseOver: (e) => {
+      if (isWelcomePage && !isScrolled) {
+        e.target.style.backgroundColor = COLORS.primaryDark;
+        e.target.style.color = COLORS.white;
+      } else {
+        e.target.style.backgroundColor = COLORS.accent;
+        e.target.style.color = COLORS.text.onYellow;
+      }
+      e.target.style.transform = 'translateY(-2px)';
+      e.target.style.boxShadow = '0 4px 16px rgba(0, 0, 0, 0.2)';
+    },
+    onMouseOut: (e) => {
+      const defaultStyles = getLogoutButtonStyles();
+      e.target.style.backgroundColor = defaultStyles.backgroundColor;
+      e.target.style.color = defaultStyles.color;
+      e.target.style.transform = 'translateY(0)';
+      e.target.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.1)';
+    }
+  });
+
   return (
-    <nav style={styles.navbar}>
+    <nav style={getNavbarStyles()}>
       <div style={styles.container}>
         <div 
-          style={styles.logo} 
+          style={getLogoStyles()} 
           onClick={goToHome}
           onMouseOver={(e) => {
             e.target.style.transform = 'scale(1.02)';
@@ -45,21 +159,12 @@ const Navbar = React.memo(({ user, needsVerify }) => {
         
         <div style={styles.navigation}>
           {user && (
-            <ul style={styles.links}>
+            <ul style={getLinksContainerStyles()}>
               <li>
                 <Link 
                   to="/seller-dashboard" 
-                  style={styles.link}
-                  onMouseOver={(e) => {
-                    e.target.style.backgroundColor = 'rgba(255, 255, 255, 0.15)';
-                    e.target.style.transform = 'translateY(-1px)';
-                    e.target.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.1)';
-                  }}
-                  onMouseOut={(e) => {
-                    e.target.style.backgroundColor = 'transparent';
-                    e.target.style.transform = 'translateY(0)';
-                    e.target.style.boxShadow = 'none';
-                  }}
+                  style={getLinkStyles()}
+                  {...getLinkHoverHandlers()}
                 >
                   Dashboard
                 </Link>
@@ -67,17 +172,8 @@ const Navbar = React.memo(({ user, needsVerify }) => {
               <li>
                 <Link 
                   to="/add-listing" 
-                  style={styles.link}
-                  onMouseOver={(e) => {
-                    e.target.style.backgroundColor = 'rgba(255, 255, 255, 0.15)';
-                    e.target.style.transform = 'translateY(-1px)';
-                    e.target.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.1)';
-                  }}
-                  onMouseOut={(e) => {
-                    e.target.style.backgroundColor = 'transparent';
-                    e.target.style.transform = 'translateY(0)';
-                    e.target.style.boxShadow = 'none';
-                  }}
+                  style={getLinkStyles()}
+                  {...getLinkHoverHandlers()}
                 >
                   Sell
                 </Link>
@@ -85,17 +181,8 @@ const Navbar = React.memo(({ user, needsVerify }) => {
               <li>
                 <Link 
                   to="/my-listings" 
-                  style={styles.link}
-                  onMouseOver={(e) => {
-                    e.target.style.backgroundColor = 'rgba(255, 255, 255, 0.15)';
-                    e.target.style.transform = 'translateY(-1px)';
-                    e.target.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.1)';
-                  }}
-                  onMouseOut={(e) => {
-                    e.target.style.backgroundColor = 'transparent';
-                    e.target.style.transform = 'translateY(0)';
-                    e.target.style.boxShadow = 'none';
-                  }}
+                  style={getLinkStyles()}
+                  {...getLinkHoverHandlers()}
                 >
                   My Items
                 </Link>
@@ -103,17 +190,8 @@ const Navbar = React.memo(({ user, needsVerify }) => {
               <li>
                 <Link 
                   to="/transactions" 
-                  style={styles.link}
-                  onMouseOver={(e) => {
-                    e.target.style.backgroundColor = 'rgba(255, 255, 255, 0.15)';
-                    e.target.style.transform = 'translateY(-1px)';
-                    e.target.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.1)';
-                  }}
-                  onMouseOut={(e) => {
-                    e.target.style.backgroundColor = 'transparent';
-                    e.target.style.transform = 'translateY(0)';
-                    e.target.style.boxShadow = 'none';
-                  }}
+                  style={getLinkStyles()}
+                  {...getLinkHoverHandlers()}
                 >
                   Orders
                 </Link>
@@ -121,17 +199,8 @@ const Navbar = React.memo(({ user, needsVerify }) => {
               <li>
                 <Link 
                   to="/direct" 
-                  style={styles.link}
-                  onMouseOver={(e) => {
-                    e.target.style.backgroundColor = 'rgba(255, 255, 255, 0.15)';
-                    e.target.style.transform = 'translateY(-1px)';
-                    e.target.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.1)';
-                  }}
-                  onMouseOut={(e) => {
-                    e.target.style.backgroundColor = 'transparent';
-                    e.target.style.transform = 'translateY(0)';
-                    e.target.style.boxShadow = 'none';
-                  }}
+                  style={getLinkStyles()}
+                  {...getLinkHoverHandlers()}
                 >
                   Messages
                 </Link>
@@ -139,17 +208,8 @@ const Navbar = React.memo(({ user, needsVerify }) => {
               <li>
                 <Link 
                   to="/notifications" 
-                  style={styles.link}
-                  onMouseOver={(e) => {
-                    e.target.style.backgroundColor = 'rgba(255, 255, 255, 0.15)';
-                    e.target.style.transform = 'translateY(-1px)';
-                    e.target.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.1)';
-                  }}
-                  onMouseOut={(e) => {
-                    e.target.style.backgroundColor = 'transparent';
-                    e.target.style.transform = 'translateY(0)';
-                    e.target.style.boxShadow = 'none';
-                  }}
+                  style={getLinkStyles()}
+                  {...getLinkHoverHandlers()}
                 >
                   Notifications
                 </Link>
@@ -157,17 +217,8 @@ const Navbar = React.memo(({ user, needsVerify }) => {
               <li>
                 <Link 
                   to="/calendar" 
-                  style={styles.link}
-                  onMouseOver={(e) => {
-                    e.target.style.backgroundColor = 'rgba(255, 255, 255, 0.15)';
-                    e.target.style.transform = 'translateY(-1px)';
-                    e.target.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.1)';
-                  }}
-                  onMouseOut={(e) => {
-                    e.target.style.backgroundColor = 'transparent';
-                    e.target.style.transform = 'translateY(0)';
-                    e.target.style.boxShadow = 'none';
-                  }}
+                  style={getLinkStyles()}
+                  {...getLinkHoverHandlers()}
                 >
                   Calendar
                 </Link>
@@ -175,17 +226,8 @@ const Navbar = React.memo(({ user, needsVerify }) => {
               <li>
                 <Link 
                   to="/profile" 
-                  style={styles.link}
-                  onMouseOver={(e) => {
-                    e.target.style.backgroundColor = 'rgba(255, 255, 255, 0.15)';
-                    e.target.style.transform = 'translateY(-1px)';
-                    e.target.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.1)';
-                  }}
-                  onMouseOut={(e) => {
-                    e.target.style.backgroundColor = 'transparent';
-                    e.target.style.transform = 'translateY(0)';
-                    e.target.style.boxShadow = 'none';
-                  }}
+                  style={getLinkStyles()}
+                  {...getLinkHoverHandlers()}
                 >
                   Profile
                 </Link>
@@ -196,19 +238,8 @@ const Navbar = React.memo(({ user, needsVerify }) => {
           {user && (
             <button 
               onClick={handleLogout} 
-              style={styles.logoutButton}
-              onMouseOver={(e) => {
-                e.target.style.backgroundColor = COLORS.accent;
-                e.target.style.color = COLORS.text.onYellow;
-                e.target.style.transform = 'translateY(-2px)';
-                e.target.style.boxShadow = '0 4px 16px rgba(0, 0, 0, 0.2)';
-              }}
-              onMouseOut={(e) => {
-                e.target.style.backgroundColor = COLORS.white;
-                e.target.style.color = COLORS.primary;
-                e.target.style.transform = 'translateY(0)';
-                e.target.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.1)';
-              }}
+              style={getLogoutButtonStyles()}
+              {...getLogoutHoverHandlers()}
             >
               Sign Out
             </button>
@@ -222,12 +253,22 @@ const Navbar = React.memo(({ user, needsVerify }) => {
 const styles = {
   navbar: {
     backgroundColor: COLORS.primary,
-    borderBottom: `2px solid ${COLORS.primaryDark}`,
-    boxShadow: '0 4px 12px rgba(206, 17, 38, 0.15)',
+    boxShadow: '0 2px 8px rgba(206, 17, 38, 0.1)',
     position: 'sticky',
     top: 0,
     zIndex: 1000,
     minHeight: '72px',
+    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+  },
+  navbarTransparent: {
+    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+    backdropFilter: 'blur(10px)',
+    boxShadow: '0 2px 20px rgba(0, 0, 0, 0.08)',
+    position: 'sticky',
+    top: 0,
+    zIndex: 1000,
+    minHeight: '72px',
+    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
   },
   container: {
     maxWidth: '1400px',

@@ -1,0 +1,226 @@
+/* Market.css - Modern animations and responsive styles for Market components */
+
+/* Fade in animation */
+@keyframes fadeIn {
+  0% { opacity: 0; transform: translateY(20px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* Loading spinner animation */
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Bounce animation for interactions */
+@keyframes gentle-bounce {
+  0%, 20%, 50%, 80%, 100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-2px);
+  }
+  60% {
+    transform: translateY(-1px);
+  }
+}
+
+/* Staggered animation for listings */
+@keyframes slideInUp {
+  0% {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Apply animations */
+.market-content {
+  animation: fadeIn 0.6s ease-out;
+}
+
+.header-card {
+  animation: fadeIn 0.8s ease-out;
+}
+
+.filters-card {
+  animation: fadeIn 1s ease-out;
+}
+
+.loading-spinner {
+  animation: spin 1s linear infinite;
+}
+
+.loading-container {
+  animation: fadeIn 0.5s ease-out;
+}
+
+.empty-state {
+  animation: fadeIn 0.7s ease-out;
+}
+
+/* Interactive elements */
+.empty-action:hover {
+  animation: gentle-bounce 0.6s ease-in-out;
+}
+
+/* Listings grid animations */
+.listings-grid .listing-card:nth-child(1) {
+  animation: slideInUp 0.6s ease-out 0.1s both;
+}
+
+.listings-grid .listing-card:nth-child(2) {
+  animation: slideInUp 0.6s ease-out 0.2s both;
+}
+
+.listings-grid .listing-card:nth-child(3) {
+  animation: slideInUp 0.6s ease-out 0.3s both;
+}
+
+.listings-grid .listing-card:nth-child(4) {
+  animation: slideInUp 0.6s ease-out 0.4s both;
+}
+
+.listings-grid .listing-card:nth-child(n+5) {
+  animation: slideInUp 0.6s ease-out 0.5s both;
+}
+
+/* Responsive design adjustments */
+@media (max-width: 768px) {
+  .header-card {
+    padding: 32px 24px !important;
+    border-radius: 20px !important;
+  }
+  
+  .brand-text {
+    font-size: 28px !important;
+  }
+  
+  .market-title {
+    font-size: 32px !important;
+  }
+
+  .stats-section {
+    flex-direction: column !important;
+    gap: 24px !important;
+  }
+
+  .stats-section > div {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+  }
+
+  .filters-card {
+    padding: 20px !important;
+    border-radius: 16px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .header-card {
+    padding: 24px 16px !important;
+    border-radius: 16px !important;
+  }
+  
+  .brand-text {
+    font-size: 24px !important;
+  }
+  
+  .market-title {
+    font-size: 28px !important;
+  }
+  
+  .market-subtitle {
+    font-size: 16px !important;
+  }
+
+  .filters-card {
+    padding: 16px !important;
+  }
+
+  .empty-state {
+    padding: 48px 24px !important;
+  }
+
+  .loading-container {
+    padding: 48px 24px !important;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .header-card,
+  .filters-card,
+  .empty-state,
+  .loading-container {
+    border: 3px solid #000 !important;
+  }
+}
+
+/* Reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .market-content,
+  .header-card,
+  .filters-card,
+  .loading-spinner,
+  .loading-container,
+  .empty-state,
+  .listings-grid .listing-card {
+    animation: none !important;
+  }
+  
+  .empty-action:hover {
+    transform: none !important;
+  }
+}
+
+/* Enhanced focus styles for accessibility */
+@media (prefers-reduced-motion: no-preference) {
+  .empty-action:focus-visible {
+    outline: 3px solid rgba(206, 17, 38, 0.3);
+    outline-offset: 2px;
+  }
+}
+
+/* Stats section specific styles */
+.stats-section {
+  animation: fadeIn 1.2s ease-out;
+}
+
+.stat-item {
+  transition: transform 0.3s ease;
+}
+
+.stat-item:hover {
+  transform: translateY(-2px);
+}
+
+/* Filters section enhancements */
+.filters-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Dark mode support (if needed in future) */
+@media (prefers-color-scheme: dark) {
+  /* Reserved for future dark mode implementation */
+}
+
+/* Print styles */
+@media print {
+  .header-card,
+  .filters-card,
+  .empty-state,
+  .loading-container {
+    box-shadow: none !important;
+    border: 1px solid #000 !important;
+  }
+  
+  .background-decoration {
+    display: none !important;
+  }
+}

@@ -1,0 +1,177 @@
+/* Signup.css - Modern animations and responsive styles for Signup components */
+
+/* Loading spinner animation */
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Fade in animation */
+@keyframes fadeIn {
+  0% { opacity: 0; transform: translateY(20px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* Button hover effects */
+@keyframes gentle-bounce {
+  0%, 20%, 50%, 80%, 100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-2px);
+  }
+  60% {
+    transform: translateY(-1px);
+  }
+}
+
+/* Apply animations */
+.signup-card {
+  animation: fadeIn 0.6s ease-out;
+}
+
+.loading-spinner {
+  animation: spin 1s linear infinite;
+}
+
+/* Input focus transitions */
+.signup-input {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.signup-input:focus {
+  transform: translateY(-2px);
+}
+
+/* Button interactions */
+.signup-button,
+.login-button {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.signup-button:hover:not(:disabled),
+.login-button:hover:not(:disabled) {
+  animation: gentle-bounce 0.6s ease-in-out;
+}
+
+/* Form staggered animation */
+.signup-input:nth-child(1) {
+  animation-delay: 0.1s;
+}
+
+.signup-input:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.signup-input:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.signup-input:nth-child(4) {
+  animation-delay: 0.4s;
+}
+
+.signup-input:nth-child(5) {
+  animation-delay: 0.5s;
+}
+
+/* Responsive design adjustments */
+@media (max-width: 768px) {
+  .signup-container {
+    padding: 16px !important;
+  }
+  
+  .signup-card {
+    padding: 32px 24px !important;
+    margin: 16px !important;
+    border-radius: 20px !important;
+  }
+  
+  .brand-text {
+    font-size: 24px !important;
+  }
+  
+  .signup-title {
+    font-size: 28px !important;
+  }
+
+  .name-inputs-container {
+    flex-direction: column !important;
+    gap: 16px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .signup-card {
+    padding: 24px 16px !important;
+    border-radius: 16px !important;
+  }
+  
+  .brand-text {
+    font-size: 20px !important;
+  }
+  
+  .signup-title {
+    font-size: 24px !important;
+  }
+  
+  .signup-subtitle {
+    font-size: 14px !important;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .signup-card {
+    border: 3px solid #000 !important;
+  }
+  
+  .signup-input {
+    border: 2px solid #000 !important;
+  }
+}
+
+/* Reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .signup-card,
+  .loading-spinner,
+  .signup-input,
+  .signup-button,
+  .login-button {
+    animation: none !important;
+    transition: none !important;
+  }
+  
+  .signup-input:focus,
+  .signup-button:hover:not(:disabled),
+  .login-button:hover:not(:disabled) {
+    transform: none !important;
+  }
+}
+
+/* Enhanced focus styles for accessibility */
+@media (prefers-reduced-motion: no-preference) {
+  .signup-input:focus-visible {
+    outline: 3px solid rgba(206, 17, 38, 0.3);
+    outline-offset: 2px;
+  }
+  
+  .signup-button:focus-visible,
+  .login-button:focus-visible {
+    outline: 3px solid rgba(206, 17, 38, 0.3);
+    outline-offset: 2px;
+  }
+}
+
+/* Dark mode support (if needed in future) */
+@media (prefers-color-scheme: dark) {
+  /* Reserved for future dark mode implementation */
+}
+
+/* Print styles */
+@media print {
+  .signup-card {
+    box-shadow: none !important;
+    border: 1px solid #000 !important;
+  }
+}

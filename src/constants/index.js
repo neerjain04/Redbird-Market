@@ -71,6 +71,21 @@ export const BUTTON_STYLES = {
       backgroundColor: COLORS.hover,
     },
   },
+  outlined: {
+    background: 'transparent',
+    color: COLORS.primary,
+    border: `2px solid ${COLORS.primary}`,
+    borderRadius: '8px',
+    padding: '12px 24px',
+    fontSize: '16px',
+    fontWeight: '500',
+    cursor: 'pointer',
+    transition: 'all 0.2s ease',
+    '&:hover': {
+      backgroundColor: COLORS.primary,
+      color: COLORS.white,
+    },
+  },
   accent: {
     background: COLORS.accent,
     color: COLORS.text.onYellow,
@@ -168,6 +183,13 @@ export const CARD_STYLES = {
     transition: 'all 0.2s ease',
     overflow: 'hidden',
   },
+  elevated: {
+    backgroundColor: COLORS.white,
+    borderRadius: '16px',
+    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.12)',
+    border: `1px solid ${COLORS.border}`,
+    transition: 'all 0.3s ease',
+  },
   hover: {
     transform: 'translateY(-2px)',
     boxShadow: '0 8px 24px rgba(0, 0, 0, 0.12)',
@@ -227,6 +249,13 @@ export const TYPOGRAPHY = {
     lineHeight: '1.4',
     color: COLORS.text.primary,
     marginBottom: '16px',
+  },
+  heading4: {
+    fontSize: '1.25rem',
+    fontWeight: '600',
+    lineHeight: '1.4',
+    color: COLORS.text.primary,
+    marginBottom: '12px',
   },
   body: {
     fontSize: '1rem',

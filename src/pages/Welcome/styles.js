@@ -140,6 +140,7 @@ export const welcomeStyles = {
     justifyContent: 'center',
     margin: `0 auto ${LAYOUT.spacing.lg} auto`,
     boxShadow: `0 8px 24px ${COLORS.shadow}`,
+    color: 'white',
   },
 
   featureTitle: {
@@ -159,7 +160,8 @@ export const welcomeStyles = {
   // Marketplace Section
   marketplace: {
     padding: `${LAYOUT.spacing.huge} ${LAYOUT.containerPadding}`,
-    backgroundColor: COLORS.white,
+    background: `linear-gradient(135deg, ${COLORS.grayLight} 0%, ${COLORS.white} 100%)`,
+    position: 'relative',
   },
 
   marketplaceContent: {
@@ -199,9 +201,11 @@ export const welcomeStyles = {
   emptyState: {
     textAlign: 'center',
     padding: LAYOUT.spacing.huge,
-    backgroundColor: COLORS.grayLight,
+    backgroundColor: COLORS.white,
     borderRadius: '20px',
     margin: LAYOUT.spacing.xl,
+    border: `2px solid ${COLORS.primary}15`,
+    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.08)',
   },
 
   emptyTitle: {
@@ -224,9 +228,11 @@ export const welcomeStyles = {
   loadingContainer: {
     ...LOADING_STYLES.container,
     minHeight: '400px',
-    backgroundColor: COLORS.grayLight,
+    backgroundColor: COLORS.white,
     borderRadius: '20px',
     margin: LAYOUT.spacing.xl,
+    border: `2px solid ${COLORS.primary}15`,
+    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.08)',
   },
 
   loadingSpinner: {
@@ -234,6 +240,8 @@ export const welcomeStyles = {
     width: '60px',
     height: '60px',
     borderWidth: '4px',
+    borderColor: `${COLORS.primary}20`,
+    borderTopColor: COLORS.primary,
   },
 
   loadingText: {

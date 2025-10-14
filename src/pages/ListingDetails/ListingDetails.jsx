@@ -12,6 +12,7 @@ import SellerInfo from './SellerInfo';
 import ActionButtons from './ActionButtons';
 import SoldBanner from './SoldBanner';
 import RecommendationsSection from './RecommendationsSection';
+import DebugInfo from '../../components/DebugInfo';
 
 const ListingDetails = () => {
   const {
@@ -37,6 +38,7 @@ const ListingDetails = () => {
 
   return (
     <div style={styles.container}>
+      <DebugInfo listing={listing} isOwner={isOwner} user={user} />
       <div style={styles.contentLayout}>
         {/* Image gallery on the left */}
         <ImageGallery

@@ -1,0 +1,125 @@
+/* Login.css - Modern animations and responsive styles for Login components */
+
+/* Loading spinner animation */
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Fade in animation */
+@keyframes fadeIn {
+  0% { opacity: 0; transform: translateY(20px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* Button hover effects */
+@keyframes gentle-bounce {
+  0%, 20%, 50%, 80%, 100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-2px);
+  }
+  60% {
+    transform: translateY(-1px);
+  }
+}
+
+/* Apply animations */
+.login-card {
+  animation: fadeIn 0.6s ease-out;
+}
+
+.loading-spinner {
+  animation: spin 1s linear infinite;
+}
+
+/* Input focus transitions */
+.login-input {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.login-input:focus {
+  transform: translateY(-2px);
+}
+
+/* Button interactions */
+.login-button {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.login-button:hover:not(:disabled) {
+  animation: gentle-bounce 0.6s ease-in-out;
+}
+
+/* Responsive design adjustments */
+@media (max-width: 768px) {
+  .login-container {
+    padding: 16px !important;
+  }
+  
+  .login-card {
+    padding: 32px 24px !important;
+    margin: 16px !important;
+    border-radius: 20px !important;
+  }
+  
+  .brand-text {
+    font-size: 24px !important;
+  }
+  
+  .login-title {
+    font-size: 28px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .login-card {
+    padding: 24px 16px !important;
+    border-radius: 16px !important;
+  }
+  
+  .brand-text {
+    font-size: 20px !important;
+  }
+  
+  .login-title {
+    font-size: 24px !important;
+  }
+  
+  .login-subtitle {
+    font-size: 14px !important;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .login-card {
+    border: 3px solid #000 !important;
+  }
+  
+  .login-input {
+    border: 2px solid #000 !important;
+  }
+}
+
+/* Reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .login-card,
+  .loading-spinner,
+  .login-input,
+  .login-button {
+    animation: none !important;
+    transition: none !important;
+  }
+  
+  .login-input:focus,
+  .login-button:hover:not(:disabled) {
+    transform: none !important;
+  }
+}
+
+/* Dark mode support (if needed in future) */
+@media (prefers-color-scheme: dark) {
+  /* Reserved for future dark mode implementation */
+}

@@ -24,7 +24,12 @@ const HeroSection = ({ user }) => {
           <div style={welcomeStyles.authButtons}>
             <button 
               onClick={() => navigate('/login')} 
-              style={welcomeStyles.primaryButton}
+              style={{
+                ...welcomeStyles.primaryButton,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+              }}
               onMouseEnter={(e) => {
                 e.target.style.transform = 'translateY(-2px)';
                 e.target.style.boxShadow = '0 8px 30px rgba(0, 0, 0, 0.3)';
@@ -34,8 +39,8 @@ const HeroSection = ({ user }) => {
                 e.target.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.2)';
               }}
             >
-              Sign In
-              <ArrowRightIcon size={20} style={{ marginLeft: '8px' }} />
+              <span>Sign In</span>
+              <ArrowRightIcon size={18} />
             </button>
             <button 
               onClick={() => navigate('/signup')} 

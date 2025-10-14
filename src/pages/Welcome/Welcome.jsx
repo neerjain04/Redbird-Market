@@ -6,6 +6,10 @@ import { useWelcomeData } from './useWelcomeData';
 import HeroSection from './HeroSection';
 import FeaturesSection from './FeaturesSection';
 import MarketplaceSection from './MarketplaceSection';
+import StatsSection from './StatsSection';
+import TrustSection from './TrustSection';
+import TestimonialsSection from './TestimonialsSection';
+import CTASection from './CTASection';
 
 const Welcome = () => {
   const user = auth.currentUser;
@@ -25,6 +29,7 @@ const Welcome = () => {
     <div style={welcomeStyles.container}>
       <HeroSection user={user} />
       <FeaturesSection />
+      <StatsSection />
       <MarketplaceSection
         loading={loading}
         filteredListings={filteredListings}
@@ -35,6 +40,9 @@ const Welcome = () => {
         sort={sort}
         setSort={setSort}
       />
+      <TrustSection />
+      <TestimonialsSection />
+      <CTASection user={user} />
     </div>
   );
 };

@@ -1,8 +1,9 @@
 // UnverifiedEmailSection.jsx
-// Component for handling unverified email state
+// Modern component for handling unverified email state with professional design
 
 import React from 'react';
 import { styles } from './styles';
+import { WarningIcon } from '../../components/Icons';
 
 const UnverifiedEmailSection = ({ 
   unverifiedUser, 
@@ -13,21 +14,43 @@ const UnverifiedEmailSection = ({
 
   const buttonStyle = {
     ...styles.resendButton,
-    ...(cooldown ? styles.resendButtonDisabled : {})
+    ...(cooldown ? styles.resendButtonDisabled : styles.resendButtonEnabled)
   };
 
   return (
     <div style={styles.unverifiedSection}>
-      <p style={styles.unverifiedTitle}>Your email is not verified.</p>
+      <div style={styles.unverifiedHeader}>
+        <WarningIcon 
+          size={20} 
+          color="#F9D016" 
+          style={styles.unverifiedIcon}
+        />
+        <h4 style={styles.unverifiedTitle}>Email Verification Required</h4>
+      </div>
       
-      <p style={styles.unverifiedHint}>
-        The verification email may take a few minutes. Please check your spam folder.
+      <p style={styles.unverifiedText}>
+        Please check your email inbox and click the verification link to activate your account. 
+        The verification email may take a few minutes to arrive. Don't forget to check your spam folder.
       </p>
       
       <button 
         onClick={onResendVerification} 
         disabled={cooldown}
         style={buttonStyle}
+        onMouseEnter={(e) => {
+          if (!cooldown) {
+            e.target.style.backgroundColor = '#F9D016';
+            e.target.style.color = '#000000';
+            e.target.style.transform = 'translateY(-1px)';
+          }
+        }}
+        onMouseLeave={(e) => {
+          if (!cooldown) {
+            e.target.style.backgroundColor = 'transparent';
+            e.target.style.color = '#F9D016';
+            e.target.style.transform = 'translateY(0)';
+          }
+        }}
       >
         {cooldown ? 'Please wait...' : 'Resend Verification Email'}
       </button>

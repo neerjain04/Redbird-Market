@@ -19,12 +19,14 @@ function ListingFilters({
   const containerStyle = {
     width: '100%',
     maxWidth: '1200px',
-    margin: '0 auto',
-    padding: `${LAYOUT.spacing.xl} ${LAYOUT.spacing.lg}`,
-    backgroundColor: COLORS.white,
-    borderRadius: LAYOUT.borderRadius.xl,
-    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.06)',
-    border: `1px solid ${COLORS.border}`,
+    margin: '0 auto 2rem auto',
+    padding: '2rem',
+    background: `linear-gradient(135deg, ${COLORS.primary} 0%, ${COLORS.primaryDark} 100%)`,
+    borderRadius: '16px',
+    boxShadow: '0 4px 16px rgba(206, 17, 38, 0.12)',
+    border: 'none',
+    position: 'relative',
+    overflow: 'hidden',
   };
 
   const searchContainerStyle = {
@@ -37,21 +39,25 @@ function ListingFilters({
     width: '100%',
     padding: '16px 20px 16px 50px',
     fontSize: '16px',
-    border: `2px solid ${COLORS.border}`,
-    borderRadius: LAYOUT.borderRadius.lg,
+    border: '2px solid rgba(255, 255, 255, 0.2)',
+    borderRadius: '12px',
     outline: 'none',
-    transition: 'all 0.2s ease',
-    backgroundColor: COLORS.grayLight,
+    transition: 'all 0.3s ease',
+    backgroundColor: COLORS.white,
     color: COLORS.text.primary,
-    fontWeight: '400',
+    fontWeight: '500',
+    boxShadow: 'none',
+    '::placeholder': {
+      color: COLORS.text.secondary,
+    },
   };
 
   const searchIconStyle = {
     position: 'absolute',
-    left: '16px',
+    left: '18px',
     top: '50%',
     transform: 'translateY(-50%)',
-    color: COLORS.text.muted,
+    color: COLORS.primary,
     pointerEvents: 'none',
   };
 
@@ -70,38 +76,54 @@ function ListingFilters({
 
   const labelStyle = {
     ...TYPOGRAPHY.caption,
-    color: COLORS.text.secondary,
+    color: COLORS.white,
     fontWeight: '600',
     fontSize: '14px',
+    marginBottom: '8px',
     textTransform: 'uppercase',
     letterSpacing: '0.5px',
+    textShadow: '0 1px 2px rgba(0, 0, 0, 0.2)',
   };
 
   const inputStyle = {
-    padding: '14px 16px',
+    padding: '14px 18px',
     fontSize: '16px',
-    border: `2px solid ${COLORS.border}`,
-    borderRadius: LAYOUT.borderRadius.md,
+    border: '2px solid rgba(255, 255, 255, 0.2)',
+    borderRadius: '10px',
     outline: 'none',
-    transition: 'all 0.2s ease',
+    transition: 'all 0.3s ease',
     backgroundColor: COLORS.white,
     color: COLORS.text.primary,
-    fontWeight: '400',
+    fontWeight: '500',
+    boxShadow: 'none',
   };
 
   const selectStyle = {
     ...inputStyle,
     cursor: 'pointer',
     appearance: 'none',
-    backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e")`,
-    backgroundPosition: 'right 12px center',
+    backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23CE1126' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m6 8 4 4 4-4'/%3e%3c/svg%3e")`,
+    backgroundPosition: 'right 14px center',
     backgroundRepeat: 'no-repeat',
-    backgroundSize: '16px',
-    paddingRight: '40px',
+    backgroundSize: '18px',
+    paddingRight: '44px',
+  };
+
+  const backgroundPatternStyle = {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    opacity: 0.05,
+    backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cg fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
+    pointerEvents: 'none',
   };
 
   return (
     <div style={containerStyle}>
+      <div style={backgroundPatternStyle}></div>
+      
       {showSearch && (
         <div style={searchContainerStyle}>
           <div style={searchIconStyle}>
@@ -114,14 +136,16 @@ function ListingFilters({
             onChange={(e) => setSearch(e.target.value)}
             style={searchInputStyle}
             onFocus={(e) => {
-              e.target.style.borderColor = COLORS.primary;
+              e.target.style.borderColor = COLORS.white;
               e.target.style.backgroundColor = COLORS.white;
-              e.target.style.boxShadow = `0 0 0 3px ${COLORS.primary}20`;
+              e.target.style.boxShadow = '0 0 0 3px rgba(255, 255, 255, 0.25)';
+              e.target.style.transform = 'translateY(-1px)';
             }}
             onBlur={(e) => {
-              e.target.style.borderColor = COLORS.border;
-              e.target.style.backgroundColor = COLORS.grayLight;
+              e.target.style.borderColor = 'rgba(255, 255, 255, 0.2)';
+              e.target.style.backgroundColor = COLORS.white;
               e.target.style.boxShadow = 'none';
+              e.target.style.transform = 'translateY(0)';
             }}
           />
         </div>
@@ -135,12 +159,16 @@ function ListingFilters({
             onChange={(e) => setFilters((f) => ({ ...f, category: e.target.value }))}
             style={selectStyle}
             onFocus={(e) => {
-              e.target.style.borderColor = COLORS.primary;
-              e.target.style.boxShadow = `0 0 0 3px ${COLORS.primary}20`;
+              e.target.style.borderColor = COLORS.white;
+              e.target.style.backgroundColor = COLORS.white;
+              e.target.style.boxShadow = '0 0 0 3px rgba(255, 255, 255, 0.25)';
+              e.target.style.transform = 'translateY(-1px)';
             }}
             onBlur={(e) => {
-              e.target.style.borderColor = COLORS.border;
+              e.target.style.borderColor = 'rgba(255, 255, 255, 0.2)';
+              e.target.style.backgroundColor = COLORS.white;
               e.target.style.boxShadow = 'none';
+              e.target.style.transform = 'translateY(0)';
             }}
           >
             <option value="">All Categories</option>
@@ -163,12 +191,16 @@ function ListingFilters({
             onChange={(e) => setFilters((f) => ({ ...f, minPrice: e.target.value }))}
             style={inputStyle}
             onFocus={(e) => {
-              e.target.style.borderColor = COLORS.primary;
-              e.target.style.boxShadow = `0 0 0 3px ${COLORS.primary}20`;
+              e.target.style.borderColor = COLORS.white;
+              e.target.style.backgroundColor = COLORS.white;
+              e.target.style.boxShadow = '0 0 0 3px rgba(255, 255, 255, 0.25)';
+              e.target.style.transform = 'translateY(-1px)';
             }}
             onBlur={(e) => {
-              e.target.style.borderColor = COLORS.border;
+              e.target.style.borderColor = 'rgba(255, 255, 255, 0.2)';
+              e.target.style.backgroundColor = COLORS.white;
               e.target.style.boxShadow = 'none';
+              e.target.style.transform = 'translateY(0)';
             }}
           />
         </div>
@@ -182,12 +214,16 @@ function ListingFilters({
             onChange={(e) => setFilters((f) => ({ ...f, maxPrice: e.target.value }))}
             style={inputStyle}
             onFocus={(e) => {
-              e.target.style.borderColor = COLORS.primary;
-              e.target.style.boxShadow = `0 0 0 3px ${COLORS.primary}20`;
+              e.target.style.borderColor = COLORS.white;
+              e.target.style.backgroundColor = COLORS.white;
+              e.target.style.boxShadow = '0 0 0 3px rgba(255, 255, 255, 0.25)';
+              e.target.style.transform = 'translateY(-1px)';
             }}
             onBlur={(e) => {
-              e.target.style.borderColor = COLORS.border;
+              e.target.style.borderColor = 'rgba(255, 255, 255, 0.2)';
+              e.target.style.backgroundColor = COLORS.white;
               e.target.style.boxShadow = 'none';
+              e.target.style.transform = 'translateY(0)';
             }}
           />
         </div>
@@ -200,12 +236,16 @@ function ListingFilters({
               onChange={(e) => setSort(e.target.value)}
               style={selectStyle}
               onFocus={(e) => {
-                e.target.style.borderColor = COLORS.primary;
-                e.target.style.boxShadow = `0 0 0 3px ${COLORS.primary}20`;
+                e.target.style.borderColor = COLORS.white;
+                e.target.style.backgroundColor = COLORS.white;
+                e.target.style.boxShadow = '0 0 0 3px rgba(255, 255, 255, 0.25)';
+                e.target.style.transform = 'translateY(-1px)';
               }}
               onBlur={(e) => {
-                e.target.style.borderColor = COLORS.border;
+                e.target.style.borderColor = 'rgba(255, 255, 255, 0.2)';
+                e.target.style.backgroundColor = COLORS.white;
                 e.target.style.boxShadow = 'none';
+                e.target.style.transform = 'translateY(0)';
               }}
             >
               <option value="newest">Newest First</option>
