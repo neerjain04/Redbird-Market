@@ -69,9 +69,29 @@ export const welcomeStyles = {
     marginBottom: LAYOUT.spacing.xxxl,
   },
 
-  // Modern CTA buttons with enhanced styling
+  // Modern CTA buttons with consistent ISU branding
   primaryButton: {
     ...BUTTON_STYLES.primary,
+    background: COLORS.primary,
+    color: COLORS.white,
+    padding: '18px 36px',
+    fontSize: '18px',
+    fontWeight: '600',
+    borderRadius: '12px',
+    border: 'none',
+    cursor: 'pointer',
+    transition: 'all 0.3s ease',
+    boxShadow: '0 4px 20px rgba(206, 17, 38, 0.4)',
+    minWidth: '180px',
+    '&:hover': {
+      transform: 'translateY(-2px)',
+      boxShadow: '0 8px 30px rgba(206, 17, 38, 0.5)',
+      backgroundColor: COLORS.primaryDark,
+    },
+  },
+
+  // White background sign in button
+  signInButton: {
     background: COLORS.white,
     color: COLORS.primary,
     padding: '18px 36px',
@@ -81,10 +101,12 @@ export const welcomeStyles = {
     border: 'none',
     cursor: 'pointer',
     transition: 'all 0.3s ease',
-    boxShadow: '0 4px 20px rgba(0, 0, 0, 0.2)',
     minWidth: '180px',
+    outline: 'none',
+    boxShadow: '0 4px 20px rgba(0, 0, 0, 0.2)',
     '&:hover': {
       transform: 'translateY(-2px)',
+      background: COLORS.grayLight,
       boxShadow: '0 8px 30px rgba(0, 0, 0, 0.3)',
     },
   },

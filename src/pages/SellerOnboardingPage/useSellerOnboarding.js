@@ -20,7 +20,10 @@ export const useSellerOnboarding = () => {
         
         if (userSnap.exists()) {
           const userData = userSnap.data();
-          setSellerStatus(userData.sellerStatus || 'not_started');
+          const status = userData.sellerStatus || 'not_started';
+          setSellerStatus(status);
+        } else {
+          setSellerStatus('not_started');
         }
       } catch (error) {
         console.error('Error checking seller status:', error);
@@ -43,6 +46,7 @@ export const useSellerOnboarding = () => {
 
   // Determine redirect conditions
   const shouldRedirectToLogin = (!user || !user.emailVerified) && !authLoading && !loading;
+  // Only redirect to dashboard if seller has completed onboarding AND has active status
   const shouldRedirectToDashboard = sellerStatus === 'active' && !loading;
 
   return {

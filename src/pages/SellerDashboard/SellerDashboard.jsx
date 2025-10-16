@@ -24,10 +24,32 @@ const SellerDashboard = () => {
       if (!user) return;
 
       try {
-        // Get seller profile
+        // Get user data first to check sellerStatus
+        const userDoc = await getDoc(doc(db, 'users', user.uid));
+        let sellerStatusData = null;
+        
+        if (userDoc.exists()) {
+          const userData = userDoc.data();
+          sellerStatusData = {
+            sellerStatus: userData.sellerStatus || 'not_started',
+            stripeAccountStatus: userData.stripeAccountStatus,
+            stripeConnectAccountId: userData.stripeConnectAccountId
+          };
+          console.log('Seller status data:', sellerStatusData); // Debug log
+        } else {
+          sellerStatusData = { sellerStatus: 'not_started' };
+          console.log('No user document found, defaulting to not_started'); // Debug log
+        }
+
+        // Get seller profile if exists
         const sellerDoc = await getDoc(doc(db, 'sellerProfiles', user.uid));
         if (sellerDoc.exists()) {
-          setSellerData(sellerDoc.data());
+          const finalSellerData = { ...sellerDoc.data(), ...sellerStatusData };
+          console.log('Final seller data (with profile):', finalSellerData); // Debug log
+          setSellerData(finalSellerData);
+        } else {
+          console.log('Final seller data (no profile):', sellerStatusData); // Debug log
+          setSellerData(sellerStatusData);
         }
 
         // Get seller's transactions
@@ -95,7 +117,10 @@ const SellerDashboard = () => {
     );
   }
 
-  if (!sellerData || sellerData.stripeAccountStatus !== 'active') {
+  // Show setup page only if seller status is explicitly not active
+  const isSellerActive = sellerData && sellerData.sellerStatus === 'active';
+  
+  if (!isSellerActive) {
     return <SellerSetup />;
   }
 

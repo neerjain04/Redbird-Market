@@ -112,7 +112,6 @@ function AddListing() {
       };
 
       const docRef = await addDoc(collection(db, "listings"), listingData);
-      console.log("Listing created with ID:", docRef.id);
 
       // Upload images and get URLs
       const imageUrls = await uploadListingImages(docRef.id, files);
@@ -121,8 +120,6 @@ function AddListing() {
       await updateDoc(docRef, {
         images: imageUrls,
       });
-
-      console.log("Images uploaded and listing updated!");
 
       // Reset form
       setFormData({ title: "", description: "", price: "", category: "" });

@@ -1,26 +1,27 @@
 // src/pages/SellerSuccess/styles.js
-import { COLORS } from '../../constants';
+import { COLORS, LAYOUT, TYPOGRAPHY } from '../../constants';
 
 export const sellerSuccessStyles = {
   // Main page container
   page: {
     minHeight: '100vh',
+    backgroundColor: COLORS.grayLight,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    background: `linear-gradient(135deg, ${COLORS.primary}, ${COLORS.primaryDark})`,
-    padding: '20px'
+    padding: `${LAYOUT.spacing.xl} ${LAYOUT.spacing.lg}`,
   },
 
   // Success container
   container: {
-    background: 'white',
-    borderRadius: '20px',
-    padding: '40px',
-    maxWidth: '500px',
     width: '100%',
+    maxWidth: '700px',
+    backgroundColor: COLORS.white,
+    borderRadius: LAYOUT.borderRadius.xl,
+    padding: `${LAYOUT.spacing.xxxl} ${LAYOUT.spacing.xxl}`,
+    boxShadow: '0 20px 60px -12px rgba(0, 0, 0, 0.15), 0 8px 32px -8px rgba(0, 0, 0, 0.1)',
+    border: `1px solid ${COLORS.border}`,
     textAlign: 'center',
-    boxShadow: '0 20px 60px rgba(0,0,0,0.3)'
   },
 
   // Status content wrapper
@@ -28,68 +29,147 @@ export const sellerSuccessStyles = {
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
-    gap: '20px'
+    gap: LAYOUT.spacing.lg,
   },
 
   // Loading spinner
   loadingSpinner: {
-    width: '50px',
-    height: '50px',
-    border: '4px solid #f3f4f6',
+    width: '60px',
+    height: '60px',
+    border: `4px solid ${COLORS.border}`,
     borderTop: `4px solid ${COLORS.primary}`,
     borderRadius: '50%',
-    animation: 'spin 1s linear infinite'
+    animation: 'spin 1s linear infinite',
+    marginBottom: LAYOUT.spacing.md,
+  },
+
+  loadingText: {
+    fontSize: '1.1rem',
+    color: COLORS.text.secondary,
+    fontWeight: '500',
+  },
+
+  // Hero Section
+  heroSection: {
+    marginBottom: LAYOUT.spacing.xxl,
+  },
+
+  iconContainer: {
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: '120px',
+    height: '120px',
+    backgroundColor: `${COLORS.success}15`,
+    borderRadius: '50%',
+    margin: `0 auto ${LAYOUT.spacing.xl}`,
+    color: COLORS.success,
   },
 
   // Typography
   title: {
+    ...TYPOGRAPHY.heading1,
+    fontSize: '3rem',
+    fontWeight: '800',
     color: COLORS.text.primary,
-    fontSize: '1.8rem',
-    fontWeight: '700',
-    margin: '0'
+    marginBottom: LAYOUT.spacing.md,
+    lineHeight: '1.1',
+    letterSpacing: '-0.02em',
   },
 
   description: {
+    fontSize: '1.3rem',
     color: COLORS.text.secondary,
-    fontSize: '1.1rem',
-    lineHeight: '1.6',
-    margin: '0'
+    lineHeight: '1.65',
+    maxWidth: '580px',
+    margin: '0 auto',
+    fontWeight: '400',
   },
 
   // Success animation
   successAnimation: {
-    marginBottom: '10px'
+    marginBottom: LAYOUT.spacing.lg,
   },
 
   successIcon: {
     fontSize: '4rem',
-    animation: 'celebrate 1s ease-in-out infinite'
+    color: COLORS.success,
+    animation: 'celebrate 1.5s ease-in-out infinite',
   },
 
-  // Features list
-  successFeatures: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '12px',
-    margin: '20px 0',
-    padding: '20px',
-    background: 'linear-gradient(135deg, #f8f9ff, #fff8f8)',
-    borderRadius: '12px',
-    border: '1px solid #e3f2fd'
+  // Features section
+  featuresSection: {
+    marginBottom: LAYOUT.spacing.xxl,
   },
 
-  featureItem: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '12px',
-    color: COLORS.text.primary,
-    fontWeight: '500'
+  featuresGrid: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+    gap: LAYOUT.spacing.lg,
+    marginBottom: LAYOUT.spacing.xl,
+  },
+
+  featureCard: {
+    textAlign: 'center',
+    padding: LAYOUT.spacing.xl,
+    backgroundColor: COLORS.grayLight,
+    borderRadius: LAYOUT.borderRadius.lg,
+    border: `1px solid ${COLORS.border}`,
+    transition: 'all 0.3s ease',
   },
 
   featureIcon: {
-    fontSize: '1.3rem',
-    width: '24px',
-    textAlign: 'center'
+    width: '48px',
+    height: '48px',
+    backgroundColor: COLORS.primary,
+    borderRadius: '50%',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    margin: `0 auto ${LAYOUT.spacing.md}`,
+    color: COLORS.white,
+    fontSize: '1.5rem',
+  },
+
+  featureTitle: {
+    fontSize: '1.1rem',
+    fontWeight: '600',
+    color: COLORS.text.primary,
+    marginBottom: LAYOUT.spacing.sm,
+  },
+
+  featureDescription: {
+    fontSize: '0.9rem',
+    color: COLORS.text.secondary,
+    lineHeight: '1.5',
+  },
+
+  // CTA Section
+  ctaSection: {
+    textAlign: 'center',
+  },
+
+  primaryButton: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: LAYOUT.spacing.sm,
+    minWidth: '280px',
+    padding: `${LAYOUT.spacing.lg} ${LAYOUT.spacing.xxxl}`,
+    backgroundColor: COLORS.primary,
+    color: COLORS.white,
+    border: 'none',
+    borderRadius: '50px',
+    fontSize: '1.1rem',
+    fontWeight: '600',
+    letterSpacing: '0.5px',
+    cursor: 'pointer',
+    transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+    textDecoration: 'none',
+    boxShadow: `0 4px 24px rgba(206, 17, 38, 0.3), 0 2px 8px rgba(206, 17, 38, 0.2)`,
+    textTransform: 'uppercase',
+    transform: 'translateY(0)',
+    marginBottom: LAYOUT.spacing.lg,
   },
 
   // Redirect notice
@@ -97,67 +177,75 @@ export const sellerSuccessStyles = {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: '10px',
+    gap: LAYOUT.spacing.sm,
     color: COLORS.text.secondary,
-    fontSize: '0.95rem',
-    marginTop: '20px',
-    padding: '15px',
-    background: '#f0f9ff',
-    borderRadius: '10px',
-    border: '1px solid #bfdbfe'
+    fontSize: '1rem',
+    padding: `${LAYOUT.spacing.lg} ${LAYOUT.spacing.xl}`,
+    backgroundColor: `${COLORS.primary}08`,
+    borderRadius: LAYOUT.borderRadius.lg,
+    border: `1px solid ${COLORS.primary}20`,
   },
 
   redirectIcon: {
     fontSize: '1.2rem',
-    animation: 'rocket-launch 2s ease-in-out infinite'
+    animation: 'rocket-launch 2s ease-in-out infinite',
   },
 
   // Error state
+  errorIconContainer: {
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: '120px',
+    height: '120px',
+    backgroundColor: '#fee2e2',
+    borderRadius: '50%',
+    margin: `0 auto ${LAYOUT.spacing.xl}`,
+    color: '#dc2626',
+  },
+
   errorIcon: {
-    fontSize: '3rem',
-    color: '#ef4444',
-    marginBottom: '10px'
+    fontSize: '4rem',
   },
 
   errorDetail: {
-    background: '#fef2f2',
+    backgroundColor: '#fef2f2',
     border: '1px solid #fecaca',
-    borderRadius: '8px',
-    padding: '12px',
+    borderRadius: LAYOUT.borderRadius.lg,
+    padding: LAYOUT.spacing.lg,
     color: '#dc2626',
-    fontSize: '0.9rem',
-    margin: '10px 0'
+    fontSize: '1rem',
+    margin: `${LAYOUT.spacing.lg} 0`,
+    lineHeight: '1.5',
   },
 
   // Retry button
   retryButton: {
-    padding: '12px 24px',
-    background: COLORS.primary,
-    color: 'white',
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: LAYOUT.spacing.sm,
+    minWidth: '200px',
+    padding: `${LAYOUT.spacing.lg} ${LAYOUT.spacing.xl}`,
+    backgroundColor: COLORS.primary,
+    color: COLORS.white,
     border: 'none',
-    borderRadius: '8px',
+    borderRadius: '50px',
+    fontSize: '1rem',
     fontWeight: '600',
+    letterSpacing: '0.5px',
     cursor: 'pointer',
-    transition: 'all 0.3s ease',
-    ':hover': {
-      background: COLORS.primaryDark,
-      transform: 'translateY(-1px)'
-    }
+    transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+    textTransform: 'uppercase',
+    transform: 'translateY(0)',
+    boxShadow: `0 4px 16px rgba(206, 17, 38, 0.3)`,
   },
 
-  // Mobile responsive styles
-  '@media (max-width: 768px)': {
-    container: {
-      padding: '30px 20px',
-      margin: '20px'
-    },
-    title: {
-      fontSize: '1.5rem'
-    },
-    description: {
-      fontSize: '1rem'
-    }
-  }
+  retryButtonHover: {
+    backgroundColor: COLORS.primaryDark,
+    transform: 'translateY(-2px)',
+    boxShadow: `0 8px 24px rgba(206, 17, 38, 0.4)`,
+  },
 };
 
 // CSS-in-JS animations

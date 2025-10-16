@@ -18,29 +18,12 @@ export const styles = {
   // Main container
   container: {
     minHeight: '100vh',
-    backgroundColor: COLORS.background,
-    padding: `${LAYOUT.spacing.xxxl}px ${LAYOUT.spacing.lg}px`
-  },
-
-  // Header section
-  header: {
-    textAlign: 'center',
-    marginBottom: LAYOUT.spacing.xxxl,
-    maxWidth: '600px',
-    margin: `0 auto ${LAYOUT.spacing.xxxl}px auto`
-  },
-
-  headerTitle: {
-    ...TYPOGRAPHY.heading1,
-    color: COLORS.primary,
-    marginBottom: LAYOUT.spacing.md
-  },
-
-  headerSubtitle: {
-    ...TYPOGRAPHY.body,
-    color: COLORS.text.secondary,
-    fontSize: '18px',
-    lineHeight: 1.5
+    backgroundColor: COLORS.grayLight,
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    padding: `${LAYOUT.spacing.xxl} ${LAYOUT.spacing.lg}`,
   },
 
   // Loading state
@@ -70,7 +53,10 @@ export const styles = {
 
   // Content wrapper
   contentWrapper: {
-    maxWidth: '800px',
-    margin: '0 auto'
+    width: '100%',
+    maxWidth: '900px',
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
   }
 };

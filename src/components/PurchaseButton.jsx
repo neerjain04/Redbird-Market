@@ -2,7 +2,24 @@
 import React, { useState } from 'react';
 import { auth } from '../services/firebase';
 import { calculateFees } from '../services/stripe';
+import { COLORS, LAYOUT } from '../constants';
 import StripeCheckout from './StripeCheckout';
+
+// Modern SVG Icons
+const ShoppingBagIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+    <line x1="3" y1="6" x2="21" y2="6"></line>
+    <path d="M16 10a4 4 0 0 1-8 0"></path>
+  </svg>
+);
+
+const CheckCircleIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+    <polyline points="22,4 12,14.01 9,11.01"></polyline>
+  </svg>
+);
 
 function PurchaseButton({ listing, className = '', compact = false }) {
   const [showCheckout, setShowCheckout] = useState(false);
@@ -40,8 +57,8 @@ function PurchaseButton({ listing, className = '', compact = false }) {
 
   if (purchaseConfirmed) {
     return (
-      <div className="purchase-confirmed">
-        <span className="confirmed-icon">✅</span>
+      <div style={buttonStyles.confirmed}>
+        <CheckCircleIcon />
         <span>Purchase Complete!</span>
       </div>
     );
@@ -51,15 +68,18 @@ function PurchaseButton({ listing, className = '', compact = false }) {
     <>
       <button 
         onClick={handlePurchaseClick}
-        className={`purchase-button ${className} ${compact ? 'compact' : ''}`}
+        style={{
+          ...buttonStyles.base,
+          ...(compact ? buttonStyles.compact : buttonStyles.full),
+          ...(listing.status === 'sold' ? buttonStyles.disabled : {}),
+        }}
         disabled={listing.status === 'sold'}
       >
-        <span className="purchase-icon">🛒</span>
-        <div className={compact ? "purchase-content-compact" : "purchase-content"}>
-          <div className="purchase-text">{compact ? 'Buy' : 'Buy Now'}</div>
-          <div className="purchase-price">${fees.total}</div>
+        <ShoppingBagIcon />
+        <div style={compact ? buttonStyles.contentCompact : buttonStyles.content}>
+          <div style={buttonStyles.text}>{compact ? 'Buy Now' : 'Buy Now'}</div>
+          <div style={buttonStyles.price}>${fees.total}</div>
         </div>
-        {!compact && <div className="purchase-arrow">→</div>}
       </button>
 
       {showCheckout && (
@@ -69,67 +89,69 @@ function PurchaseButton({ listing, className = '', compact = false }) {
           onCancel={handlePurchaseCancel}
         />
       )}
-
-      <style jsx>{`
-        .purchase-button {
-          background: linear-gradient(135deg, #2e7d32, #388e3c);
-          color: white;
-          border: none;
-          border-radius: 12px;
-          padding: 16px 20px;
-          font-size: 1rem;
-          font-weight: 600;
-          cursor: pointer;
-          transition: all 0.3s ease;
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          min-width: 180px;
-        }
-
-        .purchase-button:hover:not(:disabled) {
-          transform: translateY(-2px);
-          background: linear-gradient(135deg, #388e3c, #43a047);
-        }
-
-        .purchase-button:disabled {
-          opacity: 0.6;
-          cursor: not-allowed;
-        }
-
-        .purchase-button.compact {
-          min-width: 100px;
-          padding: 10px 14px;
-          font-size: 0.85rem;
-        }
-
-        .purchase-content {
-          flex: 1;
-          display: flex;
-          flex-direction: column;
-          align-items: flex-start;
-        }
-
-        .purchase-content-compact {
-          flex: 1;
-          display: flex;
-          align-items: center;
-          gap: 6px;
-        }
-
-        .purchase-confirmed {
-          background: linear-gradient(135deg, #4caf50, #66bb6a);
-          color: white;
-          border-radius: 12px;
-          padding: 16px 20px;
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          font-weight: 600;
-        }
-      `}</style>
     </>
   );
 }
+
+const buttonStyles = {
+  base: {
+    background: `linear-gradient(135deg, ${COLORS.primary}, ${COLORS.primaryDark})`,
+    color: COLORS.white,
+    border: 'none',
+    borderRadius: LAYOUT.borderRadius.md,
+    fontSize: '0.875rem',
+    fontWeight: '600',
+    cursor: 'pointer',
+    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+    display: 'flex',
+    alignItems: 'center',
+    gap: LAYOUT.spacing.sm,
+    width: '100%',
+    justifyContent: 'center',
+    boxShadow: `0 2px 8px ${COLORS.shadow}`,
+  },
+  compact: {
+    padding: `${LAYOUT.spacing.sm} ${LAYOUT.spacing.md}`,
+  },
+  full: {
+    padding: `${LAYOUT.spacing.md} ${LAYOUT.spacing.lg}`,
+  },
+  disabled: {
+    opacity: 0.6,
+    cursor: 'not-allowed',
+    background: COLORS.gray,
+  },
+  content: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    gap: LAYOUT.spacing.xs,
+  },
+  contentCompact: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: LAYOUT.spacing.xs,
+  },
+  text: {
+    fontWeight: '600',
+    fontSize: '0.875rem',
+  },
+  price: {
+    fontWeight: '700',
+    fontSize: '0.875rem',
+  },
+  confirmed: {
+    background: `linear-gradient(135deg, ${COLORS.success}, #43a047)`,
+    color: COLORS.white,
+    borderRadius: LAYOUT.borderRadius.md,
+    padding: `${LAYOUT.spacing.md} ${LAYOUT.spacing.lg}`,
+    display: 'flex',
+    alignItems: 'center',
+    gap: LAYOUT.spacing.sm,
+    fontWeight: '600',
+    width: '100%',
+    justifyContent: 'center',
+  },
+};
 
 export default PurchaseButton;

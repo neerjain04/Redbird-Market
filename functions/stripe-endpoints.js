@@ -2,7 +2,12 @@
 
 const functions = require('firebase-functions/v1');
 const admin = require('firebase-admin');
-const cors = require('cors')({ origin: true });
+const cors = require('cors')({ 
+  origin: true,
+  credentials: true,
+  methods: ['GET', 'POST', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+});
 
 // Load environment variables in development
 if (process.env.NODE_ENV !== 'production') {
@@ -384,6 +389,80 @@ exports.processRefund = functions.https.onCall(async (data, context) => {
     };
   } catch (error) {
     throw new functions.https.HttpsError('internal', 'Unable to process refund');
+  }
+});
+
+// Check seller account status with Stripe
+exports.getSellerStatus = functions.https.onCall(async (data, context) => {
+  if (!context.auth) {
+    throw new functions.https.HttpsError('unauthenticated', 'User must be authenticated');
+  }
+
+  const userId = context.auth.uid;
+
+  try {
+    // Get user document
+    const userRef = admin.firestore().doc(`users/${userId}`);
+    const userSnap = await userRef.get();
+    
+    if (!userSnap.exists) {
+      throw new functions.https.HttpsError('not-found', 'User not found');
+    }
+
+    const userData = userSnap.data();
+    
+    // If no Stripe account, status is not_started
+    if (!userData.stripeConnectAccountId) {
+      return { 
+        status: 'not_started',
+        accountId: null,
+        detailsSubmitted: false,
+        chargesEnabled: false,
+        payoutsEnabled: false
+      };
+    }
+
+    // Development mode: return mock status
+    if (stripeSecretKey === 'sk_test_placeholder' || stripeSecretKey === 'sk_test_51234567890abcdef') {
+      console.log('Development mode: returning mock seller status');
+      return {
+        status: 'pending',
+        accountId: userData.stripeConnectAccountId,
+        detailsSubmitted: false,
+        chargesEnabled: false,
+        payoutsEnabled: false,
+        mockMode: true
+      };
+    }
+
+    // Retrieve account from Stripe
+    const account = await stripe.accounts.retrieve(userData.stripeConnectAccountId);
+    
+    // Determine status based on Stripe account capabilities
+    let status = 'pending';
+    if (account.details_submitted && account.charges_enabled && account.payouts_enabled) {
+      status = 'active';
+    } else if (account.details_submitted) {
+      status = 'restricted';
+    }
+
+    // Update user document with current status
+    await userRef.update({
+      sellerStatus: status,
+      stripeAccountUpdated: admin.firestore.FieldValue.serverTimestamp(),
+    });
+
+    return {
+      status,
+      accountId: account.id,
+      detailsSubmitted: account.details_submitted,
+      chargesEnabled: account.charges_enabled,
+      payoutsEnabled: account.payouts_enabled,
+      requirements: account.requirements || {}
+    };
+  } catch (error) {
+    console.error('Error checking seller status:', error);
+    throw new functions.https.HttpsError('internal', 'Unable to check seller status');
   }
 });
 

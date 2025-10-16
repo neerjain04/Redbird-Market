@@ -1,22 +1,67 @@
 // src/pages/SellerSuccess/SuccessState.jsx
-import React from 'react';
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { sellerSuccessStyles } from './styles';
 import FeaturesList from './FeaturesList';
 
+// Success checkmark icon
+const CheckCircleIcon = () => (
+  <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+    <polyline points="22,4 12,14.01 9,11.01"></polyline>
+  </svg>
+);
+
 const SuccessState = () => {
+  const navigate = useNavigate();
+  const [buttonHover, setButtonHover] = useState(false);
+
+  const handleCreateListing = () => {
+    navigate('/add-listing');
+  };
+
   return (
-    <div style={{...sellerSuccessStyles.statusContent, ...{className: 'success'}}}>
-      <div style={sellerSuccessStyles.successAnimation}>
-        <div style={sellerSuccessStyles.successIcon}>✓</div>
+    <div style={sellerSuccessStyles.statusContent}>
+      {/* Hero Section */}
+      <div style={sellerSuccessStyles.heroSection}>
+        <div style={sellerSuccessStyles.iconContainer}>
+          <CheckCircleIcon />
+        </div>
+        <h1 style={sellerSuccessStyles.title}>Welcome to RedBird Market!</h1>
+        <p style={sellerSuccessStyles.description}>
+          🎉 Congratulations! Your seller account is now active and ready to start earning money 
+          on ISU's premier student marketplace.
+        </p>
       </div>
-      <h2 style={sellerSuccessStyles.title}>Welcome to RedBird Market!</h2>
-      <p style={sellerSuccessStyles.description}>
-        Your seller account is now active. You can start listing items and receiving payments.
-      </p>
+
+      {/* Features Section */}
       <FeaturesList />
-      <div style={sellerSuccessStyles.redirectNotice}>
-        <span style={sellerSuccessStyles.redirectIcon}>🚀</span>
-        <span>Redirecting to create your first listing...</span>
+
+      {/* CTA Section */}
+      <div style={sellerSuccessStyles.ctaSection}>
+        <button
+          onClick={handleCreateListing}
+          onMouseEnter={() => setButtonHover(true)}
+          onMouseLeave={() => setButtonHover(false)}
+          style={{
+            ...sellerSuccessStyles.primaryButton,
+            ...(buttonHover ? {
+              backgroundColor: '#a00f20',
+              transform: 'translateY(-2px)',
+              boxShadow: '0 8px 32px rgba(206, 17, 38, 0.4), 0 4px 16px rgba(206, 17, 38, 0.3)',
+            } : {})
+          }}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+          </svg>
+          Create First Listing
+        </button>
+        
+        <div style={sellerSuccessStyles.redirectNotice}>
+          <span style={sellerSuccessStyles.redirectIcon}>🚀</span>
+          <span>Ready to start selling? Create your first listing now!</span>
+        </div>
       </div>
     </div>
   );

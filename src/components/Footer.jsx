@@ -21,40 +21,40 @@ const Footer = () => {
             <div style={styles.linkColumn}>
               <h4 style={styles.columnTitle}>Platform</h4>
               <ul style={styles.linkList}>
-                <li><a href="#" style={styles.link}>How it Works</a></li>
-                <li><a href="#" style={styles.link}>Safety Guidelines</a></li>
-                <li><a href="#" style={styles.link}>Seller Resources</a></li>
-                <li><a href="#" style={styles.link}>FAQ</a></li>
+                <li><button style={styles.linkButton}>How it Works</button></li>
+                <li><button style={styles.linkButton}>Safety Guidelines</button></li>
+                <li><button style={styles.linkButton}>Seller Resources</button></li>
+                <li><button style={styles.linkButton}>FAQ</button></li>
               </ul>
             </div>
 
             <div style={styles.linkColumn}>
               <h4 style={styles.columnTitle}>Legal</h4>
               <ul style={styles.linkList}>
-                <li><a href="#" style={styles.link}>Terms of Service</a></li>
-                <li><a href="#" style={styles.link}>Privacy Policy</a></li>
-                <li><a href="#" style={styles.link}>Community Guidelines</a></li>
-                <li><a href="#" style={styles.link}>Dispute Resolution</a></li>
+                <li><button style={styles.linkButton}>Terms of Service</button></li>
+                <li><button style={styles.linkButton}>Privacy Policy</button></li>
+                <li><button style={styles.linkButton}>Community Guidelines</button></li>
+                <li><button style={styles.linkButton}>Dispute Resolution</button></li>
               </ul>
             </div>
 
             <div style={styles.linkColumn}>
               <h4 style={styles.columnTitle}>Support</h4>
               <ul style={styles.linkList}>
-                <li><a href="#" style={styles.link}>Help Center</a></li>
-                <li><a href="#" style={styles.link}>Contact Us</a></li>
-                <li><a href="#" style={styles.link}>Report Issue</a></li>
-                <li><a href="#" style={styles.link}>Accessibility</a></li>
+                <li><button style={styles.linkButton}>Help Center</button></li>
+                <li><button style={styles.linkButton}>Contact Us</button></li>
+                <li><button style={styles.linkButton}>Report Issue</button></li>
+                <li><button style={styles.linkButton}>Accessibility</button></li>
               </ul>
             </div>
 
             <div style={styles.linkColumn}>
               <h4 style={styles.columnTitle}>Community</h4>
               <ul style={styles.linkList}>
-                <li><a href="#" style={styles.link}>Student Life</a></li>
-                <li><a href="#" style={styles.link}>Campus Resources</a></li>
-                <li><a href="#" style={styles.link}>ISU Website</a></li>
-                <li><a href="#" style={styles.link}>Social Media</a></li>
+                <li><a href="https://illinoisstate.edu" target="_blank" rel="noopener noreferrer" style={styles.link}>ISU Website</a></li>
+                <li><button style={styles.linkButton}>Student Life</button></li>
+                <li><button style={styles.linkButton}>Campus Resources</button></li>
+                <li><button style={styles.linkButton}>Social Media</button></li>
               </ul>
             </div>
           </div>
@@ -139,6 +139,18 @@ const styles = {
     lineHeight: '1.5',
     transition: 'color 0.2s ease',
     cursor: 'pointer',
+  },
+  linkButton: {
+    color: COLORS.gray,
+    background: 'none',
+    border: 'none',
+    fontSize: '0.875rem',
+    lineHeight: '1.5',
+    transition: 'color 0.2s ease',
+    cursor: 'pointer',
+    padding: 0,
+    textAlign: 'left',
+    width: '100%',
   },
   bottomSection: {
     borderTop: `1px solid ${COLORS.grayDark}`,

@@ -27,13 +27,28 @@ const db = initializeFirestore(app, {
 export const storage = getStorage(app);
 export const functions = getFunctions(app);
 
-// Connect to emulator if enabled
+// Connect to emulator if enabled (DEVELOPMENT MODE)
 if (process.env.REACT_APP_USE_EMULATORS === "true") {
   try {
-    connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
-    connectFirestoreEmulator(db, "127.0.0.1", 8080);
-    connectStorageEmulator(storage, "127.0.0.1", 9199);
-    connectFunctionsEmulator(functions, "127.0.0.1", 5001);
+    // Connect Auth emulator
+    if (!auth._delegate._emulator) {
+      connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
+    }
+    
+    // Connect Firestore emulator
+    if (!db._delegate._databaseId.database.includes('emulator')) {
+      connectFirestoreEmulator(db, "127.0.0.1", 8080);
+    }
+    
+    // Connect Storage emulator
+    if (!storage._delegate._host.includes('127.0.0.1')) {
+      connectStorageEmulator(storage, "127.0.0.1", 9199);
+    }
+    
+    // Connect Functions emulator
+    if (!functions._delegate._url.includes('127.0.0.1')) {
+      connectFunctionsEmulator(functions, "127.0.0.1", 5001);
+    }
   } catch (error) {
     // Silently handle emulator connection errors (likely already connected)
   }

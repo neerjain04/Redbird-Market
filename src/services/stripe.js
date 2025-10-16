@@ -5,7 +5,16 @@ import { PLATFORM } from '../constants';
 // Initialize Stripe with your publishable key
 // In production, this should be your live publishable key
 // For development, use your test publishable key
-const stripePromise = loadStripe(process.env.REACT_APP_STRIPE_PUBLISHABLE_KEY || 'pk_test_...');
+const stripePromise = loadStripe(
+  process.env.REACT_APP_STRIPE_PUBLISHABLE_KEY || 'pk_test_...',
+  {
+    // Suppress HTTPS warning in development
+    ...(process.env.NODE_ENV === 'development' && {
+      stripeAccount: undefined,
+      locale: 'auto'
+    })
+  }
+);
 
 export default stripePromise;
 

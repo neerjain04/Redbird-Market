@@ -25,17 +25,19 @@ const HeroSection = ({ user }) => {
             <button 
               onClick={() => navigate('/login')} 
               style={{
-                ...welcomeStyles.primaryButton,
+                ...welcomeStyles.signInButton,
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '8px',
               }}
               onMouseEnter={(e) => {
                 e.target.style.transform = 'translateY(-2px)';
+                e.target.style.background = '#f5f5f5';
                 e.target.style.boxShadow = '0 8px 30px rgba(0, 0, 0, 0.3)';
               }}
               onMouseLeave={(e) => {
                 e.target.style.transform = 'translateY(0)';
+                e.target.style.background = '#ffffff';
                 e.target.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.2)';
               }}
             >
