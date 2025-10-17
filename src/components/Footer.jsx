@@ -1,8 +1,10 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { COLORS, LAYOUT, TYPOGRAPHY } from '../constants';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
+  const navigate = useNavigate();
 
   return (
     <footer style={styles.footer}>
@@ -21,30 +23,30 @@ const Footer = () => {
             <div style={styles.linkColumn}>
               <h4 style={styles.columnTitle}>Platform</h4>
               <ul style={styles.linkList}>
-                <li><button style={styles.linkButton}>How it Works</button></li>
-                <li><button style={styles.linkButton}>Safety Guidelines</button></li>
-                <li><button style={styles.linkButton}>Seller Resources</button></li>
-                <li><button style={styles.linkButton}>FAQ</button></li>
+                <li><button onClick={() => navigate('/how-it-works')} style={styles.linkButton}>How it Works</button></li>
+                <li><button onClick={() => navigate('/safety-guidelines')} style={styles.linkButton}>Safety Guidelines</button></li>
+                <li><button onClick={() => navigate('/seller-resources')} style={styles.linkButton}>Seller Resources</button></li>
+                <li><button onClick={() => navigate('/faq')} style={styles.linkButton}>FAQ</button></li>
               </ul>
             </div>
 
             <div style={styles.linkColumn}>
               <h4 style={styles.columnTitle}>Legal</h4>
               <ul style={styles.linkList}>
-                <li><button style={styles.linkButton}>Terms of Service</button></li>
-                <li><button style={styles.linkButton}>Privacy Policy</button></li>
-                <li><button style={styles.linkButton}>Community Guidelines</button></li>
-                <li><button style={styles.linkButton}>Dispute Resolution</button></li>
+                <li><button onClick={() => navigate('/terms-of-service')} style={styles.linkButton}>Terms of Service</button></li>
+                <li><button onClick={() => navigate('/privacy-policy')} style={styles.linkButton}>Privacy Policy</button></li>
+                <li><button onClick={() => navigate('/community-guidelines')} style={styles.linkButton}>Community Guidelines</button></li>
+                <li><button onClick={() => navigate('/dispute-resolution')} style={styles.linkButton}>Dispute Resolution</button></li>
               </ul>
             </div>
 
             <div style={styles.linkColumn}>
               <h4 style={styles.columnTitle}>Support</h4>
               <ul style={styles.linkList}>
-                <li><button style={styles.linkButton}>Help Center</button></li>
-                <li><button style={styles.linkButton}>Contact Us</button></li>
-                <li><button style={styles.linkButton}>Report Issue</button></li>
-                <li><button style={styles.linkButton}>Accessibility</button></li>
+                <li><button onClick={() => navigate('/help-center')} style={styles.linkButton}>Help Center</button></li>
+                <li><button onClick={() => navigate('/contact-us')} style={styles.linkButton}>Contact Us</button></li>
+                <li><button onClick={() => navigate('/report-issue')} style={styles.linkButton}>Report Issue</button></li>
+                <li><button onClick={() => navigate('/accessibility')} style={styles.linkButton}>Accessibility</button></li>
               </ul>
             </div>
 
@@ -52,9 +54,9 @@ const Footer = () => {
               <h4 style={styles.columnTitle}>Community</h4>
               <ul style={styles.linkList}>
                 <li><a href="https://illinoisstate.edu" target="_blank" rel="noopener noreferrer" style={styles.link}>ISU Website</a></li>
-                <li><button style={styles.linkButton}>Student Life</button></li>
-                <li><button style={styles.linkButton}>Campus Resources</button></li>
-                <li><button style={styles.linkButton}>Social Media</button></li>
+                <li><button onClick={() => navigate('/student-life')} style={styles.linkButton}>Student Life</button></li>
+                <li><button onClick={() => navigate('/campus-resources')} style={styles.linkButton}>Campus Resources</button></li>
+                <li><button onClick={() => navigate('/social-media')} style={styles.linkButton}>Social Media</button></li>
               </ul>
             </div>
           </div>

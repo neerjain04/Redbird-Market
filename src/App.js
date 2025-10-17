@@ -25,6 +25,23 @@ import SellerRetry from "./pages/SellerRetry";
 import SellerDashboard from "./pages/SellerDashboard";
 import SellerOnboardingPage from "./pages/SellerOnboardingPage";
 
+// Info Pages
+import HowItWorks from "./pages/InfoPages/HowItWorks";
+import SafetyGuidelines from "./pages/InfoPages/SafetyGuidelines";
+import SellerResources from "./pages/InfoPages/SellerResources";
+import FAQ from "./pages/InfoPages/FAQ";
+import TermsOfService from "./pages/InfoPages/TermsOfService";
+import PrivacyPolicy from "./pages/InfoPages/PrivacyPolicy";
+import CommunityGuidelines from "./pages/InfoPages/CommunityGuidelines";
+import DisputeResolution from "./pages/InfoPages/DisputeResolution";
+import HelpCenter from "./pages/InfoPages/HelpCenter";
+import ContactUs from "./pages/InfoPages/ContactUs";
+import ReportIssue from "./pages/InfoPages/ReportIssue";
+import Accessibility from "./pages/InfoPages/Accessibility";
+import StudentLife from "./pages/InfoPages/StudentLife";
+import CampusResources from "./pages/InfoPages/CampusResources";
+import SocialMedia from "./pages/InfoPages/SocialMedia";
+
 import { auth } from "./services/firebase";
 import { onAuthStateChanged } from "firebase/auth";
 import { COLORS } from "./constants";
@@ -109,6 +126,23 @@ function App() {
             <Route path="/seller-retry" element={isVerified ? <SellerRetry /> : <Navigate to="/login" />} />
             <Route path="/seller-dashboard" element={isVerified ? <SellerDashboard /> : <Navigate to="/login" />} />
             <Route path="/seller-onboarding" element={isVerified ? <SellerOnboardingPage /> : <Navigate to="/login" />} />
+            
+            {/* Info Pages - Publicly accessible */}
+            <Route path="/how-it-works" element={<HowItWorks />} />
+            <Route path="/safety-guidelines" element={<SafetyGuidelines />} />
+            <Route path="/seller-resources" element={<SellerResources />} />
+            <Route path="/faq" element={<FAQ />} />
+            <Route path="/terms-of-service" element={<TermsOfService />} />
+            <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+            <Route path="/community-guidelines" element={<CommunityGuidelines />} />
+            <Route path="/dispute-resolution" element={<DisputeResolution />} />
+            <Route path="/help-center" element={<HelpCenter />} />
+            <Route path="/contact-us" element={<ContactUs />} />
+            <Route path="/report-issue" element={<ReportIssue />} />
+            <Route path="/accessibility" element={<Accessibility />} />
+            <Route path="/student-life" element={<StudentLife />} />
+            <Route path="/campus-resources" element={<CampusResources />} />
+            <Route path="/social-media" element={<SocialMedia />} />
           </Routes>
         </main>
         
