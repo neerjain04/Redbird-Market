@@ -1,6 +1,8 @@
 // src/pages/SellerSuccess/SuccessState.jsx
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { collection, query, where, getDocs } from 'firebase/firestore';
+import { db, auth } from '../../services/firebase';
 import { sellerSuccessStyles } from './styles';
 import FeaturesList from './FeaturesList';
 
@@ -15,6 +17,23 @@ const CheckCircleIcon = () => (
 const SuccessState = () => {
   const navigate = useNavigate();
   const [buttonHover, setButtonHover] = useState(false);
+  const [hasListings, setHasListings] = useState(false);
+
+  useEffect(() => {
+    const checkListings = async () => {
+      const user = auth.currentUser;
+      if (!user) return;
+
+      const listingsQuery = query(
+        collection(db, 'listings'),
+        where('sellerId', '==', user.uid)
+      );
+      const listingsSnap = await getDocs(listingsQuery);
+      setHasListings(listingsSnap.size > 0);
+    };
+
+    checkListings();
+  }, []);
 
   const handleCreateListing = () => {
     navigate('/add-listing');
@@ -55,12 +74,12 @@ const SuccessState = () => {
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
           </svg>
-          Create First Listing
+          {hasListings ? 'Create Another Listing' : 'Create First Listing'}
         </button>
         
         <div style={sellerSuccessStyles.redirectNotice}>
           <span style={sellerSuccessStyles.redirectIcon}>🚀</span>
-          <span>Ready to start selling? Create your first listing now!</span>
+          <span>{hasListings ? 'Keep the momentum going! Create more listings.' : 'Ready to start selling? Create your first listing now!'}</span>
         </div>
       </div>
     </div>

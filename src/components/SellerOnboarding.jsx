@@ -60,19 +60,30 @@ const UsersIcon = () => (
 );
 
 function SellerOnboarding({ user, onComplete }) {
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [sellerStatus, setSellerStatus] = useState(null);
+  const [sellerStatus, setSellerStatus] = useState('loading');
   const [accountLink, setAccountLink] = useState(null);
   const [primaryButtonHover, setPrimaryButtonHover] = useState(false);
   const [secondaryButtonHover, setSecondaryButtonHover] = useState(false);
+  const [hasListings, setHasListings] = useState(false);
 
   const checkSellerStatus = useCallback(async () => {
     if (!user) return;
 
     try {
+      setLoading(true);
       const userRef = doc(db, 'users', user.uid);
       const userSnap = await getDoc(userRef);
+      
+      // Check if user has any listings
+      const { collection, query, where, getDocs } = await import('firebase/firestore');
+      const listingsQuery = query(
+        collection(db, 'listings'),
+        where('sellerId', '==', user.uid)
+      );
+      const listingsSnap = await getDocs(listingsQuery);
+      setHasListings(listingsSnap.size > 0);
       
       if (userSnap.exists()) {
         const userData = userSnap.data();
@@ -102,6 +113,8 @@ function SellerOnboarding({ user, onComplete }) {
       console.error('Error checking seller status:', err);
       setError('Failed to check seller status');
       setSellerStatus('not_started');
+    } finally {
+      setLoading(false);
     }
   }, [user]);
 
@@ -189,7 +202,8 @@ function SellerOnboarding({ user, onComplete }) {
   );
 
   const renderStatus = () => {
-    if (loading && !sellerStatus) {
+    // Show loading state while checking status
+    if (loading || sellerStatus === 'loading') {
       return renderLoadingState();
     }
 
@@ -430,7 +444,7 @@ function SellerOnboarding({ user, onComplete }) {
               <div style={modernStyles.nextStepsList}>
                 <div style={modernStyles.nextStepItem}>
                   <span style={modernStyles.nextStepNumber}>1</span>
-                  <span>Create your first listing with photos and description</span>
+                  <span>{hasListings ? 'Manage your active listings' : 'Create your first listing with photos and description'}</span>
                 </div>
                 <div style={modernStyles.nextStepItem}>
                   <span style={modernStyles.nextStepNumber}>2</span>
@@ -438,7 +452,7 @@ function SellerOnboarding({ user, onComplete }) {
                 </div>
                 <div style={modernStyles.nextStepItem}>
                   <span style={modernStyles.nextStepNumber}>3</span>
-                  <span>Start earning money from your unused items</span>
+                  <span>{hasListings ? 'Keep selling and earning money' : 'Start earning money from your unused items'}</span>
                 </div>
               </div>
             </div>
@@ -455,7 +469,7 @@ function SellerOnboarding({ user, onComplete }) {
                   <line x1="16" y1="17" x2="8" y2="17"></line>
                   <polyline points="10,9 9,9 8,9"></polyline>
                 </svg>
-                <span>Create Your First Listing</span>
+                <span>{hasListings ? 'Create Another Listing' : 'Create Your First Listing'}</span>
               </button>
             </div>
           </div>

@@ -6,6 +6,7 @@ import { getUserById } from '../../utils/userUtils';
 
 export const useNotifications = (user) => {
   const [notifications, setNotifications] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [senders, setSenders] = useState({});
   const [expanded, setExpanded] = useState({});
   const [respondingId, setRespondingId] = useState(null);
@@ -19,7 +20,10 @@ export const useNotifications = (user) => {
 
   // Listen for notifications for this user
   useEffect(() => {
-    if (!user) return;
+    if (!user) {
+      setLoading(false);
+      return;
+    }
 
     const q = query(
       collection(db, 'notifications'),
@@ -29,6 +33,7 @@ export const useNotifications = (user) => {
 
     const unsubscribe = onSnapshot(q, (snap) => {
       setNotifications(snap.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+      setLoading(false);
     });
 
     return () => unsubscribe();
@@ -55,6 +60,7 @@ export const useNotifications = (user) => {
   return {
     notifications,
     setNotifications,
+    loading,
     senders,
     expanded,
     setExpanded,

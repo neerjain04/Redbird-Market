@@ -1,54 +1,68 @@
 // src/pages/Transactions/styles.js
-import { COLORS } from '../../constants';
+import { COLORS, LAYOUT, TYPOGRAPHY } from '../../constants';
 
 export const transactionStyles = {
-  // Container styles
+  // Page Container
+  pageContainer: {
+    minHeight: '100vh',
+    backgroundColor: LAYOUT.background,
+    padding: '40px 20px',
+  },
+
+  // Main Container
   container: {
-    maxWidth: '900px',
-    margin: '40px auto',
-    padding: '24px',
-    minHeight: '70vh'
+    maxWidth: '1000px',
+    margin: '0 auto',
   },
 
   // Header styles
   header: {
+    background: `linear-gradient(135deg, ${COLORS.primary} 0%, #a00e1f 100%)`,
+    padding: '48px 40px',
+    borderRadius: '16px',
+    color: '#ffffff',
     textAlign: 'center',
-    marginBottom: '40px',
-    padding: '30px',
-    background: `linear-gradient(135deg, ${COLORS.primary}, ${COLORS.primaryDark})`,
-    borderRadius: '20px',
-    color: 'white'
+    marginBottom: '32px',
+    boxShadow: '0 4px 16px rgba(206, 17, 38, 0.2)',
   },
 
-  headerContent: {
-    maxWidth: '600px',
-    margin: '0 auto'
-  },
-
-  title: {
+  iconWrapper: {
+    width: '64px',
+    height: '64px',
+    margin: '0 auto 20px',
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    borderRadius: '50%',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: '15px',
-    fontSize: '2.2rem',
-    fontWeight: 'bold',
-    marginBottom: '10px'
+    backdropFilter: 'blur(10px)',
+  },
+
+  title: {
+    fontSize: '32px',
+    fontWeight: '700',
+    margin: '0 0 12px 0',
+    letterSpacing: '-0.5px',
   },
 
   subtitle: {
-    fontSize: '1.1rem',
-    opacity: '0.9',
-    lineHeight: '1.5',
-    margin: 0
+    fontSize: '16px',
+    fontWeight: '400',
+    margin: 0,
+    opacity: 0.9,
+    letterSpacing: '0.2px',
   },
 
-  // Filter styles
+  // Filters Container
+  filtersContainer: {
+    marginBottom: '32px',
+  },
+
   filters: {
     display: 'flex',
-    justify: 'center',
+    justifyContent: 'center',
     gap: '12px',
-    marginBottom: '30px',
-    flexWrap: 'wrap'
+    flexWrap: 'wrap',
   },
 
   filterButton: {
@@ -56,202 +70,279 @@ export const transactionStyles = {
     alignItems: 'center',
     gap: '8px',
     padding: '12px 24px',
-    border: `2px solid ${COLORS.primary}`,
-    backgroundColor: 'white',
-    color: COLORS.primary,
-    borderRadius: '25px',
+    border: '2px solid #e0e0e0',
+    backgroundColor: '#ffffff',
+    color: COLORS.secondary,
+    borderRadius: '12px',
     cursor: 'pointer',
-    fontSize: '1rem',
-    fontWeight: '500',
+    fontSize: '15px',
+    fontWeight: '600',
     transition: 'all 0.3s ease',
-    outline: 'none'
+    outline: 'none',
+    fontFamily: TYPOGRAPHY.fontFamily,
   },
 
   filterButtonActive: {
     backgroundColor: COLORS.primary,
-    color: 'white',
-    transform: 'scale(1.05)',
-    boxShadow: `0 4px 12px ${COLORS.primary}40`
+    color: '#ffffff',
+    borderColor: COLORS.primary,
+    transform: 'translateY(-2px)',
+    boxShadow: `0 4px 12px rgba(206, 17, 38, 0.3)`,
   },
 
-  // Loading and empty states
-  loadingContainer: {
+  filterIcon: {
     display: 'flex',
-    flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
-    padding: '80px 20px',
-    textAlign: 'center'
   },
 
-  loadingSpinner: {
-    width: '50px',
-    height: '50px',
-    border: `4px solid ${COLORS.grayLight}`,
-    borderTop: `4px solid ${COLORS.primary}`,
-    borderRadius: '50%',
-    animation: 'spin 1s linear infinite',
-    marginBottom: '20px'
-  },
-
-  noTransactions: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    padding: '60px 20px',
-    textAlign: 'center',
-    color: COLORS.text.muted
-  },
-
-  // Transaction card styles
+  // Transactions List
   transactionsList: {
     display: 'flex',
     flexDirection: 'column',
-    gap: '16px'
+    gap: '16px',
   },
 
+  // Transaction Card
   transactionCard: {
-    backgroundColor: 'white',
-    border: `1px solid ${COLORS.grayLight}`,
+    backgroundColor: '#ffffff',
+    border: '1px solid #e5e5e5',
     borderRadius: '16px',
-    padding: '20px',
-    boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-    transition: 'all 0.3s ease'
+    padding: '24px',
+    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06)',
+    transition: 'all 0.3s ease',
+    ':hover': {
+      boxShadow: '0 4px 16px rgba(0, 0, 0, 0.1)',
+      transform: 'translateY(-2px)',
+    },
   },
 
   transactionHeader: {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: '16px'
+    marginBottom: '20px',
+    paddingBottom: '16px',
+    borderBottom: '1px solid #f0f0f0',
   },
 
   transactionType: {
     display: 'flex',
     alignItems: 'center',
-    gap: '10px'
+    gap: '12px',
   },
 
-  typeIcon: {
-    fontSize: '1.5rem'
+  typeIconWrapper: {
+    width: '40px',
+    height: '40px',
+    borderRadius: '10px',
+    backgroundColor: '#fef5f6',
+    color: COLORS.primary,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
   typeText: {
-    fontWeight: '600',
-    fontSize: '1.1rem',
-    color: COLORS.text.primary
+    fontWeight: '700',
+    fontSize: '18px',
+    color: COLORS.secondary,
+    letterSpacing: '-0.3px',
   },
 
   statusBadge: {
     display: 'flex',
     alignItems: 'center',
     gap: '6px',
-    padding: '6px 12px',
-    borderRadius: '20px',
-    fontSize: '0.9rem',
-    fontWeight: '500',
-    color: 'white'
+    padding: '8px 16px',
+    borderRadius: '10px',
+    fontSize: '14px',
+    fontWeight: '600',
+    color: '#ffffff',
+  },
+
+  statusText: {
+    textTransform: 'capitalize',
   },
 
   transactionDetails: {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    gap: '20px',
-    marginBottom: '16px'
+    gap: '24px',
+    marginBottom: '20px',
   },
 
   itemInfo: {
-    flex: '1'
+    flex: '1',
   },
 
   itemTitle: {
-    fontSize: '1.2rem',
+    fontSize: '20px',
     fontWeight: '600',
-    color: COLORS.text.primary,
-    marginBottom: '8px',
-    lineHeight: '1.4'
+    color: COLORS.secondary,
+    marginBottom: '10px',
+    lineHeight: '1.4',
+    margin: '0 0 10px 0',
   },
 
   otherParty: {
-    fontSize: '0.95rem',
-    color: COLORS.text.muted
+    fontSize: '15px',
+    color: '#666',
   },
 
   partyName: {
-    fontWeight: '500',
-    color: COLORS.primary
+    fontWeight: '600',
+    color: COLORS.primary,
   },
 
   amountInfo: {
     textAlign: 'right',
-    minWidth: '120px'
+    minWidth: '140px',
   },
 
   totalAmount: {
-    fontSize: '1.4rem',
-    fontWeight: 'bold',
+    fontSize: '28px',
+    fontWeight: '700',
     color: COLORS.primary,
-    marginBottom: '8px'
+    marginBottom: '8px',
+    letterSpacing: '-0.5px',
   },
 
   amountBreakdown: {
-    fontSize: '0.8rem',
-    color: COLORS.text.muted
+    fontSize: '13px',
+    color: '#666',
+    lineHeight: '1.6',
   },
 
   breakdownItem: {
-    marginBottom: '2px'
+    marginBottom: '4px',
   },
 
   commissionFee: {
     color: COLORS.primary,
-    fontWeight: '500'
-  },
-
-  noFees: {
-    color: COLORS.accent,
-    fontWeight: '500'
+    fontWeight: '500',
   },
 
   transactionFooter: {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingTop: '12px',
-    borderTop: `1px solid ${COLORS.grayLight}`,
-    fontSize: '0.9rem',
-    color: COLORS.text.muted
+    paddingTop: '16px',
+    borderTop: '1px solid #f0f0f0',
+    fontSize: '14px',
+    color: '#666',
   },
 
   transactionDate: {
     display: 'flex',
     alignItems: 'center',
-    gap: '6px'
-  },
-
-  dateIcon: {
-    fontSize: '1rem'
+    gap: '8px',
   },
 
   transactionId: {
     fontFamily: 'monospace',
-    fontSize: '0.85rem'
+    fontSize: '13px',
+    color: '#999',
   },
 
-  // No user state
-  noUser: {
+  // Loading State
+  loadingContainer: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: '80px 20px',
+    textAlign: 'center',
+    backgroundColor: '#ffffff',
+    borderRadius: '16px',
+    border: '1px solid #e5e5e5',
+  },
+
+  spinnerAnimation: {
+    color: COLORS.primary,
+    animation: 'spin 1.5s linear infinite',
+    marginBottom: '24px',
+  },
+
+  loadingTitle: {
+    fontSize: '20px',
+    fontWeight: '600',
+    color: COLORS.secondary,
+    margin: '0 0 8px 0',
+  },
+
+  loadingText: {
+    fontSize: '15px',
+    color: '#666',
+    margin: 0,
+  },
+
+  // Empty State
+  emptyState: {
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
     padding: '80px 20px',
-    textAlign: 'center'
+    textAlign: 'center',
+    backgroundColor: '#ffffff',
+    borderRadius: '16px',
+    border: '1px solid #e5e5e5',
+  },
+
+  emptyIcon: {
+    color: COLORS.primary,
+    opacity: 0.5,
+    marginBottom: '24px',
+  },
+
+  emptyTitle: {
+    fontSize: '24px',
+    fontWeight: '600',
+    color: COLORS.secondary,
+    margin: '0 0 12px 0',
+  },
+
+  emptyMessage: {
+    fontSize: '16px',
+    color: '#666',
+    maxWidth: '500px',
+    lineHeight: '1.6',
+    margin: 0,
+  },
+
+  // No User State
+  noUserContainer: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    padding: '80px 20px',
+    textAlign: 'center',
+    backgroundColor: '#ffffff',
+    borderRadius: '16px',
+    border: '1px solid #e5e5e5',
+    maxWidth: '600px',
+    margin: '0 auto',
   },
 
   noUserIcon: {
-    fontSize: '4rem',
-    marginBottom: '20px'
-  }
+    color: COLORS.primary,
+    opacity: 0.5,
+    marginBottom: '24px',
+  },
+
+  noUserTitle: {
+    fontSize: '24px',
+    fontWeight: '600',
+    color: COLORS.secondary,
+    margin: '0 0 12px 0',
+  },
+
+  noUserMessage: {
+    fontSize: '16px',
+    color: '#666',
+    margin: 0,
+  },
 };
 
 // Status colors function
@@ -263,16 +354,5 @@ export const getStatusColor = (status) => {
     'processing': '#3B82F6',
     'cancelled': '#6B7280'
   };
-  return colors[status] || colors.pending;
-};
-
-export const getStatusIcon = (status) => {
-  const icons = {
-    'completed': '✅',
-    'pending': '⏳',
-    'failed': '❌', 
-    'processing': '🔄',
-    'cancelled': '🚫'
-  };
-  return icons[status] || '⏳';
+  return colors[status?.toLowerCase()] || colors.completed;
 };

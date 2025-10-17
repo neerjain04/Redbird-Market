@@ -121,11 +121,15 @@ const Navbar = React.memo(({ user, needsVerify }) => {
   const getLogoutHoverHandlers = () => ({
     onMouseOver: (e) => {
       if (isWelcomePage && !isScrolled) {
-        e.target.style.backgroundColor = COLORS.primaryDark;
+        // On white navbar: hover to darker red
+        e.target.style.backgroundColor = '#9d0d1d';
         e.target.style.color = COLORS.white;
+        e.target.style.borderColor = '#9d0d1d';
       } else {
-        e.target.style.backgroundColor = COLORS.accent;
-        e.target.style.color = COLORS.text.onYellow;
+        // On red navbar: hover to slightly darker white with red text
+        e.target.style.backgroundColor = 'rgba(255, 255, 255, 0.9)';
+        e.target.style.color = COLORS.primary;
+        e.target.style.borderColor = COLORS.white;
       }
       e.target.style.transform = 'translateY(-2px)';
       e.target.style.boxShadow = '0 4px 16px rgba(0, 0, 0, 0.2)';
@@ -134,6 +138,7 @@ const Navbar = React.memo(({ user, needsVerify }) => {
       const defaultStyles = getLogoutButtonStyles();
       e.target.style.backgroundColor = defaultStyles.backgroundColor;
       e.target.style.color = defaultStyles.color;
+      e.target.style.borderColor = defaultStyles.border.split(' ')[2]; // Extract color from border
       e.target.style.transform = 'translateY(0)';
       e.target.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.1)';
     }

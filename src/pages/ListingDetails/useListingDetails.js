@@ -67,13 +67,29 @@ const useListingDetails = () => {
       return;
     }
 
-    if (listing.createdBy === user.uid) {
+    if (!listing || !listing.id) {
+      console.error("Missing listing data:", listing);
+      alert("Listing data not loaded. Please refresh the page.");
+      return;
+    }
+
+    // Support both sellerId (production) and createdBy (legacy) field names
+    const sellerUserId = listing.sellerId || listing.createdBy;
+    
+    // Check if seller ID is valid (should be a Firebase UID)
+    if (!sellerUserId || sellerUserId === "yes" || sellerUserId.length < 10) {
+      console.error("Invalid seller ID value:", sellerUserId);
+      alert("This listing has invalid seller information. Please contact support or try another listing.");
+      return;
+    }
+
+    if (sellerUserId === user.uid) {
       alert("You can't message yourself.");
       return;
     }
 
     try {
-      const chatId = await startDirect(user.uid, listing.createdBy, listing.id);
+      const chatId = await startDirect(user.uid, sellerUserId, listing.id);
       navigate(`/direct/${chatId}`);
     } catch (error) {
       console.error("Error starting conversation:", error);
@@ -82,7 +98,7 @@ const useListingDetails = () => {
   };
 
   // Check if current user is the seller
-  const isOwner = user && listing && listing.createdBy === user.uid;
+  const isOwner = user && listing && (listing.sellerId === user.uid || listing.createdBy === user.uid);
 
   return {
     listing,

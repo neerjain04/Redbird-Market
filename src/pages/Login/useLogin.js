@@ -73,8 +73,14 @@ const useLogin = () => {
     const code = error?.code || '';
     let msg = error?.message || 'Login failed.';
 
+    // Detect Brave browser
+    const isBrave = navigator.brave && typeof navigator.brave.isBrave === 'function';
+    
     if (msg.includes('client is offline') || code === 'unavailable' || code === 'auth/network-request-failed') {
-      return 'Network issue reaching the database. Check your connection, disable aggressive ad/privacy blocking (Brave Shields), or try again.';
+      if (isBrave) {
+        return 'Unable to connect to authentication service. Please disable Brave Shields for this site (click the lion icon in the address bar) or use a different browser.';
+      }
+      return 'Network issue reaching the database. Check your connection, disable aggressive ad/privacy blocking, or try again.';
     } else if (code === 'permission-denied') {
       return 'Permission denied while fetching profile. Try logging out and back in.';
     } else if (code === 'auth/wrong-password') {
@@ -85,6 +91,18 @@ const useLogin = () => {
       return 'Invalid email format.';
     } else if (code === 'auth/too-many-requests') {
       return 'Too many failed attempts. Please try again later.';
+    } else if (code === 'auth/popup-blocked' || code === 'auth/popup-closed-by-user') {
+      if (isBrave) {
+        return 'Authentication popup was blocked. Please disable Brave Shields for this site or allow popups.';
+      }
+      return 'Authentication popup was blocked. Please allow popups for this site.';
+    } else if (code === 'auth/unauthorized-domain') {
+      return 'This domain is not authorized. Please contact support.';
+    }
+
+    // Generic message with Brave hint if applicable
+    if (isBrave && (msg.includes('Failed') || msg.includes('blocked') || msg.includes('third-party'))) {
+      return msg + ' (Try disabling Brave Shields for this site)';
     }
 
     return msg;

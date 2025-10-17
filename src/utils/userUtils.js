@@ -26,6 +26,8 @@ export async function getSellerByListingId(listingId) {
   const listingRef = doc(db, "listings", listingId);
   const listingSnap = await getDoc(listingRef);
   if (!listingSnap.exists()) return null;
-  const { createdBy } = listingSnap.data();
-  return getUserById(createdBy);
+  const listingData = listingSnap.data();
+  // Support both sellerId (production) and createdBy (legacy)
+  const sellerUserId = listingData.sellerId || listingData.createdBy;
+  return getUserById(sellerUserId);
 }

@@ -7,6 +7,9 @@ import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 
 export const useProfileEdit = () => {
   const [name, setName] = useState('');
+  const [bio, setBio] = useState('');
+  const [email, setEmail] = useState('');
+  const [currentPhotoURL, setCurrentPhotoURL] = useState('');
   const [photoFile, setPhotoFile] = useState(null);
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -22,19 +25,24 @@ export const useProfileEdit = () => {
       }
 
       try {
+        setEmail(u.email || '');
         const userObj = await getUserById(u.uid);
         if (userObj) {
           setName(userObj.name || '');
+          setBio(userObj.bio || '');
+          setCurrentPhotoURL(userObj.profilePic || '');
         } else {
           // If user doc doesn't exist, create it
           const refDoc = doc(db, 'users', u.uid);
           await setDoc(refDoc, {
             name: u.displayName || '',
             email: u.email,
+            bio: '',
             joinedAt: serverTimestamp(),
             profilePic: ''
           }, { merge: true });
           setName(u.displayName || '');
+          setBio('');
         }
       } catch (error) {
         console.error('Error loading user profile:', error);
@@ -46,7 +54,7 @@ export const useProfileEdit = () => {
     loadUserProfile();
   }, [navigate]);
 
-  // Handle profile save (name and optional new photo)
+  // Handle profile save (name, bio, and optional new photo)
   const handleSave = async (e) => {
     e.preventDefault();
     const u = auth.currentUser;
@@ -67,13 +75,14 @@ export const useProfileEdit = () => {
       // Update Firestore user document
       const updates = {
         name: name.trim(),
+        bio: bio.trim(),
         lastUpdatedAt: serverTimestamp(),
       };
       if (photoURL) updates.profilePic = photoURL;
 
       await updateDoc(doc(db, 'users', u.uid), updates);
 
-      alert('Profile updated!');
+      alert('Profile updated successfully!');
       navigate('/profile');
     } catch (err) {
       alert(`Failed to update profile: ${err.message}`);
@@ -89,6 +98,10 @@ export const useProfileEdit = () => {
   return {
     name,
     setName,
+    bio,
+    setBio,
+    email,
+    currentPhotoURL,
     photoFile,
     setPhotoFile,
     saving,

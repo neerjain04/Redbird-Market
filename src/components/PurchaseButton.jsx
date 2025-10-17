@@ -27,7 +27,7 @@ function PurchaseButton({ listing, className = '', compact = false }) {
   const user = auth.currentUser;
 
   // Don't show purchase button if user is the seller or not logged in
-  if (!user || !listing || listing.createdBy === user.uid || listing.status === 'sold') {
+  if (!user || !listing || (listing.sellerId === user.uid || listing.createdBy === user.uid) || listing.status === 'sold') {
     return null;
   }
 
@@ -74,6 +74,18 @@ function PurchaseButton({ listing, className = '', compact = false }) {
           ...(listing.status === 'sold' ? buttonStyles.disabled : {}),
         }}
         disabled={listing.status === 'sold'}
+        onMouseEnter={(e) => {
+          if (listing.status !== 'sold') {
+            e.currentTarget.style.transform = 'translateY(-2px)';
+            e.currentTarget.style.boxShadow = `0 6px 20px ${COLORS.primary}40`;
+          }
+        }}
+        onMouseLeave={(e) => {
+          if (listing.status !== 'sold') {
+            e.currentTarget.style.transform = 'translateY(0)';
+            e.currentTarget.style.boxShadow = `0 4px 12px ${COLORS.primary}30`;
+          }
+        }}
       >
         <ShoppingBagIcon />
         <div style={compact ? buttonStyles.contentCompact : buttonStyles.content}>
@@ -102,13 +114,14 @@ const buttonStyles = {
     fontSize: '0.875rem',
     fontWeight: '600',
     cursor: 'pointer',
-    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+    transition: 'all 0.2s ease',
     display: 'flex',
     alignItems: 'center',
     gap: LAYOUT.spacing.sm,
     width: '100%',
     justifyContent: 'center',
-    boxShadow: `0 2px 8px ${COLORS.shadow}`,
+    boxShadow: `0 4px 12px ${COLORS.primary}30`,
+    transform: 'translateY(0)',
   },
   compact: {
     padding: `${LAYOUT.spacing.sm} ${LAYOUT.spacing.md}`,

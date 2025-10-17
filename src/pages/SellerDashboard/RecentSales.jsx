@@ -27,10 +27,10 @@ const RecentSales = ({ sales = [] }) => {
               <path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9Z"/>
             </svg>
           </div>
-          <h3 style={modernStyles.emptyStateTitle}>Ready to Start Selling?</h3>
+          <h3 style={modernStyles.emptyStateTitle}>No Sales Yet</h3>
           <p style={modernStyles.emptyStateText}>
             Your sales history will appear here once you complete your first transaction. 
-            Start by creating your first listing and connecting with fellow Redbirds!
+            Keep your listings active and engaging to attract buyers!
           </p>
           
           <div style={modernStyles.emptyStateActions}>
@@ -40,7 +40,7 @@ const RecentSales = ({ sales = [] }) => {
                   <path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"/>
                 </svg>
               </span>
-              Create First Listing
+              Create Listing
             </Link>
             <Link to="/market" style={modernStyles.secondaryButton}>
               <span style={modernStyles.buttonIcon}>

@@ -18,6 +18,17 @@ const Signup = () => {
     navigateToLogin
   } = useSignupForm();
 
+  // Detect Brave browser
+  const [isBrave, setIsBrave] = React.useState(false);
+  
+  React.useEffect(() => {
+    if (navigator.brave && typeof navigator.brave.isBrave === 'function') {
+      navigator.brave.isBrave().then((result) => {
+        setIsBrave(result);
+      });
+    }
+  }, []);
+
   return (
     <div style={styles.container}>
       {/* Background decoration for modern aesthetic */}
@@ -38,6 +49,21 @@ const Signup = () => {
             Create your Illinois State University marketplace account and start connecting with fellow Redbirds to buy and sell safely.
           </p>
         </div>
+        
+        {/* Brave Shields Warning */}
+        {isBrave && (
+          <div style={{
+            background: '#fff3cd',
+            border: '1px solid #ffc107',
+            borderRadius: '8px',
+            padding: '12px 16px',
+            marginBottom: '16px',
+            fontSize: '14px',
+            color: '#856404'
+          }}>
+            <strong>⚠️ Brave Browser Detected:</strong> If you experience signup issues, please click the lion icon in your address bar and disable Shields for this site, or use a different browser.
+          </div>
+        )}
         
         {/* Signup form section with modern inputs */}
         <div style={styles.formSection}>

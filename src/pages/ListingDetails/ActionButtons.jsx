@@ -72,7 +72,24 @@ const ActionButtons = ({ listing, seller, onMessageSeller, isOwner }) => {
           {/* Message Seller */}
           <button 
             onClick={onMessageSeller} 
-            style={modernStyles.messageButton}
+            style={{
+              ...modernStyles.messageButton,
+              ...(isOwner ? { opacity: 0.5, cursor: 'not-allowed' } : {})
+            }}
+            disabled={isOwner}
+            title={isOwner ? "You can't message yourself." : "Message Seller"}
+            onMouseEnter={(e) => {
+              if (!isOwner) {
+                e.currentTarget.style.transform = 'translateY(-2px)';
+                e.currentTarget.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.15)';
+              }
+            }}
+            onMouseLeave={(e) => {
+              if (!isOwner) {
+                e.currentTarget.style.transform = 'translateY(0)';
+                e.currentTarget.style.boxShadow = '0 1px 3px rgba(0, 0, 0, 0.1)';
+              }
+            }}
           >
             <MessageCircleIcon />
             <span>Message Seller</span>
@@ -80,7 +97,7 @@ const ActionButtons = ({ listing, seller, onMessageSeller, isOwner }) => {
           
           {/* Schedule Meeting */}
           <ScheduleMeetButton
-            recipientId={seller?.id}
+            recipientId={listing?.sellerId || listing?.createdBy || seller?.id}
             recipientName={seller?.name}
             style={modernStyles.scheduleButton}
           />
@@ -198,9 +215,12 @@ const modernStyles = {
     fontSize: '0.875rem',
     fontWeight: '600',
     transition: 'all 0.2s ease',
+    transform: 'translateY(0)',
   },
   scheduleButton: {
     fontSize: '0.875rem',
+    transition: 'all 0.2s ease',
+    transform: 'translateY(0)',
   },
   
   // Safety Notice

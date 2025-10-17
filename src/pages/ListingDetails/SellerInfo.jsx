@@ -19,35 +19,10 @@ const ShieldCheckIcon = () => (
   </svg>
 );
 
-const StarIcon = ({ filled = false }) => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2">
-    <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"></polygon>
-  </svg>
-);
-
 const SellerInfo = ({ seller }) => {
   if (!seller) return null;
 
-  // Mock seller rating and verification status (you can replace with real data)
-  const sellerRating = seller.rating || 4.8;
-  const totalRatings = seller.totalRatings || 23;
   const isVerified = seller.isVerified !== false; // Default to verified for ISU students
-
-  const renderStars = (rating) => {
-    const stars = [];
-    const fullStars = Math.floor(rating);
-    const hasHalfStar = rating % 1 >= 0.5;
-    
-    for (let i = 0; i < 5; i++) {
-      stars.push(
-        <StarIcon 
-          key={i} 
-          filled={i < fullStars || (i === fullStars && hasHalfStar)} 
-        />
-      );
-    }
-    return stars;
-  };
 
   return (
     <div style={modernStyles.sellerSection}>
@@ -83,42 +58,19 @@ const SellerInfo = ({ seller }) => {
           </div>
         </div>
 
-        {/* Seller Rating */}
-        <div style={modernStyles.ratingSection}>
-          <div style={modernStyles.ratingDisplay}>
-            <div style={modernStyles.stars}>
-              {renderStars(sellerRating)}
-            </div>
-            <div style={modernStyles.ratingText}>
-              <span style={modernStyles.ratingNumber}>{sellerRating}</span>
-              <span style={modernStyles.ratingCount}>({totalRatings} reviews)</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Seller Stats */}
-        <div style={modernStyles.statsSection}>
-          <div style={modernStyles.statsGrid}>
-            <div style={modernStyles.statItem}>
-              <span style={modernStyles.statNumber}>{seller.totalSales || 12}</span>
-              <span style={modernStyles.statLabel}>Items Sold</span>
-            </div>
-            <div style={modernStyles.statItem}>
-              <span style={modernStyles.statNumber}>{seller.responseTime || '< 1h'}</span>
-              <span style={modernStyles.statLabel}>Response Time</span>
-            </div>
-          </div>
-        </div>
-
         {/* Trust Indicators */}
         <div style={modernStyles.trustSection}>
           <div style={modernStyles.trustIndicators}>
-            <div style={modernStyles.trustItem}>
-              ✓ ISU Email Verified
-            </div>
-            <div style={modernStyles.trustItem}>
-              ✓ Active Since 2024
-            </div>
+            {seller.emailVerified && (
+              <div style={modernStyles.trustItem}>
+                ✓ ISU Email Verified
+              </div>
+            )}
+            {seller.joinedAt && (
+              <div style={modernStyles.trustItem}>
+                ✓ Active Since {new Date(seller.joinedAt.seconds * 1000).getFullYear()}
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -173,7 +125,7 @@ const modernStyles = {
     right: '-2px',
     width: '20px',
     height: '20px',
-    backgroundColor: COLORS.success,
+    backgroundColor: '#4CAF50',
     borderRadius: '50%',
     display: 'flex',
     alignItems: 'center',
@@ -199,74 +151,17 @@ const modernStyles = {
     display: 'flex',
     alignItems: 'center',
     gap: LAYOUT.spacing.xs,
-    color: COLORS.success,
+    color: '#4CAF50',
     fontSize: '0.75rem',
     fontWeight: '600',
-  },
-  
-  // Rating Section
-  ratingSection: {
-    marginBottom: LAYOUT.spacing.lg,
-    paddingBottom: LAYOUT.spacing.md,
-    borderBottom: `1px solid ${COLORS.border}`,
-  },
-  ratingDisplay: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: LAYOUT.spacing.md,
-  },
-  stars: {
-    display: 'flex',
-    gap: '2px',
-    color: COLORS.accent,
-  },
-  ratingText: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: LAYOUT.spacing.xs,
-  },
-  ratingNumber: {
-    fontSize: '1rem',
-    fontWeight: '600',
-    color: COLORS.text.primary,
-  },
-  ratingCount: {
-    fontSize: '0.875rem',
-    color: COLORS.text.secondary,
-  },
-  
-  // Stats Section
-  statsSection: {
-    marginBottom: LAYOUT.spacing.lg,
-    paddingBottom: LAYOUT.spacing.md,
-    borderBottom: `1px solid ${COLORS.border}`,
-  },
-  statsGrid: {
-    display: 'grid',
-    gridTemplateColumns: '1fr 1fr',
-    gap: LAYOUT.spacing.lg,
-  },
-  statItem: {
-    textAlign: 'center',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: LAYOUT.spacing.xs,
-  },
-  statNumber: {
-    fontSize: '1.5rem',
-    fontWeight: '700',
-    color: COLORS.primary,
-  },
-  statLabel: {
-    fontSize: '0.75rem',
-    color: COLORS.text.secondary,
-    fontWeight: '500',
-    textTransform: 'uppercase',
-    letterSpacing: '0.5px',
   },
   
   // Trust Section
-  trustSection: {},
+  trustSection: {
+    marginTop: LAYOUT.spacing.lg,
+    paddingTop: LAYOUT.spacing.lg,
+    borderTop: `1px solid ${COLORS.border}`,
+  },
   trustIndicators: {
     display: 'flex',
     flexDirection: 'column',
@@ -274,7 +169,7 @@ const modernStyles = {
   },
   trustItem: {
     fontSize: '0.875rem',
-    color: COLORS.success,
+    color: '#4CAF50',
     fontWeight: '500',
   },
 };

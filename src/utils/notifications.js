@@ -6,11 +6,11 @@ import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 
 /**
  * Send a notification to a user.
- * @param {Object} notification - { recipientId, senderId, type, title, message, date, time, status }
+ * @param {Object} notification - { recipientId, senderId, type, title, message, date, time, status, buyerId, sellerId, listingId }
  * @returns {Promise<string>} notificationId
  */
-export async function sendNotification({ recipientId, senderId, type = "general", title, message, date, time, location = null, status = "unread" }) {
-  const ref = await addDoc(collection(db, "notifications"), {
+export async function sendNotification({ recipientId, senderId, type = "general", title, message, date, time, location = null, status = "unread", buyerId = null, sellerId = null, listingId = null }) {
+  const notificationData = {
     recipientId,
     senderId,
     type,
@@ -21,7 +21,14 @@ export async function sendNotification({ recipientId, senderId, type = "general"
     location,
     status,
     createdAt: serverTimestamp(),
-  });
+  };
+  
+  // Include buyerId, sellerId, and listingId if provided (preserve roles across notifications)
+  if (buyerId) notificationData.buyerId = buyerId;
+  if (sellerId) notificationData.sellerId = sellerId;
+  if (listingId) notificationData.listingId = listingId;
+  
+  const ref = await addDoc(collection(db, "notifications"), notificationData);
   return ref.id;
 }
 

@@ -29,6 +29,7 @@ const NotificationGroup = ({
 
   const handleAccept = async (note) => {
     // Mark as accepted and notify sender
+    // IMPORTANT: Always preserve original buyer/seller IDs
     await sendNotification({
       recipientId: note.senderId,
       senderId: user.uid,
@@ -39,16 +40,20 @@ const NotificationGroup = ({
       time: note.time,
       location: note.location,
       status: 'accepted',
+      buyerId: note.buyerId,    // Preserve original buyer
+      sellerId: note.sellerId,  // Preserve original seller
+      listingId: note.listingId
     });
     
     await updateInviteStatus(note.id, 'accepted', '', '', '');
     
     // Add calendar event for both users
+    // IMPORTANT: Keep original buyer/seller roles - they NEVER switch
     const { addCalendarEvent } = await import('../../utils/calendarUtils');
     await addCalendarEvent({
       listingId: note.listingId || '',
-      buyerId: note.senderId,
-      sellerId: user.uid,
+      buyerId: note.buyerId,   // Use original buyerId
+      sellerId: note.sellerId, // Use original sellerId
       date: note.date,
       time: note.time,
       location: note.location || '',
@@ -65,6 +70,7 @@ const NotificationGroup = ({
   };
 
   const handleReject = async (note) => {
+    // Preserve original buyer/seller IDs
     await sendNotification({
       recipientId: note.senderId,
       senderId: user.uid,
@@ -75,6 +81,9 @@ const NotificationGroup = ({
       time: note.time,
       location: note.location,
       status: 'rejected',
+      buyerId: note.buyerId,    // Preserve original buyer
+      sellerId: note.sellerId,  // Preserve original seller
+      listingId: note.listingId
     });
     
     await updateInviteStatus(note.id, 'rejected', '', '', '');
@@ -102,6 +111,7 @@ const NotificationGroup = ({
     }, 'suggested');
     
     // Send notification to the other party
+    // IMPORTANT: Preserve original buyer/seller IDs - they NEVER switch
     await sendNotification({
       recipientId: recipientUserId,
       senderId: user.uid,
@@ -112,6 +122,9 @@ const NotificationGroup = ({
       time,
       location: note.location,
       status: 'pending',
+      buyerId: note.buyerId,    // Preserve original buyer
+      sellerId: note.sellerId,  // Preserve original seller
+      listingId: note.listingId
     });
     
     // Update the status of the current notification

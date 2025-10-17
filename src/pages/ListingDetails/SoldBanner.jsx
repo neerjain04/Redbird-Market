@@ -45,15 +45,15 @@ const modernStyles = {
   banner: {
     maxWidth: '1400px',
     margin: '0 auto',
-    background: `linear-gradient(135deg, ${COLORS.success}, #43a047)`,
+    background: `linear-gradient(135deg, ${COLORS.primary}, #9d0d1d)`,
     color: COLORS.white,
     borderRadius: LAYOUT.borderRadius.lg,
     padding: LAYOUT.spacing.xl,
     display: 'flex',
     alignItems: 'center',
     gap: LAYOUT.spacing.lg,
-    boxShadow: '0 8px 32px rgba(76, 175, 80, 0.3)',
-    border: `2px solid ${COLORS.success}`,
+    boxShadow: `0 8px 32px ${COLORS.primary}30`,
+    border: `2px solid ${COLORS.primary}`,
   },
   iconContainer: {
     width: '56px',

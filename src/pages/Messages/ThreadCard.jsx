@@ -1,15 +1,45 @@
 // Messages/ThreadCard.jsx
 // Component for displaying individual message thread
 
-import React from 'react';
+import React, { useState } from 'react';
 import { styles } from './styles';
 
+// User Icon SVG
+const UserIcon = () => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+    <circle cx="12" cy="7" r="4" />
+  </svg>
+);
+
+// Clock Icon SVG
+const ClockIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <circle cx="12" cy="12" r="10" />
+    <polyline points="12 6 12 12 16 14" />
+  </svg>
+);
+
 const ThreadCard = ({ thread, userInfo, currentUserId, onThreadClick }) => {
+  const [isHovered, setIsHovered] = useState(false);
   const info = userInfo || {};
 
   const formatTimestamp = (timestamp) => {
     if (!timestamp?.toDate) return '';
-    return timestamp.toDate().toLocaleString();
+    const date = timestamp.toDate();
+    const now = new Date();
+    const diff = now - date;
+    
+    // Less than 1 minute
+    if (diff < 60000) return 'Just now';
+    // Less than 1 hour
+    if (diff < 3600000) return `${Math.floor(diff / 60000)}m ago`;
+    // Less than 24 hours
+    if (diff < 86400000) return `${Math.floor(diff / 3600000)}h ago`;
+    // Less than 7 days
+    if (diff < 604800000) return `${Math.floor(diff / 86400000)}d ago`;
+    
+    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   };
 
   const handleCardClick = () => {
@@ -19,39 +49,47 @@ const ThreadCard = ({ thread, userInfo, currentUserId, onThreadClick }) => {
   return (
     <div
       onClick={handleCardClick}
-      style={styles.threadCard}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.transform = 'translateY(-1px)';
-        e.currentTarget.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.1)';
+      style={{
+        ...styles.threadCard,
+        ...(isHovered ? styles.threadCardHover : {})
       }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.transform = 'translateY(0)';
-        e.currentTarget.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.05)';
-      }}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
     >
-      <img 
-        src={info.profilePic || '/default-avatar.png'} 
-        alt="User avatar" 
-        style={styles.avatar}
-      />
+      <div style={styles.avatarWrapper}>
+        {info.profilePic ? (
+          <img 
+            src={info.profilePic} 
+            alt="User avatar" 
+            style={styles.avatar}
+          />
+        ) : (
+          <div style={styles.avatarPlaceholder}>
+            <UserIcon />
+          </div>
+        )}
+      </div>
       
       <div style={styles.threadInfo}>
-        <div style={styles.userName}>
-          {info.name || 'User'}
+        <div style={styles.threadHeader}>
+          <div style={styles.userName}>
+            {info.name || 'Unknown User'}
+          </div>
+          <div style={styles.timestamp}>
+            <ClockIcon />
+            <span>{formatTimestamp(thread.lastUpdated)}</span>
+          </div>
         </div>
         
-        <div style={styles.lastMessageContainer}>
-          <span style={styles.lastMessageLabel}>Last message:</span>{' '}
-          {thread.lastMessage ? (
-            thread.lastMessage
-          ) : (
-            <span style={styles.noMessageText}>No messages yet</span>
-          )}
+        <div style={styles.lastMessage}>
+          {thread.lastMessage || <span style={styles.noMessageText}>No messages yet</span>}
         </div>
-        
-        <div style={styles.timestamp}>
-          Updated: {formatTimestamp(thread.lastUpdated)}
-        </div>
+      </div>
+      
+      <div style={styles.chevron}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <polyline points="9 18 15 12 9 6" />
+        </svg>
       </div>
     </div>
   );

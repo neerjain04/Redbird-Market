@@ -33,6 +33,14 @@ function ScheduleMeetButton({ recipientId, style, open: forceOpen, onCancel, onS
       setError("Please select a meeting location (search or click on the map).");
       return;
     }
+    if (!recipientId || recipientId === "yes" || recipientId.length < 10) {
+      alert("Invalid recipient information. This listing may have corrupt data.");
+      return;
+    }
+    if (recipientId === user?.uid) {
+      alert("You can't schedule a meet with yourself.");
+      return;
+    }
     setError("");
     setOpen(false);
     // Send notification here
@@ -74,11 +82,20 @@ function ScheduleMeetButton({ recipientId, style, open: forceOpen, onCancel, onS
             fontSize: 15,
             boxShadow: '0 2px 8px rgba(213,0,50,0.08)',
             cursor: 'pointer',
-            transition: 'background 0.2s',
+            transition: 'all 0.2s ease',
+            transform: 'translateY(0)',
             ...style,
           }}
-          onMouseOver={e => e.currentTarget.style.background = '#b71c1c'}
-          onMouseOut={e => e.currentTarget.style.background = '#d50032'}
+          onMouseEnter={e => {
+            e.currentTarget.style.background = '#b71c1c';
+            e.currentTarget.style.transform = 'translateY(-2px)';
+            e.currentTarget.style.boxShadow = '0 4px 12px rgba(213,0,50,0.3)';
+          }}
+          onMouseLeave={e => {
+            e.currentTarget.style.background = '#d50032';
+            e.currentTarget.style.transform = 'translateY(0)';
+            e.currentTarget.style.boxShadow = '0 2px 8px rgba(213,0,50,0.08)';
+          }}
         >
           Schedule Meet
         </button>

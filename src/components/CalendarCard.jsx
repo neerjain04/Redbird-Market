@@ -1,6 +1,31 @@
 import React, { useEffect, useState } from "react";
 import { getUserById } from "../utils/userUtils";
 import MapComponent from "./MapComponent";
+import { COLORS, LAYOUT } from "../constants";
+
+// Clock Icon
+const ClockIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <circle cx="12" cy="12" r="10" />
+    <polyline points="12 6 12 12 16 14" />
+  </svg>
+);
+
+// Location Icon
+const LocationIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+    <circle cx="12" cy="10" r="3" />
+  </svg>
+);
+
+// User Icon
+const UserIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+    <circle cx="12" cy="7" r="4" />
+  </svg>
+);
 
 // CalendarCard: displays a single accepted calendar event with buyer/seller info
 function CalendarCard({ event }) {
@@ -17,59 +42,163 @@ function CalendarCard({ event }) {
     fetchUsers();
   }, [event.buyerId, event.sellerId]);
 
-  return (
-    <div style={{
-      background: '#fff8f8',
-      border: '1.5px solid #e0e0e0',
-      borderRadius: 12,
-      boxShadow: '0 2px 8px #d5003211',
-      padding: 5,
-      marginBottom: 24,
+  const cardStyles = {
+    container: {
+      background: '#fff',
+      border: `2px solid ${COLORS.primary}15`,
+      borderRadius: 16,
+      boxShadow: '0 4px 16px rgba(206, 17, 38, 0.08)',
+      overflow: 'hidden',
       display: 'flex',
       flexDirection: 'row',
-      maxWidth: 700,
-      margin: '0 auto',
-      position: 'relative',
-      minHeight: 180,
-      height: 180,
-      overflow: 'hidden',
+      transition: 'all 0.3s ease',
+      cursor: 'default',
+      ':hover': {
+        boxShadow: '0 8px 24px rgba(206, 17, 38, 0.15)',
+        transform: 'translateY(-2px)'
+      }
+    },
+    
+    contentSection: {
+      flex: 1,
+      padding: LAYOUT.spacing.xl,
+      display: 'flex',
+      flexDirection: 'column',
+      gap: LAYOUT.spacing.md
+    },
+    
+    title: {
+      fontWeight: 700,
+      color: COLORS.primary,
+      fontSize: 22,
+      marginBottom: LAYOUT.spacing.xs,
+      display: 'flex',
       alignItems: 'center',
-    }}>
-      {/* Details on the left */}
-      <div style={{
-        flex: 1,
-        padding: '24px 28px',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 5,
-        justifyContent: 'center',
-        height: '100%',
-        alignItems: 'flex-start',
-        textAlign: 'left',
-      }}>
-        <div style={{ fontWeight: 700, color: '#d50032', fontSize: 20, marginBottom: 4 }}>
-          {event.title || 'Meetup'}
+      gap: LAYOUT.spacing.sm
+    },
+    
+    infoRow: {
+      display: 'flex',
+      alignItems: 'flex-start',
+      gap: LAYOUT.spacing.sm,
+      fontSize: 15,
+      color: COLORS.text.primary,
+      lineHeight: 1.5
+    },
+    
+    iconWrapper: {
+      color: COLORS.primary,
+      display: 'flex',
+      alignItems: 'center',
+      marginTop: 2,
+      flexShrink: 0
+    },
+    
+    label: {
+      fontWeight: 600,
+      color: COLORS.text.primary,
+      marginRight: 4
+    },
+    
+    value: {
+      color: COLORS.text.secondary
+    },
+    
+    participantsSection: {
+      display: 'flex',
+      gap: LAYOUT.spacing.lg,
+      marginTop: LAYOUT.spacing.sm,
+      paddingTop: LAYOUT.spacing.md,
+      borderTop: `1px solid ${COLORS.border}`
+    },
+    
+    participant: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: LAYOUT.spacing.xs,
+      fontSize: 14,
+      color: COLORS.text.secondary
+    },
+    
+    participantIcon: {
+      color: COLORS.primary,
+      opacity: 0.7
+    },
+    
+    mapSection: {
+      flex: '0 0 280px',
+      background: '#f5f5f5',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: LAYOUT.spacing.md
+    }
+  };
+
+  return (
+    <div 
+      style={cardStyles.container}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.boxShadow = '0 8px 24px rgba(206, 17, 38, 0.15)';
+        e.currentTarget.style.transform = 'translateY(-2px)';
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.boxShadow = '0 4px 16px rgba(206, 17, 38, 0.08)';
+        e.currentTarget.style.transform = 'translateY(0)';
+      }}
+    >
+      {/* Content Section */}
+      <div style={cardStyles.contentSection}>
+        <div style={cardStyles.title}>
+          {event.title || 'Meeting'}
         </div>
-        <div style={{ fontSize: 16, color: '#444' }}>
-          <span style={{ fontWeight: 500 }}>Time:</span> {event.time}
+        
+        <div style={cardStyles.infoRow}>
+          <div style={cardStyles.iconWrapper}>
+            <ClockIcon />
+          </div>
+          <div>
+            <span style={cardStyles.label}>Time:</span>
+            <span style={cardStyles.value}>{event.time}</span>
+          </div>
         </div>
-        <div style={{ fontSize: 16, color: '#444' }}>
-          <span style={{ fontWeight: 500 }}>Location:</span> {event.location?.address || "No location"}
+        
+        <div style={cardStyles.infoRow}>
+          <div style={cardStyles.iconWrapper}>
+            <LocationIcon />
+          </div>
+          <div>
+            <span style={cardStyles.label}>Location:</span>
+            <span style={cardStyles.value}>{event.location?.address || "No location"}</span>
+          </div>
         </div>
-        <div style={{ fontSize: 15, color: '#888' }}>
-          <span style={{ fontWeight: 500 }}>Buyer:</span> {buyer ? buyer.name : "Loading..."}
-        </div>
-        <div style={{ fontSize: 15, color: '#888' }}>
-          <span style={{ fontWeight: 500 }}>Seller:</span> {seller ? seller.name : "Loading..."}
+        
+        <div style={cardStyles.participantsSection}>
+          <div style={cardStyles.participant}>
+            <div style={cardStyles.participantIcon}>
+              <UserIcon />
+            </div>
+            <span style={cardStyles.label}>Buyer:</span>
+            <span>{buyer ? buyer.name : "Loading..."}</span>
+          </div>
+          
+          <div style={cardStyles.participant}>
+            <div style={cardStyles.participantIcon}>
+              <UserIcon />
+            </div>
+            <span style={cardStyles.label}>Seller:</span>
+            <span>{seller ? seller.name : "Loading..."}</span>
+          </div>
         </div>
       </div>
-      {/* Map on the right */}
-      <div style={{ flex: '0 0 220px', height: 180, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '0 12px 12px 0', background: '#eee', margin: '0 20px 0 0' }}>
+      
+      {/* Map Section */}
+      <div style={cardStyles.mapSection}>
         <MapComponent
           center={event.location?.lat && event.location?.lng ? { lat: event.location.lat, lng: event.location.lng } : mapCenter}
           marker={event.location?.lat && event.location?.lng ? { lat: event.location.lat, lng: event.location.lng } : undefined}
-          width={200}
-          height={140}
+          width={250}
+          height={200}
         />
       </div>
     </div>

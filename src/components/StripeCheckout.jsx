@@ -54,7 +54,7 @@ function CheckoutForm({ listing, onSuccess, onCancel }) {
           listingId: listing.id,
           listingTitle: listing.title,
           amount: Math.round(listing.price * 100),
-          sellerId: listing.createdBy,
+          sellerId: listing.sellerId || listing.createdBy,
         });
         
         setClientSecret(result.data.clientSecret);
@@ -112,7 +112,7 @@ function CheckoutForm({ listing, onSuccess, onCancel }) {
           itemName: listing.title,
           buyerId: user.uid,
           buyerEmail: user.email,
-          sellerId: listing.createdBy,
+          sellerId: listing.sellerId || listing.createdBy,
           amount: Math.round(listing.price * 100),
           sellerAmount: Math.round(listing.price * 100 * 0.95),
           platformFee: Math.round(listing.price * 100 * 0.05),

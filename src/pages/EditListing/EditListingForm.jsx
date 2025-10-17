@@ -5,6 +5,19 @@ import React from 'react';
 import { styles } from './styles';
 import ImageManager from './ImageManager';
 
+// Category options
+const CATEGORIES = [
+  'Furniture',
+  'Electronics',
+  'Textbooks',
+  'Clothing',
+  'Tickets',
+  'Kitchen',
+  'Decor',
+  'Sports',
+  'Other'
+];
+
 const EditListingForm = ({
   listing,
   updating,
@@ -18,62 +31,108 @@ const EditListingForm = ({
     onFieldChange(field, e.target.value);
   };
 
-  const buttonStyle = {
-    ...styles.submitButton,
-    ...(updating ? styles.submitButtonDisabled : {})
-  };
-
   return (
-    <form onSubmit={onSubmit}>
-      <input
-        type="text"
-        placeholder="Title"
-        value={listing.title}
-        onChange={handleInputChange('title')}
-        required
-        style={styles.input}
-      />
+    <form onSubmit={onSubmit} style={styles.form}>
+      {/* Basic Information Card */}
+      <div style={styles.formCard}>
+        <h2 style={styles.cardTitle}>Basic Information</h2>
+        
+        <div style={styles.inputGroup}>
+          <label style={styles.label}>
+            Title
+            <span style={styles.required}>*</span>
+          </label>
+          <input
+            type="text"
+            placeholder="e.g., Like-new IKEA Desk"
+            value={listing.title}
+            onChange={handleInputChange('title')}
+            required
+            style={styles.input}
+          />
+        </div>
 
-      <textarea
-        placeholder="Description"
-        value={listing.description}
-        onChange={handleInputChange('description')}
-        required
-        style={styles.textarea}
-      />
+        <div style={styles.inputGroup}>
+          <label style={styles.label}>
+            Description
+            <span style={styles.required}>*</span>
+          </label>
+          <textarea
+            placeholder="Describe your item's condition, features, and any details buyers should know..."
+            value={listing.description}
+            onChange={handleInputChange('description')}
+            required
+            style={styles.textarea}
+            rows={5}
+          />
+        </div>
+      </div>
 
-      <input
-        type="number"
-        placeholder="Price"
-        value={listing.price}
-        onChange={handleInputChange('price')}
-        required
-        min="0"
-        step="0.01"
-        style={styles.input}
-      />
+      {/* Pricing & Category Card */}
+      <div style={styles.formCard}>
+        <h2 style={styles.cardTitle}>Pricing & Category</h2>
+        
+        <div style={styles.twoColumnGrid}>
+          <div style={styles.inputGroup}>
+            <label style={styles.label}>
+              Price
+              <span style={styles.required}>*</span>
+            </label>
+            <div style={styles.priceInputWrapper}>
+              <span style={styles.dollarSign}>$</span>
+              <input
+                type="number"
+                placeholder="0.00"
+                value={listing.price}
+                onChange={handleInputChange('price')}
+                required
+                min="0"
+                step="0.01"
+                style={styles.priceInput}
+              />
+            </div>
+          </div>
 
-      <input
-        type="text"
-        placeholder="Category"
-        value={listing.category}
-        onChange={handleInputChange('category')}
-        required
-        style={styles.input}
-      />
+          <div style={styles.inputGroup}>
+            <label style={styles.label}>
+              Category
+              <span style={styles.required}>*</span>
+            </label>
+            <select
+              value={listing.category}
+              onChange={handleInputChange('category')}
+              required
+              style={styles.select}
+            >
+              <option value="">Select a category</option>
+              {CATEGORIES.map(cat => (
+                <option key={cat} value={cat}>{cat}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </div>
 
-      <ImageManager
-        previews={previews}
-        onRemoveImage={onRemoveImage}
-        onNewImages={onNewImages}
-      />
+      {/* Images Card */}
+      <div style={styles.formCard}>
+        <h2 style={styles.cardTitle}>Photos</h2>
+        <ImageManager
+          previews={previews}
+          onRemoveImage={onRemoveImage}
+          onNewImages={onNewImages}
+        />
+      </div>
 
+      {/* Submit Button */}
       <button
         type="submit"
-        style={buttonStyle}
+        style={{
+          ...styles.submitButton,
+          ...(updating ? styles.submitButtonDisabled : {})
+        }}
         disabled={updating}
       >
-        {updating ? "Updating..." : "Update Listing"}
+        {updating ? "Updating Listing..." : "Update Listing"}
       </button>
     </form>
   );

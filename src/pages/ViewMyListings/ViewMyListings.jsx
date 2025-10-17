@@ -29,32 +29,43 @@ const ViewMyListings = () => {
   }
 
   return (
-    <div style={styles.container}>
-      <MyListingsHeader />
-      
-      <div style={styles.filtersSection}>
-        <ListingFilters
-          filters={filters}
-          setFilters={setFilters}
-          search={search}
-          setSearch={setSearch}
-          sort={sort}
-          setSort={setSort}
-          showSearch={true}
-          showSort={true}
-        />
-      </div>
-
-      <div style={styles.content}>
-        {listings.length === 0 ? (
-          <EmptyListingsState />
-        ) : (
-          <MyListingsGrid
-            listings={listings}
-            onEdit={handleEdit}
-            onDelete={handleDelete}
-          />
+    <div style={styles.pageContainer}>
+      <div style={styles.contentWrapper}>
+        <MyListingsHeader />
+        
+        {listings.length > 0 && (
+          <div style={styles.filtersSection}>
+            <ListingFilters
+              filters={filters}
+              setFilters={setFilters}
+              search={search}
+              setSearch={setSearch}
+              sort={sort}
+              setSort={setSort}
+              showSearch={true}
+              showSort={true}
+            />
+          </div>
         )}
+
+        <div style={styles.mainContent}>
+          {listings.length === 0 ? (
+            <EmptyListingsState />
+          ) : (
+            <>
+              <div style={styles.statsBar}>
+                <span style={styles.statsText}>
+                  {listings.length} {listings.length === 1 ? 'listing' : 'listings'} found
+                </span>
+              </div>
+              <MyListingsGrid
+                listings={listings}
+                onEdit={handleEdit}
+                onDelete={handleDelete}
+              />
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

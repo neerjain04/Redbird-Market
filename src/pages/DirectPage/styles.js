@@ -1,146 +1,337 @@
 // src/pages/DirectPage/styles.js
-import { COLORS, LAYOUT, TYPOGRAPHY, BUTTON_STYLES, CARD_STYLES, PAGE_STYLES } from '../../constants';
+import { COLORS, LAYOUT, TYPOGRAPHY } from '../../constants';
 
 export const directPageStyles = {
+  // Page Container
+  pageContainer: {
+    minHeight: '100vh',
+    backgroundColor: LAYOUT.background,
+    padding: '20px',
+  },
+
   // Main container
-  container: PAGE_STYLES.container,
-  content: PAGE_STYLES.content,
+  container: {
+    maxWidth: '1000px',
+    margin: '0 auto',
+    backgroundColor: '#ffffff',
+    borderRadius: '16px',
+    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)',
+    overflow: 'hidden',
+  },
 
   // Chat header
   chatHeader: {
     display: 'flex',
     alignItems: 'center',
-    gap: LAYOUT.spacing.lg,
-    marginBottom: LAYOUT.spacing.xl,
-    paddingBottom: LAYOUT.spacing.lg,
-    borderBottom: `2px solid ${COLORS.border}`
+    gap: '16px',
+    padding: '24px',
+    background: `linear-gradient(135deg, ${COLORS.primary} 0%, #a00e1f 100%)`,
+    color: '#ffffff',
+  },
+
+  backButton: {
+    width: '40px',
+    height: '40px',
+    borderRadius: '50%',
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    border: 'none',
+    color: '#ffffff',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    cursor: 'pointer',
+    transition: 'all 0.2s ease',
+    ':hover': {
+      backgroundColor: 'rgba(255, 255, 255, 0.3)',
+    },
+  },
+
+  avatarWrapper: {
+    flexShrink: 0,
   },
 
   sellerAvatar: {
-    width: '60px',
-    height: '60px',
-    borderRadius: LAYOUT.borderRadius.full,
+    width: '50px',
+    height: '50px',
+    borderRadius: '50%',
     objectFit: 'cover',
-    border: `3px solid ${COLORS.primary}`,
-    backgroundColor: COLORS.grayLight
+    border: '3px solid rgba(255, 255, 255, 0.3)',
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+  },
+
+  avatarPlaceholder: {
+    width: '50px',
+    height: '50px',
+    borderRadius: '50%',
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    border: '3px solid rgba(255, 255, 255, 0.3)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    color: '#ffffff',
   },
 
   sellerInfo: {
-    flex: 1
+    flex: 1,
   },
 
   sellerName: {
-    ...TYPOGRAPHY.heading2,
-    color: COLORS.primary,
-    marginBottom: LAYOUT.spacing.xs
+    fontSize: '20px',
+    fontWeight: '700',
+    margin: '0 0 4px 0',
+    letterSpacing: '-0.3px',
+  },
+
+  sellerStatus: {
+    fontSize: '13px',
+    margin: 0,
+    opacity: 0.9,
+  },
+
+  // Chat Window
+  chatWindow: {
+    display: 'flex',
+    flexDirection: 'column',
+    height: 'calc(100vh - 200px)',
+    maxHeight: '700px',
   },
 
   // Messages container
   messagesContainer: {
-    ...CARD_STYLES.base,
-    padding: CARD_STYLES.padding.lg,
-    minHeight: '400px',
-    maxHeight: '500px',
+    flex: 1,
+    padding: '20px 24px',
     overflowY: 'auto',
-    marginBottom: LAYOUT.spacing.lg,
+    backgroundColor: '#fafbfc',
     display: 'flex',
     flexDirection: 'column',
-    gap: LAYOUT.spacing.md
   },
 
   // Empty state
   emptyState: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: '100%',
     textAlign: 'center',
-    color: COLORS.text.secondary,
-    marginTop: LAYOUT.spacing.xxxl,
-    ...TYPOGRAPHY.body
+  },
+
+  emptyIcon: {
+    color: COLORS.primary,
+    opacity: 0.3,
+    marginBottom: '20px',
+  },
+
+  emptyTitle: {
+    fontSize: '20px',
+    fontWeight: '600',
+    color: COLORS.secondary,
+    margin: '0 0 8px 0',
+  },
+
+  emptyMessage: {
+    fontSize: '15px',
+    color: '#666',
+    margin: 0,
   },
 
   // Message bubble container
   messageContainer: {
     display: 'flex',
-    alignItems: 'center',
-    gap: LAYOUT.spacing.sm,
-    margin: `${LAYOUT.spacing.xs} 0`
+    alignItems: 'flex-end',
+    gap: '8px',
+    marginBottom: '2px',
+    paddingLeft: '8px',
+    paddingRight: '8px',
   },
 
   messageContainerSent: {
-    justifyContent: 'flex-end'
+    justifyContent: 'flex-end',
   },
 
   messageContainerReceived: {
-    justifyContent: 'flex-start'
+    justifyContent: 'flex-start',
   },
 
   // Avatar in messages
   messageAvatarContainer: {
-    width: '24px',
-    height: '24px',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center'
+    width: '32px',
+    height: '32px',
+    flexShrink: 0,
   },
 
   messageAvatar: {
-    width: '24px',
-    height: '24px',
-    borderRadius: LAYOUT.borderRadius.full,
+    width: '32px',
+    height: '32px',
+    borderRadius: '50%',
     objectFit: 'cover',
-    border: `2px solid ${COLORS.primary}`,
-    backgroundColor: COLORS.grayLight
+    border: '2px solid #ffffff',
+    backgroundColor: '#f5f5f5',
+    boxShadow: '0 1px 3px rgba(0, 0, 0, 0.15)',
+  },
+
+  messageAvatarPlaceholder: {
+    width: '32px',
+    height: '32px',
+    borderRadius: '50%',
+    backgroundColor: '#fef5f6',
+    border: '2px solid #ffffff',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    color: COLORS.primary,
+    boxShadow: '0 1px 3px rgba(0, 0, 0, 0.15)',
+  },
+
+  // Message bubble wrapper
+  messageBubbleWrapper: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '4px',
+    maxWidth: '60%',
+    minWidth: '60px',
   },
 
   // Message bubble
   messageBubbleBase: {
     display: 'inline-block',
-    padding: '12px 18px',
+    padding: '10px 14px',
     borderRadius: '18px',
-    ...TYPOGRAPHY.body,
-    fontSize: '14px',
-    maxWidth: '60%',
-    wordBreak: 'break-word'
+    fontSize: '15px',
+    lineHeight: '1.4',
+    wordBreak: 'break-word',
+    whiteSpace: 'pre-wrap',
   },
 
   messageBubbleSent: {
     backgroundColor: COLORS.primary,
-    color: COLORS.white,
-    boxShadow: COLORS.shadow
+    color: '#ffffff',
+    borderBottomRightRadius: '4px',
+    boxShadow: '0 1px 2px rgba(206, 17, 38, 0.2)',
   },
 
   messageBubbleReceived: {
-    backgroundColor: COLORS.grayLight,
-    color: COLORS.text.primary,
-    boxShadow: '0 2px 8px rgba(0,0,0,0.05)'
+    backgroundColor: '#ffffff',
+    color: '#1a1a1a',
+    borderBottomLeftRadius: '4px',
+    boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
+    border: '1px solid #e8e8e8',
+  },
+
+  timestampSent: {
+    fontSize: '11px',
+    color: '#999',
+    textAlign: 'right',
+    paddingRight: '4px',
+  },
+
+  timestampReceived: {
+    fontSize: '11px',
+    color: '#999',
+    textAlign: 'left',
+    paddingLeft: '4px',
+  },
+
+  // Input Container
+  inputContainer: {
+    borderTop: '1px solid #e0e0e0',
+    backgroundColor: '#ffffff',
+    padding: '16px 24px 20px 24px',
+  },
+
+  // Emoji Bar
+  emojiBar: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '6px',
+    marginBottom: '12px',
+    flexWrap: 'wrap',
+  },
+
+  emojiLabel: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '6px',
+    fontSize: '12px',
+    color: '#888',
+    fontWeight: '500',
+  },
+
+  emojiButton: {
+    width: '36px',
+    height: '36px',
+    borderRadius: '8px',
+    border: '1px solid #e8e8e8',
+    backgroundColor: '#ffffff',
+    fontSize: '18px',
+    cursor: 'pointer',
+    transition: 'all 0.15s ease',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    ':hover': {
+      backgroundColor: '#fef5f6',
+      borderColor: COLORS.primary,
+      transform: 'scale(1.05)',
+    },
   },
 
   // Message input form
   inputForm: {
     display: 'flex',
     flexDirection: 'column',
-    gap: LAYOUT.spacing.md
+    gap: '12px',
   },
 
   inputRow: {
     display: 'flex',
-    gap: LAYOUT.spacing.md,
-    alignItems: 'center'
+    gap: '10px',
+    alignItems: 'center',
   },
 
   messageInput: {
     flex: 1,
     padding: '12px 16px',
-    borderRadius: LAYOUT.borderRadius.md,
-    border: `2px solid ${COLORS.border}`,
-    fontSize: '16px',
+    borderRadius: '24px',
+    border: '1.5px solid #e0e0e0',
+    fontSize: '15px',
     outline: 'none',
-    transition: 'border-color 0.2s',
-    ':focus': {
-      borderColor: COLORS.primary
-    }
+    transition: 'all 0.2s ease',
+    backgroundColor: '#fafafa',
+    fontFamily: TYPOGRAPHY.fontFamily,
+    lineHeight: '1.4',
+  },
+
+  messageInputFocused: {
+    borderColor: COLORS.primary,
+    backgroundColor: '#ffffff',
+    boxShadow: '0 0 0 3px rgba(206, 17, 38, 0.1)',
   },
 
   sendButton: {
-    ...BUTTON_STYLES.primary,
-    padding: '12px 24px'
-  }
+    display: 'flex',
+    alignItems: 'center',
+    gap: '6px',
+    padding: '12px 20px',
+    borderRadius: '24px',
+    border: 'none',
+    backgroundColor: '#e8e8e8',
+    color: '#999',
+    fontSize: '15px',
+    fontWeight: '600',
+    cursor: 'not-allowed',
+    transition: 'all 0.2s ease',
+    fontFamily: TYPOGRAPHY.fontFamily,
+  },
+
+  sendButtonActive: {
+    backgroundColor: COLORS.primary,
+    color: '#ffffff',
+    cursor: 'pointer',
+    boxShadow: '0 2px 8px rgba(206, 17, 38, 0.25)',
+    ':hover': {
+      backgroundColor: '#a00e1f',
+      boxShadow: '0 4px 12px rgba(206, 17, 38, 0.3)',
+    },
+  },
 };

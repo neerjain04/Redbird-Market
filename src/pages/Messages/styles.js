@@ -1,106 +1,249 @@
 // Messages/styles.js
 // Centralized styles for Messages page components using design system
 
-import { COLORS, LAYOUT, TYPOGRAPHY, CARD_STYLES, PAGE_STYLES } from '../../constants';
+import { COLORS, LAYOUT, TYPOGRAPHY } from '../../constants';
 
 export const styles = {
-  // Container styles
+  // Page Container
+  pageContainer: {
+    minHeight: '100vh',
+    backgroundColor: LAYOUT.background,
+    padding: '40px 20px',
+  },
+
+  // Main Container
   container: {
-    ...PAGE_STYLES.container
+    maxWidth: '900px',
+    margin: '0 auto',
   },
 
+  // Header
   header: {
-    ...PAGE_STYLES.header
+    background: `linear-gradient(135deg, ${COLORS.primary} 0%, #a00e1f 100%)`,
+    padding: '48px 40px',
+    borderRadius: '16px',
+    color: '#ffffff',
+    textAlign: 'center',
+    marginBottom: '32px',
+    boxShadow: '0 4px 16px rgba(206, 17, 38, 0.2)',
   },
 
-  content: {
-    ...PAGE_STYLES.content
+  iconWrapper: {
+    width: '64px',
+    height: '64px',
+    margin: '0 auto 20px',
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    borderRadius: '50%',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backdropFilter: 'blur(10px)',
   },
 
   title: {
-    ...TYPOGRAPHY.heading1
+    fontSize: '32px',
+    fontWeight: '700',
+    margin: '0 0 12px 0',
+    letterSpacing: '-0.5px',
+  },
+
+  subtitle: {
+    fontSize: '16px',
+    fontWeight: '400',
+    margin: 0,
+    opacity: 0.9,
+  },
+
+  // Content Area
+  content: {
+    backgroundColor: '#ffffff',
+    borderRadius: '16px',
+    padding: '24px',
+    border: '1px solid #e5e5e5',
   },
 
   // Thread list styles
   threadsList: {
     display: 'flex',
     flexDirection: 'column',
-    gap: LAYOUT.spacing.lg
-  },
-
-  // Empty state styles
-  emptyStateContainer: {
-    textAlign: 'center',
-    padding: LAYOUT.spacing.xxxl,
-    color: COLORS.text.secondary
-  },
-
-  emptyStateText: {
-    ...TYPOGRAPHY.body,
-    fontSize: '18px',
-    margin: 0
+    gap: '12px',
   },
 
   // Thread card styles
   threadCard: {
-    ...CARD_STYLES.base,
-    padding: CARD_STYLES.padding.lg,
+    backgroundColor: '#ffffff',
+    border: '2px solid #e5e5e5',
+    borderRadius: '12px',
+    padding: '20px',
     cursor: 'pointer',
-    borderLeft: `6px solid ${COLORS.primary}`,
     display: 'flex',
     alignItems: 'center',
-    gap: LAYOUT.spacing.lg,
+    gap: '16px',
     transition: 'all 0.2s ease',
-    '&:hover': {
-      ...CARD_STYLES.hover,
-      transform: 'translateY(-1px)',
-      boxShadow: `0 4px 12px ${COLORS.shadow.medium}`
-    }
+  },
+
+  threadCardHover: {
+    transform: 'translateY(-2px)',
+    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
+    borderColor: COLORS.primary,
   },
 
   // Avatar styles
+  avatarWrapper: {
+    flexShrink: 0,
+  },
+
   avatar: {
-    width: '54px',
-    height: '54px',
-    borderRadius: LAYOUT.borderRadius.full,
+    width: '56px',
+    height: '56px',
+    borderRadius: '50%',
     objectFit: 'cover',
-    border: `2px solid ${COLORS.primary}`,
-    backgroundColor: COLORS.grayLight
+    border: `3px solid ${COLORS.primary}`,
+    backgroundColor: '#f5f5f5',
+  },
+
+  avatarPlaceholder: {
+    width: '56px',
+    height: '56px',
+    borderRadius: '50%',
+    backgroundColor: '#fef5f6',
+    border: `3px solid ${COLORS.primary}`,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    color: COLORS.primary,
   },
 
   // Thread info styles
   threadInfo: {
     flex: 1,
+    minWidth: 0,
+  },
+
+  threadHeader: {
     display: 'flex',
-    flexDirection: 'column',
-    gap: LAYOUT.spacing.xs
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: '8px',
   },
 
   userName: {
-    ...TYPOGRAPHY.heading3,
     fontSize: '18px',
-    color: COLORS.primary,
-    marginBottom: 0
-  },
-
-  lastMessageContainer: {
-    ...TYPOGRAPHY.body,
-    color: COLORS.text.secondary,
-    fontSize: '14px',
-    marginBottom: LAYOUT.spacing.xs
-  },
-
-  lastMessageLabel: {
-    fontWeight: '500'
-  },
-
-  noMessageText: {
-    color: COLORS.text.muted
+    fontWeight: '700',
+    color: COLORS.secondary,
+    letterSpacing: '-0.3px',
   },
 
   timestamp: {
-    ...TYPOGRAPHY.caption,
-    color: COLORS.text.muted,
-    fontSize: '12px'
-  }
+    display: 'flex',
+    alignItems: 'center',
+    gap: '4px',
+    fontSize: '13px',
+    color: '#666',
+  },
+
+  lastMessage: {
+    fontSize: '15px',
+    color: '#666',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+    lineHeight: '1.4',
+  },
+
+  noMessageText: {
+    color: '#999',
+    fontStyle: 'italic',
+  },
+
+  chevron: {
+    color: '#ccc',
+    flexShrink: 0,
+  },
+
+  // Loading State
+  loadingContainer: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: '80px 20px',
+    textAlign: 'center',
+    backgroundColor: '#ffffff',
+    borderRadius: '16px',
+    border: '1px solid #e5e5e5',
+  },
+
+  spinnerAnimation: {
+    color: COLORS.primary,
+    animation: 'spin 1.5s linear infinite',
+    marginBottom: '24px',
+  },
+
+  loadingText: {
+    fontSize: '16px',
+    color: '#666',
+    margin: 0,
+  },
+
+  // Empty state styles
+  emptyStateContainer: {
+    textAlign: 'center',
+    padding: '80px 20px',
+    color: '#666',
+  },
+
+  emptyIcon: {
+    color: COLORS.primary,
+    opacity: 0.5,
+    marginBottom: '24px',
+    display: 'flex',
+    justifyContent: 'center',
+  },
+
+  emptyTitle: {
+    fontSize: '24px',
+    fontWeight: '600',
+    color: COLORS.secondary,
+    margin: '0 0 12px 0',
+  },
+
+  emptyMessage: {
+    fontSize: '16px',
+    color: '#666',
+    maxWidth: '400px',
+    margin: '0 auto',
+    lineHeight: '1.6',
+  },
+
+  // No User State
+  noUserContainer: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    padding: '80px 20px',
+    textAlign: 'center',
+    backgroundColor: '#ffffff',
+    borderRadius: '16px',
+    border: '1px solid #e5e5e5',
+  },
+
+  noUserIcon: {
+    color: COLORS.primary,
+    opacity: 0.5,
+    marginBottom: '24px',
+  },
+
+  noUserTitle: {
+    fontSize: '24px',
+    fontWeight: '600',
+    color: COLORS.secondary,
+    margin: '0 0 12px 0',
+  },
+
+  noUserMessage: {
+    fontSize: '16px',
+    color: '#666',
+    margin: 0,
+  },
 };
