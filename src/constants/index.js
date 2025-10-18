@@ -277,3 +277,6 @@ export const PLATFORM = {
   NAME: 'RedBird Market',
   EMAIL_DOMAIN: '@ilstu.edu',
 };
+
+// Export categories
+export * from './categories';

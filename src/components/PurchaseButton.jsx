@@ -24,6 +24,7 @@ const CheckCircleIcon = () => (
 function PurchaseButton({ listing, className = '', compact = false }) {
   const [showCheckout, setShowCheckout] = useState(false);
   const [purchaseConfirmed, setPurchaseConfirmed] = useState(false);
+  const [selectedQuantity, setSelectedQuantity] = useState(1);
   const user = auth.currentUser;
 
   // Don't show purchase button if user is the seller or not logged in
@@ -31,7 +32,13 @@ function PurchaseButton({ listing, className = '', compact = false }) {
     return null;
   }
 
-  const fees = calculateFees(listing.price);
+  // Check if item has quantity tracking
+  const hasQuantity = listing.quantityAvailable !== undefined;
+  const maxQuantity = hasQuantity ? Math.min(listing.quantityAvailable, 10) : 1; // Max 10 per purchase
+  const isOutOfStock = hasQuantity && listing.quantityAvailable <= 0;
+
+  const totalPrice = listing.price * selectedQuantity;
+  const fees = calculateFees(totalPrice);
 
   const handlePurchaseClick = () => {
     if (!user.emailVerified) {
@@ -46,7 +53,7 @@ function PurchaseButton({ listing, className = '', compact = false }) {
     setShowCheckout(false);
     
     setTimeout(() => {
-      alert(`Purchase successful! You've bought "${listing.title}" for $${fees.total}. Check your email for receipt details.`);
+      alert(`Purchase successful! You've bought ${selectedQuantity} x "${listing.title}" for $${fees.total}. Check your email for receipt details.`);
       window.location.reload();
     }, 500);
   };
@@ -66,22 +73,39 @@ function PurchaseButton({ listing, className = '', compact = false }) {
 
   return (
     <>
+      {hasQuantity && maxQuantity > 1 && !isOutOfStock && (
+        <div style={buttonStyles.quantitySelector}>
+          <label style={buttonStyles.quantityLabel}>Quantity:</label>
+          <select 
+            value={selectedQuantity}
+            onChange={(e) => setSelectedQuantity(Number(e.target.value))}
+            style={buttonStyles.quantitySelect}
+          >
+            {[...Array(maxQuantity)].map((_, i) => (
+              <option key={i + 1} value={i + 1}>
+                {i + 1} {i + 1 === 1 ? 'item' : 'items'} (${((i + 1) * listing.price).toFixed(2)})
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+      
       <button 
         onClick={handlePurchaseClick}
         style={{
           ...buttonStyles.base,
           ...(compact ? buttonStyles.compact : buttonStyles.full),
-          ...(listing.status === 'sold' ? buttonStyles.disabled : {}),
+          ...(listing.status === 'sold' || isOutOfStock ? buttonStyles.disabled : {}),
         }}
-        disabled={listing.status === 'sold'}
+        disabled={listing.status === 'sold' || isOutOfStock}
         onMouseEnter={(e) => {
-          if (listing.status !== 'sold') {
+          if (listing.status !== 'sold' && !isOutOfStock) {
             e.currentTarget.style.transform = 'translateY(-2px)';
             e.currentTarget.style.boxShadow = `0 6px 20px ${COLORS.primary}40`;
           }
         }}
         onMouseLeave={(e) => {
-          if (listing.status !== 'sold') {
+          if (listing.status !== 'sold' && !isOutOfStock) {
             e.currentTarget.style.transform = 'translateY(0)';
             e.currentTarget.style.boxShadow = `0 4px 12px ${COLORS.primary}30`;
           }
@@ -89,14 +113,29 @@ function PurchaseButton({ listing, className = '', compact = false }) {
       >
         <ShoppingBagIcon />
         <div style={compact ? buttonStyles.contentCompact : buttonStyles.content}>
-          <div style={buttonStyles.text}>{compact ? 'Buy Now' : 'Buy Now'}</div>
-          <div style={buttonStyles.price}>${fees.total}</div>
+          <div style={buttonStyles.text}>
+            {isOutOfStock ? 'Out of Stock' : compact ? 'Buy Now' : 'Buy Now'}
+          </div>
+          {!isOutOfStock && (
+            <div style={buttonStyles.price}>
+              ${fees.total}
+              {hasQuantity && selectedQuantity > 1 && (
+                <span style={{ fontSize: '0.75rem', opacity: 0.9 }}>
+                  {' '}({selectedQuantity} items)
+                </span>
+              )}
+            </div>
+          )}
         </div>
       </button>
 
       {showCheckout && (
         <StripeCheckout 
-          listing={listing}
+          listing={{
+            ...listing,
+            price: totalPrice,
+            purchaseQuantity: selectedQuantity
+          }}
           onSuccess={handlePurchaseSuccess}
           onCancel={handlePurchaseCancel}
         />
@@ -164,6 +203,40 @@ const buttonStyles = {
     fontWeight: '600',
     width: '100%',
     justifyContent: 'center',
+  },
+  quantitySelector: {
+    width: '100%',
+    marginBottom: LAYOUT.spacing.md,
+    display: 'flex',
+    alignItems: 'center',
+    gap: LAYOUT.spacing.md,
+    padding: LAYOUT.spacing.md,
+    backgroundColor: COLORS.grayLight,
+    borderRadius: LAYOUT.borderRadius.md,
+    border: `2px solid ${COLORS.border}`,
+  },
+  quantityLabel: {
+    fontSize: '0.875rem',
+    fontWeight: '600',
+    color: COLORS.text.primary,
+  },
+  quantitySelect: {
+    flex: 1,
+    padding: `${LAYOUT.spacing.sm} ${LAYOUT.spacing.md}`,
+    fontSize: '0.875rem',
+    fontWeight: '600',
+    border: `2px solid ${COLORS.primary}`,
+    borderRadius: LAYOUT.borderRadius.sm,
+    backgroundColor: COLORS.white,
+    color: COLORS.text.primary,
+    cursor: 'pointer',
+    outline: 'none',
+    backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23CE1126' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m6 8 4 4 4-4'/%3e%3c/svg%3e")`,
+    backgroundPosition: 'right 12px center',
+    backgroundRepeat: 'no-repeat',
+    backgroundSize: '16px',
+    paddingRight: '40px',
+    appearance: 'none',
   },
 };
 

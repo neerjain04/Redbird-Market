@@ -6,7 +6,7 @@ import ListingCard from '../../components/ListingCard';
 import ListingActions from './ListingActions';
 import { styles } from './styles';
 
-const MyListingsGrid = ({ listings, onEdit, onDelete }) => {
+const MyListingsGrid = ({ listings, onEdit, onDelete, onMarkSold }) => {
   return (
     <div style={styles.listingsGrid}>
       {listings.map((listing) => (
@@ -16,6 +16,7 @@ const MyListingsGrid = ({ listings, onEdit, onDelete }) => {
             listingId={listing.id}
             onEdit={onEdit}
             onDelete={onDelete}
+            onMarkSold={onMarkSold}
           />
         </div>
       ))}

@@ -1,6 +1,6 @@
 import React from "react";
 import { SearchIcon } from './Icons';
-import { COLORS, LAYOUT, TYPOGRAPHY } from '../constants';
+import { COLORS, LAYOUT, TYPOGRAPHY, CATEGORY_OPTIONS } from '../constants';
 
 /**
  * Modern ListingFilters component with professional design
@@ -172,13 +172,21 @@ function ListingFilters({
             }}
           >
             <option value="">All Categories</option>
-            <option value="Electronics">Electronics</option>
-            <option value="Furniture">Furniture</option>
-            <option value="Books">Books</option>
-            <option value="Clothing">Clothing</option>
-            <option value="Sports">Sports & Recreation</option>
-            <option value="Home">Home & Garden</option>
-            <option value="Other">Other</option>
+            {CATEGORY_OPTIONS.map((option, index) => 
+              option.isHeader ? (
+                <option key={index} disabled style={{ 
+                  fontWeight: 'bold', 
+                  color: '#CE1126',
+                  backgroundColor: '#f5f5f5'
+                }}>
+                  {option.label}
+                </option>
+              ) : (
+                <option key={index} value={option.value}>
+                  {option.label}
+                </option>
+              )
+            )}
           </select>
         </div>
 

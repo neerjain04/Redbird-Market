@@ -18,10 +18,12 @@ export const useMessaging = (threadId, user) => {
   const [directs, setDirects] = useState([]);
   const [seller, setSeller] = useState(null);
   const [text, setText] = useState('');
+  const [loading, setLoading] = useState(true);
 
   // Fetch seller info
   useEffect(() => {
     const fetchSeller = async () => {
+      setLoading(true);
       try {
         const threadRef = doc(db, 'messages', threadId);
         const threadSnap = await getDoc(threadRef);
@@ -37,6 +39,8 @@ export const useMessaging = (threadId, user) => {
         }
       } catch (error) {
         console.error('Error fetching seller:', error);
+      } finally {
+        setLoading(false);
       }
     };
 
@@ -100,6 +104,7 @@ export const useMessaging = (threadId, user) => {
     seller,
     text,
     setText,
-    handleSend
+    handleSend,
+    loading
   };
 };

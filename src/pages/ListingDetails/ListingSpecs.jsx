@@ -44,6 +44,14 @@ const ListingSpecs = ({ listing }) => {
     specs.push({ label: 'Category', value: listing.category, icon: <PackageIcon /> });
   }
 
+  // Add quantity available if it exists
+  if (listing.quantityAvailable !== undefined) {
+    const qtyText = listing.quantityAvailable > 0 
+      ? `${listing.quantityAvailable} available` 
+      : 'Out of stock';
+    specs.push({ label: 'Quantity', value: qtyText, icon: <PackageIcon /> });
+  }
+
   // Add posting date
   if (listing.createdAt) {
     const formatDate = (timestamp) => {

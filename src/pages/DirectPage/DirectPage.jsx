@@ -9,6 +9,23 @@ import ChatHeader from './ChatHeader';
 import MessagesList from './MessagesList';
 import MessageInput from './MessageInput';
 
+// Spinner Icon SVG
+const SpinnerIcon = () => (
+  <svg 
+    width="48" 
+    height="48" 
+    viewBox="0 0 24 24" 
+    fill="none" 
+    stroke="currentColor" 
+    strokeWidth="2"
+    style={{
+      animation: 'spin 1s linear infinite'
+    }}
+  >
+    <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" />
+  </svg>
+);
+
 const DirectPage = () => {
   const { threadId } = useParams();
   const user = auth.currentUser;
@@ -19,7 +36,8 @@ const DirectPage = () => {
     seller,
     text,
     setText,
-    handleSend
+    handleSend,
+    loading
   } = useMessaging(threadId, user);
 
   // Fetch current user's profile
@@ -32,6 +50,33 @@ const DirectPage = () => {
     };
     fetchCurrentUser();
   }, [user]);
+
+  // Show loading spinner while fetching user data
+  if (loading) {
+    return (
+      <div style={directPageStyles.pageContainer}>
+        <div style={directPageStyles.container}>
+          <div style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            minHeight: '60vh',
+            gap: '16px'
+          }}>
+            <SpinnerIcon />
+            <p style={{
+              color: '#666',
+              fontSize: '16px',
+              margin: 0
+            }}>
+              Loading conversation...
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div style={directPageStyles.pageContainer}>

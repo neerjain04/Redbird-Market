@@ -3,6 +3,7 @@ import { getAuth, connectAuthEmulator, setPersistence, browserLocalPersistence }
 import { initializeFirestore, connectFirestoreEmulator } from "firebase/firestore";
 import { getStorage, connectStorageEmulator } from "firebase/storage";
 import { getFunctions, connectFunctionsEmulator } from "firebase/functions";
+import { getAnalytics, logEvent, isSupported } from "firebase/analytics";
 
 const firebaseConfig = {
   apiKey: process.env.REACT_APP_FIREBASE_API_KEY,
@@ -26,6 +27,19 @@ const db = initializeFirestore(app, {
 });
 export const storage = getStorage(app);
 export const functions = getFunctions(app);
+
+// Initialize Google Analytics (only in production, not in emulator mode)
+let analytics = null;
+if (process.env.REACT_APP_USE_EMULATORS !== "true") {
+  isSupported().then(yes => {
+    if (yes) {
+      analytics = getAnalytics(app);
+      console.log('Google Analytics initialized');
+    }
+  }).catch(() => {
+    console.log('Google Analytics not supported in this environment');
+  });
+}
 
 // Connect to emulator if enabled (DEVELOPMENT MODE)
 if (process.env.REACT_APP_USE_EMULATORS === "true") {
@@ -54,4 +68,4 @@ if (process.env.REACT_APP_USE_EMULATORS === "true") {
   }
 }
 
-export { auth, db };
+export { auth, db, analytics, logEvent };

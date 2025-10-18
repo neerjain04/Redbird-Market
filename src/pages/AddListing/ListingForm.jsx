@@ -2,6 +2,7 @@
 import React from 'react';
 import { addListingStyles } from './styles';
 import ImageUpload from './ImageUpload';
+import { CATEGORY_OPTIONS } from '../../constants';
 
 // Modern SVG Icons
 const TitleIcon = () => (
@@ -34,6 +35,14 @@ const CategoryIcon = () => (
     <rect x="14" y="3" width="7" height="7" />
     <rect x="14" y="14" width="7" height="7" />
     <rect x="3" y="14" width="7" height="7" />
+  </svg>
+);
+
+const QuantityIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+    <line x1="3" y1="9" x2="21" y2="9" />
+    <line x1="9" y1="21" x2="9" y2="9" />
   </svg>
 );
 
@@ -119,7 +128,7 @@ const ListingForm = ({
               <div style={addListingStyles.inputGroup}>
                 <label style={addListingStyles.label}>
                   <PriceIcon />
-                  <span>Price</span>
+                  <span>Price (per item)</span>
                 </label>
                 <input
                   type="number"
@@ -136,19 +145,62 @@ const ListingForm = ({
 
               <div style={addListingStyles.inputGroup}>
                 <label style={addListingStyles.label}>
-                  <CategoryIcon />
-                  <span>Category</span>
+                  <QuantityIcon />
+                  <span>Quantity Available</span>
                 </label>
                 <input
-                  type="text"
-                  name="category"
-                  placeholder="e.g., Furniture, Electronics"
-                  value={formData.category}
+                  type="number"
+                  name="quantity"
+                  placeholder="1"
+                  value={formData.quantity}
                   onChange={handleChange}
                   required
+                  min="1"
+                  step="1"
                   style={addListingStyles.input}
                 />
               </div>
+            </div>
+
+            <div style={addListingStyles.inputGroup}>
+              <label style={addListingStyles.label}>
+                <CategoryIcon />
+                <span>Category</span>
+              </label>
+              <select
+                name="category"
+                value={formData.category}
+                onChange={handleChange}
+                required
+                style={{
+                  ...addListingStyles.input,
+                  cursor: 'pointer',
+                  appearance: 'none',
+                  backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23CE1126' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m6 8 4 4 4-4'/%3e%3c/svg%3e")`,
+                  backgroundPosition: 'right 16px center',
+                  backgroundRepeat: 'no-repeat',
+                  backgroundSize: '20px',
+                  paddingRight: '48px',
+                }}
+              >
+                <option value="">Select a category</option>
+                {CATEGORY_OPTIONS.map((option, index) => 
+                  option.isHeader ? (
+                    <option key={index} disabled style={{ 
+                      fontWeight: 'bold', 
+                      color: '#CE1126',
+                      fontSize: '14px',
+                      backgroundColor: '#f5f5f5'
+                    }}>
+                      {option.label}
+                    </option>
+                  ) : (
+                    <option key={index} value={option.value}>
+                      {option.label}
+                    </option>
+                  )
+                )}
+              </select>
             </div>
           </div>
 

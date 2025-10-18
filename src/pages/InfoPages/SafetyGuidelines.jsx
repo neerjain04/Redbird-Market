@@ -27,7 +27,7 @@ const SafetyGuidelines = () => {
           <h2 style={styles.sectionTitle}>Meeting Safety</h2>
           
           <div style={styles.highlight}>
-            <h3 style={styles.highlightTitle}>✅ DO</h3>
+            <h3 style={styles.highlightTitle}>DO:</h3>
             <ul style={styles.list}>
               <li style={styles.listItem}>Meet in public, well-lit locations (Bone Student Center, Milner Library, etc.)</li>
               <li style={styles.listItem}>Meet during daylight hours when possible</li>
@@ -38,7 +38,7 @@ const SafetyGuidelines = () => {
           </div>
 
           <div style={{...styles.highlight, background: `${COLORS.primary}08`, borderColor: '#d61c2e'}}>
-            <h3 style={{...styles.highlightTitle, color: '#d61c2e'}}>❌ DON'T</h3>
+            <h3 style={{...styles.highlightTitle, color: '#d61c2e'}}>DON'T:</h3>
             <ul style={styles.list}>
               <li style={styles.listItem}>Meet in isolated or private locations</li>
               <li style={styles.listItem}>Go to someone's residence alone</li>
@@ -56,10 +56,7 @@ const SafetyGuidelines = () => {
           <h3 style={styles.subsectionTitle}>Before Meeting</h3>
           <ul style={styles.list}>
             <li style={styles.listItem}>Communicate through the RedBird Market messaging system</li>
-            <li style={styles.listItem}>Verify the seller/buyer has a verified ISU email</li>
-            <li style={styles.listItem}>Check user ratings and reviews</li>
             <li style={styles.listItem}>Ask detailed questions about the item</li>
-            <li style={styles.listItem}>Agree on price and payment method beforehand</li>
           </ul>
 
           <h3 style={styles.subsectionTitle}>During the Transaction</h3>
@@ -67,7 +64,7 @@ const SafetyGuidelines = () => {
             <li style={styles.listItem}>Thoroughly inspect items before paying</li>
             <li style={styles.listItem}>Test electronic items if possible</li>
             <li style={styles.listItem}>Verify authenticity of high-value items</li>
-            <li style={styles.listItem}>Use secure payment methods (platform payments or cash only)</li>
+            <li style={styles.listItem}>Use secure payment methods</li>
             <li style={styles.listItem}>Get a receipt or transaction confirmation</li>
           </ul>
         </div>
@@ -91,8 +88,7 @@ const SafetyGuidelines = () => {
           
           <h3 style={styles.subsectionTitle}>Recommended Payment Methods</h3>
           <ul style={styles.list}>
-            <li style={styles.listItem}><strong>RedBird Market Secure Checkout:</strong> Our integrated Stripe payment system (most secure)</li>
-            <li style={styles.listItem}><strong>Cash:</strong> For in-person transactions (bring exact change when possible)</li>
+            <li style={styles.listItem}><strong>RedBird Market Secure Checkout:</strong> Our integrated Stripe payment system</li>
           </ul>
 
           <h3 style={styles.subsectionTitle}>Avoid These Payment Methods</h3>
@@ -110,16 +106,15 @@ const SafetyGuidelines = () => {
           <h2 style={styles.sectionTitle}>Red Flags to Watch For</h2>
           
           <div style={styles.highlight}>
-            <h3 style={styles.highlightTitle}>🚩 Warning Signs</h3>
+            <h3 style={styles.highlightTitle}>Warning Signs:</h3>
             <ul style={styles.list}>
               <li style={styles.listItem}>Seller/buyer refuses to meet in public places</li>
               <li style={styles.listItem}>Requesting payment before meeting or viewing the item</li>
               <li style={styles.listItem}>Pressure to complete transaction quickly</li>
               <li style={styles.listItem}>Unusual payment methods requested</li>
               <li style={styles.listItem}>Poor communication or evasive answers</li>
-              <li style={styles.listItem}>Unverified or newly created accounts</li>
               <li style={styles.listItem}>Prices significantly below market value</li>
-              <li style={styles.listItem}>Seller can't provide more photos or details</li>
+              <li style={styles.listItem}>Seller can't provide more information</li>
             </ul>
           </div>
         </div>
@@ -132,8 +127,6 @@ const SafetyGuidelines = () => {
             <h3 style={styles.highlightTitle}>If You Feel Unsafe</h3>
             <ul style={styles.list}>
               <li style={styles.listItem}><strong>ISU Police:</strong> (309) 438-8631 (Emergency: 911)</li>
-              <li style={styles.listItem}><strong>Report User:</strong> Use the "Report Issue" feature in the app</li>
-              <li style={styles.listItem}><strong>Block Users:</strong> Block suspicious accounts immediately</li>
               <li style={styles.listItem}><strong>Document Everything:</strong> Keep screenshots of conversations</li>
             </ul>
           </div>

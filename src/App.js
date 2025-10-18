@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import Welcome from "./pages/Welcome";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
@@ -42,9 +42,25 @@ import StudentLife from "./pages/InfoPages/StudentLife";
 import CampusResources from "./pages/InfoPages/CampusResources";
 import SocialMedia from "./pages/InfoPages/SocialMedia";
 
-import { auth } from "./services/firebase";
+import { auth, analytics, logEvent } from "./services/firebase";
 import { onAuthStateChanged } from "firebase/auth";
 import { COLORS } from "./constants";
+
+// Analytics Page View Tracker Component
+function AnalyticsTracker() {
+  const location = useLocation();
+
+  useEffect(() => {
+    if (analytics) {
+      logEvent(analytics, 'page_view', {
+        page_path: location.pathname,
+        page_title: document.title
+      });
+    }
+  }, [location]);
+
+  return null;
+}
 
 function App() {
   const [user, setUser] = useState(null);
@@ -95,6 +111,7 @@ function App() {
 
   return (
     <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <AnalyticsTracker />
       <ScrollToTop />
       <div style={{
         minHeight: '100vh',

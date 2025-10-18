@@ -25,7 +25,7 @@ const FAQ = () => {
       questions: [
         {
           q: 'How do I search for items?',
-          a: 'Use the search bar at the top of the marketplace, or browse by category. You can filter results by price, condition, location, and more.'
+          a: 'Use the search bar at the top of the marketplace, or browse by category. You can filter results by various methods.'
         },
         {
           q: 'How do I contact a seller?',
@@ -33,7 +33,7 @@ const FAQ = () => {
         },
         {
           q: 'What payment methods are accepted?',
-          a: 'We support secure platform payments through Stripe, as well as cash for in-person transactions. Always use secure payment methods.'
+          a: 'We support secure platform payments through Stripe. Always use secure payment methods.'
         },
         {
           q: 'What if the item isn\'t as described?',
@@ -50,7 +50,7 @@ const FAQ = () => {
         },
         {
           q: 'How many photos can I upload?',
-          a: 'You can upload up to 5 photos per listing. We recommend using multiple angles and clear, well-lit images.'
+          a: 'You can upload up to 10 photos per listing. We recommend using multiple angles and clear, well-lit images.'
         },
         {
           q: 'Can I edit my listing after posting?',
@@ -79,7 +79,7 @@ const FAQ = () => {
         },
         {
           q: 'How do I report a user or issue?',
-          a: 'Click the "Report Issue" button on any listing or user profile. You can also contact us directly through the Help Center.'
+          a: 'You can report a user or issue by contacting us directly through the Help Center.'
         },
         {
           q: 'Are my personal details safe?',
@@ -93,10 +93,6 @@ const FAQ = () => {
         {
           q: 'How do I change my profile information?',
           a: 'Go to your Profile page and click "Edit Profile". You can update your name, photo, and bio.'
-        },
-        {
-          q: 'Can I delete my account?',
-          a: 'Yes. Go to Profile > Settings and select "Delete Account". Note that this action is permanent and cannot be undone.'
         },
         {
           q: 'I forgot my password. What should I do?',

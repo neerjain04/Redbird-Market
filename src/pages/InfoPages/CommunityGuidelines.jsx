@@ -67,14 +67,54 @@ const CommunityGuidelines = () => {
           <ul style={styles.list}>
             <li style={styles.listItem}>Illegal substances or drug paraphernalia</li>
             <li style={styles.listItem}>Weapons, ammunition, or explosives</li>
-            <li style={styles.listItem}>Stolen or counterfeit goods</li>
+            <li style={styles.listItem}>Stolen, counterfeit, or replica goods</li>
+            <li style={styles.listItem}>Event tickets not permitted by university policy</li>
+            <li style={styles.listItem}>Digital downloads or intangible goods (unless approved)</li>
             <li style={styles.listItem}>Alcohol or tobacco products</li>
             <li style={styles.listItem}>Prescription medications or medical devices</li>
             <li style={styles.listItem}>Adult content or services</li>
             <li style={styles.listItem}>Live animals</li>
             <li style={styles.listItem}>Hazardous materials</li>
-            <li style={styles.listItem}>Academic dishonesty items (e.g., completed assignments)</li>
-            <li style={styles.listItem}>Items that violate copyright or trademark laws</li>
+            <li style={styles.listItem}>Academic dishonesty items (e.g., completed assignments, essay services)</li>
+            <li style={styles.listItem}>Items that violate copyright, trademark, or intellectual property laws</li>
+          </ul>
+        </div>
+
+        <div style={styles.section}>
+          <h2 style={styles.sectionTitle}>Payment and Transaction Rules</h2>
+          <div style={styles.highlight}>
+            <h3 style={styles.subsectionTitle}>ALL SALES ARE FINAL</h3>
+            <p style={styles.text}>
+              <strong>Once payment is completed, all sales are final.</strong> There are no refunds, returns, or exchanges 
+              through RedBird Market. Buyers must inspect items thoroughly before purchasing. Payment disputes must be handled 
+              through Stripe and your card issuer.
+            </p>
+          </div>
+          
+          <h3 style={styles.subsectionTitle}>Off-Platform Payments Warning</h3>
+          <div style={styles.highlight}>
+            <p style={styles.text}>
+              <strong>WARNING:</strong> Any payments made outside of Stripe (cash, Venmo, Zelle, PayPal, etc.) are completely 
+              at your own risk. RedBird Market provides NO protection, dispute resolution, or support for off-platform transactions. 
+              Users accepting off-platform payments violate these guidelines and forfeit all platform protections.
+            </p>
+          </div>
+        </div>
+
+        <div style={styles.section}>
+          <h2 style={styles.sectionTitle}>Safety and Meeting Guidelines</h2>
+          <div style={styles.highlight}>
+            <p style={styles.text}>
+              <strong>CRITICAL:</strong> Meet ONLY in public, well-lit areas on ISU campus. NEVER meet at private residences or isolated locations.
+            </p>
+          </div>
+          <ul style={styles.list}>
+            <li style={styles.listItem}><strong>Recommended Locations:</strong> Bone Student Center, Milner Library, Student Services Building</li>
+            <li style={styles.listItem}>Bring a friend or notify someone of meeting details</li>
+            <li style={styles.listItem}>Meet during daylight hours when possible</li>
+            <li style={styles.listItem}>Inspect items thoroughly before payment/exchange</li>
+            <li style={styles.listItem}>Trust your instincts - if something feels wrong, cancel</li>
+            <li style={styles.listItem}>Contact ISU Police (438-8631) for suspicious behavior</li>
           </ul>
         </div>
 
@@ -96,13 +136,26 @@ const CommunityGuidelines = () => {
             Violations of these guidelines may result in:
           </p>
           <ul style={styles.list}>
-            <li style={styles.listItem}>Warning and required corrective action</li>
-            <li style={styles.listItem}>Temporary suspension of account</li>
-            <li style={styles.listItem}>Permanent ban from the platform</li>
-            <li style={styles.listItem}>Removal of listings</li>
-            <li style={styles.listItem}>Referral to ISU administration</li>
-            <li style={styles.listItem}>Legal action for serious violations</li>
+            <li style={styles.listItem}><strong>First Violation:</strong> Warning and listing removal</li>
+            <li style={styles.listItem}><strong>Second Violation:</strong> Temporary account suspension (7-30 days)</li>
+            <li style={styles.listItem}><strong>Third Violation or Serious Violations:</strong> Permanent account ban with NO appeal</li>
+            <li style={styles.listItem}><strong>Illegal Activity:</strong> Immediate permanent ban and report to authorities</li>
           </ul>
+          
+          <div style={styles.highlight}>
+            <p style={styles.text}>
+              <strong>Serious violations</strong> (fraud, threats, stolen goods, illegal items, harassment) will be reported to:
+            </p>
+            <ul style={styles.list}>
+              <li style={styles.listItem}>Illinois State University Dean of Students Office</li>
+              <li style={styles.listItem}>ISU Police Department</li>
+              <li style={styles.listItem}>Local law enforcement (as appropriate)</li>
+            </ul>
+            <p style={styles.text}>
+              By using RedBird Market, you consent to the sharing of relevant information with university officials and 
+              law enforcement when necessary to investigate violations or ensure campus safety.
+            </p>
+          </div>
         </div>
 
         <div style={styles.section}>

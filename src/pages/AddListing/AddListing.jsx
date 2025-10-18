@@ -15,6 +15,7 @@ function AddListing() {
     description: "",
     price: "",
     category: "",
+    quantity: "1",
   });
 
   const [files, setFiles] = useState([]);
@@ -77,8 +78,8 @@ function AddListing() {
     }
 
     // Validate form data
-    const { title, description, price, category } = formData;
-    if (!title || !description || !price || !category) {
+    const { title, description, price, category, quantity } = formData;
+    if (!title || !description || !price || !category || !quantity) {
       setError("Please fill out all fields.");
       return;
     }
@@ -87,6 +88,13 @@ function AddListing() {
     const priceNum = Number(price);
     if (Number.isNaN(priceNum) || priceNum < 0) {
       setError("Please enter a valid, non-negative price.");
+      return;
+    }
+
+    // Validate quantity
+    const quantityNum = Number(quantity);
+    if (Number.isNaN(quantityNum) || quantityNum < 1 || !Number.isInteger(quantityNum)) {
+      setError("Please enter a valid quantity (must be at least 1).");
       return;
     }
 
@@ -105,6 +113,8 @@ function AddListing() {
         description: description.trim(),
         price: priceNum,
         category: category.trim(),
+        quantity: quantityNum,
+        quantityAvailable: quantityNum, // Track remaining quantity
         sellerId: user.uid,
         createdAt: serverTimestamp(),
         status: "active",
@@ -122,7 +132,7 @@ function AddListing() {
       });
 
       // Reset form
-      setFormData({ title: "", description: "", price: "", category: "" });
+      setFormData({ title: "", description: "", price: "", category: "", quantity: "1" });
       setFiles([]);
       setPreviews([]);
 

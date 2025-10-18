@@ -13,158 +13,220 @@ const DisputeResolution = () => {
 
       <div style={styles.contentContainer}>
         <div style={styles.section}>
-          <h2 style={styles.sectionTitle}>Our Approach</h2>
+          <h2 style={styles.sectionTitle}>Stripe Payment Dispute Protection</h2>
+          <div style={styles.highlight}>
+            <p style={styles.text}>
+              <strong>All payment disputes on RedBird Market are handled directly by Stripe</strong>, our secure payment processor. 
+              This ensures professional, impartial resolution backed by industry-leading payment security standards.
+            </p>
+          </div>
           <p style={styles.text}>
-            While most transactions on RedBird Market proceed smoothly, we understand that disputes can occur. 
-            Our dispute resolution process helps buyers and sellers resolve conflicts fairly.
+            When you complete a transaction through our platform, you're protected by Stripe's comprehensive dispute resolution system. 
+            Stripe handles all chargebacks, refund requests, and payment disputes according to card network rules and banking regulations.
           </p>
         </div>
-
+        
         <div style={styles.section}>
-          <h2 style={styles.sectionTitle}>Common Types of Disputes</h2>
+          <h2 style={styles.sectionTitle}>How Stripe Dispute Resolution Works</h2>
+          <p style={styles.text}>
+            Stripe manages the entire dispute process from start to finish:
+          </p>
           <ul style={styles.list}>
-            <li style={styles.listItem}>Item not as described</li>
-            <li style={styles.listItem}>Item not received or delivered</li>
-            <li style={styles.listItem}>Payment issues</li>
-            <li style={styles.listItem}>Communication problems</li>
-            <li style={styles.listItem}>Meeting or scheduling conflicts</li>
-            <li style={styles.listItem}>Pricing disagreements</li>
+            <li style={styles.listItem}><strong>Automatic Monitoring:</strong> Stripe automatically detects and tracks all disputes</li>
+            <li style={styles.listItem}><strong>Professional Review:</strong> Stripe's fraud prevention team reviews evidence</li>
+            <li style={styles.listItem}><strong>Card Network Arbitration:</strong> Disputes follow official Visa, Mastercard, and Amex procedures</li>
+            <li style={styles.listItem}><strong>Regulatory Compliance:</strong> All resolutions comply with federal banking regulations</li>
+            <li style={styles.listItem}><strong>Transparent Timeline:</strong> Typical resolution within 60-90 days per card network requirements</li>
           </ul>
         </div>
 
         <div style={styles.section}>
-          <h2 style={styles.sectionTitle}>Resolution Process</h2>
+          <h2 style={styles.sectionTitle}>Buyer Protection Through Stripe</h2>
+          <p style={styles.text}>
+            Buyers can file disputes directly with their card issuer for:
+          </p>
+          <ul style={styles.list}>
+            <li style={styles.listItem}><strong>Fraudulent Charges:</strong> Unauthorized use of payment card</li>
+            <li style={styles.listItem}><strong>Item Not Received:</strong> Product or service not delivered as promised</li>
+            <li style={styles.listItem}><strong>Item Significantly Not as Described:</strong> Major discrepancies from listing</li>
+            <li style={styles.listItem}><strong>Duplicate Charges:</strong> Charged multiple times for the same transaction</li>
+            <li style={styles.listItem}><strong>Processing Errors:</strong> Incorrect charge amount</li>
+          </ul>
+          <p style={styles.text}>
+            <strong>Important:</strong> Buyers must contact their card issuer (bank) within 60-120 days of the transaction date, 
+            depending on card network policies. Stripe will automatically receive and process the dispute claim.
+          </p>
+        </div>
+
+        <div style={styles.section}>
+          <h2 style={styles.sectionTitle}>How to File a Payment Dispute</h2>
           
           <div style={{marginBottom: '32px'}}>
-            <h3 style={styles.subsectionTitle}>Step 1: Direct Communication</h3>
+            <h3 style={styles.subsectionTitle}>For Buyers: Contact Your Card Issuer</h3>
             <p style={styles.text}>
-              First, try to resolve the issue directly with the other party through our messaging system.
+              To dispute a payment, you must contact your bank or credit card company directly:
             </p>
             <ul style={styles.list}>
-              <li style={styles.listItem}>Clearly explain the issue</li>
-              <li style={styles.listItem}>Provide evidence (photos, screenshots)</li>
-              <li style={styles.listItem}>Propose a reasonable solution</li>
-              <li style={styles.listItem}>Remain professional and respectful</li>
+              <li style={styles.listItem}>Call the customer service number on the back of your card</li>
+              <li style={styles.listItem}>Explain the issue and provide transaction details</li>
+              <li style={styles.listItem}>Your bank will file a chargeback with Stripe on your behalf</li>
+              <li style={styles.listItem}>Stripe automatically handles the dispute process</li>
             </ul>
+            <p style={styles.text}>
+              <strong>Do this within 60-120 days</strong> of the transaction date, depending on your card network's policy.
+            </p>
           </div>
 
           <div style={{marginBottom: '32px'}}>
-            <h3 style={styles.subsectionTitle}>Step 2: File a Dispute</h3>
+            <h3 style={styles.subsectionTitle}>For Sellers: Stripe Notifies You Automatically</h3>
             <p style={styles.text}>
-              If direct communication doesn't resolve the issue, file a formal dispute through our platform.
+              If a buyer disputes a payment, Stripe will:
             </p>
             <ul style={styles.list}>
-              <li style={styles.listItem}>Go to the transaction in your Order History</li>
-              <li style={styles.listItem}>Click "File a Dispute"</li>
-              <li style={styles.listItem}>Provide detailed information and evidence</li>
-              <li style={styles.listItem}>Submit within 7 days of the transaction</li>
+              <li style={styles.listItem}>Automatically notify you via email about the dispute</li>
+              <li style={styles.listItem}>Request evidence to support your case</li>
+              <li style={styles.listItem}>Submit your evidence to the card network</li>
+              <li style={styles.listItem}>Handle all communication with banks and card networks</li>
             </ul>
+            <p style={styles.text}>
+              <strong>You'll have 7-14 days</strong> to submit evidence through Stripe's dashboard.
+            </p>
           </div>
 
           <div style={{marginBottom: '32px'}}>
-            <h3 style={styles.subsectionTitle}>Step 3: Platform Review</h3>
-            <p style={styles.text}>
-              Our team will review the dispute and all evidence provided by both parties.
-            </p>
+            <h3 style={styles.subsectionTitle}>Dispute Timeline</h3>
             <ul style={styles.list}>
-              <li style={styles.listItem}>Review typically takes 3-5 business days</li>
-              <li style={styles.listItem}>Both parties may be contacted for additional information</li>
-              <li style={styles.listItem}>Decision is based on evidence and platform policies</li>
-              <li style={styles.listItem}>Final decision is communicated to both parties</li>
-            </ul>
-          </div>
-
-          <div style={{marginBottom: '32px'}}>
-            <h3 style={styles.subsectionTitle}>Step 4: Resolution</h3>
-            <p style={styles.text}>
-              Based on our review, we'll implement an appropriate resolution:
-            </p>
-            <ul style={styles.list}>
-              <li style={styles.listItem}>Full or partial refund</li>
-              <li style={styles.listItem}>Item return arrangement</li>
-              <li style={styles.listItem}>Account warning or restrictions</li>
-              <li style={styles.listItem}>No action (if claim is unfounded)</li>
+              <li style={styles.listItem}><strong>Day 0:</strong> Buyer files dispute with their bank</li>
+              <li style={styles.listItem}><strong>Day 1-2:</strong> Stripe receives dispute and notifies seller</li>
+              <li style={styles.listItem}><strong>Day 3-14:</strong> Seller submits evidence to Stripe</li>
+              <li style={styles.listItem}><strong>Day 15-30:</strong> Stripe reviews and submits evidence to card network</li>
+              <li style={styles.listItem}><strong>Day 30-90:</strong> Card network makes final decision</li>
             </ul>
           </div>
         </div>
 
         <div style={styles.section}>
-          <h2 style={styles.sectionTitle}>Evidence Guidelines</h2>
+          <h2 style={styles.sectionTitle}>Evidence Guidelines for Sellers</h2>
           <p style={styles.text}>
-            To support your dispute claim, provide:
+            When Stripe notifies you of a dispute, submit compelling evidence through the Stripe Dashboard:
           </p>
           <ul style={styles.list}>
-            <li style={styles.listItem}><strong>Photos/Videos:</strong> Clear images of the item and any issues</li>
-            <li style={styles.listItem}><strong>Screenshots:</strong> Message conversations and listing details</li>
-            <li style={styles.listItem}><strong>Receipts:</strong> Payment confirmation and transaction records</li>
-            <li style={styles.listItem}><strong>Timeline:</strong> Dates and times of relevant events</li>
-            <li style={styles.listItem}><strong>Description:</strong> Detailed explanation of the problem</li>
+            <li style={styles.listItem}><strong>Proof of Delivery:</strong> Photos showing item condition at exchange, timestamp, and buyer receipt</li>
+            <li style={styles.listItem}><strong>Communication Records:</strong> Complete message history from RedBird Market platform</li>
+            <li style={styles.listItem}><strong>Original Listing:</strong> Screenshots of your listing description, photos, and price</li>
+            <li style={styles.listItem}><strong>Item Description:</strong> Detailed documentation that item matched description</li>
+            <li style={styles.listItem}><strong>Meeting Details:</strong> Date, time, location of in-person exchange</li>
+            <li style={styles.listItem}><strong>Written Statement:</strong> Clear explanation of what occurred during transaction</li>
           </ul>
+          <p style={styles.text}>
+            <strong>Important:</strong> Submit all evidence through Stripe's dashboard within the deadline. 
+            Late submissions cannot be accepted as they must meet card network filing requirements.
+          </p>
         </div>
 
         <div style={styles.section}>
-          <h2 style={styles.sectionTitle}>Buyer Protection</h2>
+          <h2 style={styles.sectionTitle}>Stripe's Chargeback Protection</h2>
           <div style={styles.highlight}>
-            <h3 style={styles.highlightTitle}>We Protect Buyers When:</h3>
+            <h3 style={styles.highlightTitle}>Buyers Are Protected By Card Networks For:</h3>
             <ul style={styles.list}>
-              <li style={styles.listItem}>Item is significantly different from description</li>
-              <li style={styles.listItem}>Item is damaged and not disclosed</li>
-              <li style={styles.listItem}>Item is counterfeit or stolen</li>
-              <li style={styles.listItem}>Seller fails to deliver as agreed</li>
-              <li style={styles.listItem}>Transaction processed but item never received</li>
+              <li style={styles.listItem}>Fraudulent transactions (card used without authorization)</li>
+              <li style={styles.listItem}>Item not received after payment processed</li>
+              <li style={styles.listItem}>Item significantly not as described in listing</li>
+              <li style={styles.listItem}>Duplicate charges for same transaction</li>
+              <li style={styles.listItem}>Incorrect charge amount</li>
             </ul>
           </div>
         </div>
 
         <div style={styles.section}>
-          <h2 style={styles.sectionTitle}>Seller Protection</h2>
+          <h2 style={styles.sectionTitle}>Seller Protection Best Practices</h2>
           <div style={styles.highlight}>
-            <h3 style={styles.highlightTitle}>We Protect Sellers When:</h3>
+            <h3 style={styles.highlightTitle}>Protect Yourself From Disputes:</h3>
             <ul style={styles.list}>
-              <li style={styles.listItem}>Item was accurately described</li>
-              <li style={styles.listItem}>Buyer refuses pickup after agreement</li>
-              <li style={styles.listItem}>Buyer makes false claims</li>
-              <li style={styles.listItem}>Buyer attempts fraud or abuse</li>
-              <li style={styles.listItem}>All terms were met as agreed</li>
+              <li style={styles.listItem}><strong>Accurate Descriptions:</strong> List all flaws, conditions, and specifications clearly</li>
+              <li style={styles.listItem}><strong>Clear Photos:</strong> Show item from multiple angles, including any damage</li>
+              <li style={styles.listItem}><strong>Document Everything:</strong> Take photos during exchange with buyer present</li>
+              <li style={styles.listItem}><strong>Written Confirmation:</strong> Have buyer confirm receipt and satisfaction via message</li>
+              <li style={styles.listItem}><strong>Keep Records:</strong> Save all communications and transaction details for 180 days</li>
             </ul>
           </div>
+          <p style={styles.text}>
+            Following these practices significantly improves your chances of winning disputes, as Stripe and card networks 
+            heavily favor sellers with comprehensive documentation.
+          </p>
         </div>
 
         <div style={styles.section}>
-          <h2 style={styles.sectionTitle}>Prevention Tips</h2>
+          <h2 style={styles.sectionTitle}>Dispute Prevention - Critical Guidelines</h2>
           <p style={styles.text}>
-            Avoid disputes by following these best practices:
+            <strong>For Buyers:</strong> Prevent the need to dispute by being thorough:
           </p>
           <ul style={styles.list}>
-            <li style={styles.listItem}>Thoroughly inspect items before completing transaction</li>
-            <li style={styles.listItem}>Take photos or videos during pickup</li>
-            <li style={styles.listItem}>Keep all communications on the platform</li>
-            <li style={styles.listItem}>Clearly document agreements and terms</li>
-            <li style={styles.listItem}>Test electronic items when possible</li>
-            <li style={styles.listItem}>Use secure payment methods</li>
-            <li style={styles.listItem}>Ask questions before committing</li>
+            <li style={styles.listItem}>Inspect items carefully before completing payment</li>
+            <li style={styles.listItem}>Test electronics and verify functionality during exchange</li>
+            <li style={styles.listItem}>Ask questions about condition, flaws, and specifications before meeting</li>
+            <li style={styles.listItem}>Take photos at pickup if item condition is questionable</li>
+            <li style={styles.listItem}>Contact seller immediately if issues arise (same day preferred)</li>
+          </ul>
+          
+          <p style={styles.text}>
+            <strong>For Sellers:</strong> Protect yourself from chargebacks:
+          </p>
+          <ul style={styles.list}>
+            <li style={styles.listItem}>Be 100% honest about item condition - disclose all flaws</li>
+            <li style={styles.listItem}>Take timestamped photos during exchange showing item and buyer together</li>
+            <li style={styles.listItem}>Have buyer send confirmation message that item was received as described</li>
+            <li style={styles.listItem}>Save all platform messages and transaction records for 6 months</li>
+            <li style={styles.listItem}>Never encourage buyers to pay outside the platform</li>
           </ul>
         </div>
 
         <div style={styles.section}>
-          <h2 style={styles.sectionTitle}>Appeals Process</h2>
+          <h2 style={styles.sectionTitle}>Dispute Outcomes & Consequences</h2>
           <p style={styles.text}>
-            If you disagree with our dispute resolution decision:
+            Once the card network makes a decision (typically 60-90 days):
           </p>
           <ul style={styles.list}>
-            <li style={styles.listItem}>Submit an appeal within 3 days of the decision</li>
-            <li style={styles.listItem}>Provide new evidence or information</li>
-            <li style={styles.listItem}>Explain why you believe the decision was incorrect</li>
-            <li style={styles.listItem}>Appeals are reviewed by a senior team member</li>
-            <li style={styles.listItem}>Appeal decisions are final</li>
+            <li style={styles.listItem}><strong>Buyer Wins:</strong> Full refund issued automatically by Stripe, funds reversed from seller</li>
+            <li style={styles.listItem}><strong>Seller Wins:</strong> No refund issued, seller keeps payment, dispute fee may be waived</li>
+            <li style={styles.listItem}><strong>Dispute Fee:</strong> $15 fee charged to seller for each dispute, regardless of outcome</li>
+            <li style={styles.listItem}><strong>Multiple Disputes:</strong> Pattern of lost disputes may result in account restrictions</li>
           </ul>
+          <p style={styles.text}>
+            <strong>Card network decisions are final.</strong> Neither buyers nor sellers can appeal through RedBird Market, 
+            as the decision is made by Visa, Mastercard, or American Express according to their own rules and regulations.
+          </p>
         </div>
 
         <div style={styles.section}>
-          <h2 style={styles.sectionTitle}>Contact Support</h2>
+          <h2 style={styles.sectionTitle}>RedBird Market's Limited Role</h2>
+          <div style={styles.highlight}>
+            <p style={styles.text}>
+              <strong>Important Notice:</strong> RedBird Market does not directly handle payment disputes, chargebacks, or refunds. 
+              All payment-related disputes are managed exclusively by Stripe and the card networks (Visa, Mastercard, Amex).
+            </p>
+          </div>
           <p style={styles.text}>
-            For questions about dispute resolution, <a href="/contact-us" style={styles.link}>contact our support team</a>.
+            RedBird Market's role is limited to:
           </p>
+          <ul style={styles.list}>
+            <li style={styles.listItem}>Providing a secure platform for transactions</li>
+            <li style={styles.listItem}>Maintaining transaction records and message history</li>
+            <li style={styles.listItem}>Offering guidance on best practices and documentation</li>
+            <li style={styles.listItem}>Taking action against users who violate platform policies</li>
+          </ul>
+          <p style={styles.text}>
+            For non-payment issues (harassment, prohibited items, policy violations), please <a href="/contact-us" style={styles.link}>contact our support team</a>.
+          </p>
+        </div>
+
+        <div style={styles.section}>
+          <h2 style={styles.sectionTitle}>Additional Resources</h2>
+          <ul style={styles.list}>
+            <li style={styles.listItem}><strong>Stripe Disputes:</strong> Visit <a href="https://stripe.com/docs/disputes" target="_blank" rel="noopener noreferrer" style={styles.link}>Stripe's Dispute Documentation</a></li>
+            <li style={styles.listItem}><strong>Card Network Policies:</strong> Review your card issuer's chargeback rights</li>
+            <li style={styles.listItem}><strong>Platform Support:</strong> <a href="/contact-us" style={styles.link}>Contact RedBird Market Support</a> for platform-related issues</li>
+          </ul>
         </div>
       </div>
     </div>

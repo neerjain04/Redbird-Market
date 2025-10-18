@@ -99,9 +99,8 @@ const HowItWorks = () => {
           <h3 style={styles.subsectionTitle}>Finding Items</h3>
           <ul style={styles.list}>
             <li style={styles.listItem}>Browse the marketplace by category or use the search function</li>
-            <li style={styles.listItem}>Filter results by price, condition, location, and more</li>
+            <li style={styles.listItem}>Filter results by prices</li>
             <li style={styles.listItem}>View detailed photos and descriptions of items</li>
-            <li style={styles.listItem}>Check seller ratings and verification status</li>
           </ul>
 
           <h3 style={styles.subsectionTitle}>Making a Purchase</h3>
@@ -109,7 +108,7 @@ const HowItWorks = () => {
             <li style={styles.listItem}>Contact the seller through our secure messaging system</li>
             <li style={styles.listItem}>Ask questions about the item's condition, availability, and pickup details</li>
             <li style={styles.listItem}>Schedule a meeting time and location (always choose public spaces)</li>
-            <li style={styles.listItem}>Complete payment through our secure platform or arrange cash payment</li>
+            <li style={styles.listItem}>Complete payment through our secure platform</li>
             <li style={styles.listItem}>Inspect the item before finalizing the transaction</li>
           </ul>
         </div>
@@ -132,7 +131,6 @@ const HowItWorks = () => {
             <li style={styles.listItem}>Respond promptly to buyer inquiries</li>
             <li style={styles.listItem}>Be honest about item condition and any issues</li>
             <li style={styles.listItem}>Arrange safe meeting locations and times</li>
-            <li style={styles.listItem}>Mark items as sold once the transaction is complete</li>
             <li style={styles.listItem}>Update or delete listings as needed from "My Items"</li>
           </ul>
         </div>
@@ -142,11 +140,10 @@ const HowItWorks = () => {
           <h2 style={styles.sectionTitle}>Payment & Security</h2>
           
           <div style={styles.highlight}>
-            <h3 style={styles.highlightTitle}>🔒 Secure Payments</h3>
+            <h3 style={styles.highlightTitle}>Secure Payments</h3>
             <p style={styles.text}>
               RedBird Market uses Stripe for secure payment processing. Your financial information 
-              is encrypted and never shared with sellers. We also support cash transactions for 
-              in-person meetings.
+              is encrypted and never shared with sellers.
             </p>
           </div>
 

@@ -1,9 +1,46 @@
 // Modern Recent Sales Component
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from '../../services/firebase';
 import { COLORS, LAYOUT, TYPOGRAPHY } from '../../constants';
 
 const RecentSales = ({ sales = [] }) => {
+  const navigate = useNavigate();
+  const [buyerNames, setBuyerNames] = useState({});
+  const [hoveredButton, setHoveredButton] = useState(null);
+
+  // Fetch buyer names for all sales
+  useEffect(() => {
+    const fetchBuyerNames = async () => {
+      const names = {};
+      for (const sale of sales) {
+        if (sale.buyerName) {
+          names[sale.id] = sale.buyerName;
+        } else if (sale.buyerId) {
+          try {
+            const userDoc = await getDoc(doc(db, 'users', sale.buyerId));
+            if (userDoc.exists()) {
+              names[sale.id] = userDoc.data().displayName || userDoc.data().email || 'Anonymous Buyer';
+            } else {
+              names[sale.id] = 'Anonymous Buyer';
+            }
+          } catch (error) {
+            console.error('Error fetching buyer name:', error);
+            names[sale.id] = 'Anonymous Buyer';
+          }
+        } else {
+          names[sale.id] = 'Anonymous Buyer';
+        }
+      }
+      setBuyerNames(names);
+    };
+
+    if (sales.length > 0) {
+      fetchBuyerNames();
+    }
+  }, [sales]);
+
   if (sales.length === 0) {
     return (
       <div style={modernStyles.section}>
@@ -80,16 +117,16 @@ const RecentSales = ({ sales = [] }) => {
         {sales.map((sale, index) => (
           <div key={sale.id} style={modernStyles.saleCard}>
             <div style={modernStyles.saleHeader}>
-              <div style={modernStyles.saleStatusBadge}>
-                <div style={modernStyles.statusDot}></div>
-                <span>Completed</span>
-              </div>
               <div style={modernStyles.saleDate}>
                 {new Date(sale.createdAt?.seconds ? sale.createdAt.seconds * 1000 : sale.createdAt).toLocaleDateString('en-US', {
                   month: 'short',
                   day: 'numeric',
                   year: 'numeric'
                 })}
+              </div>
+              <div style={modernStyles.saleStatusBadge}>
+                <div style={modernStyles.statusDot}></div>
+                <span>Completed</span>
               </div>
             </div>
             
@@ -99,16 +136,16 @@ const RecentSales = ({ sales = [] }) => {
                   {sale.listingTitle || sale.itemTitle || 'Unknown Item'}
                 </h4>
                 <p style={modernStyles.saleBuyer}>
-                  Sold to {sale.buyerName || sale.buyerId || 'Anonymous Buyer'}
+                  Sold to {buyerNames[sale.id] || 'Loading...'}
                 </p>
               </div>
               
               <div style={modernStyles.saleAmountContainer}>
                 <div style={modernStyles.saleAmount}>
-                  ${(sale.sellerAmount || sale.amount || 0).toFixed(2)}
+                  ${((sale.amount || 0) / 100).toFixed(2)}
                 </div>
                 <div style={modernStyles.saleProfit}>
-                  +${((sale.sellerAmount || sale.amount || 0) * 0.1).toFixed(2)} profit
+                  +${(((sale.amount || 0) / 100) * 0.95).toFixed(2)} profit
                 </div>
               </div>
             </div>
@@ -121,8 +158,28 @@ const RecentSales = ({ sales = [] }) => {
                 }}></div>
               </div>
               <div style={modernStyles.saleActions}>
-                <button style={modernStyles.actionButton}>View Details</button>
-                <button style={modernStyles.actionButton}>Contact Buyer</button>
+                <button 
+                  style={{
+                    ...modernStyles.actionButton,
+                    ...(hoveredButton === `details-${sale.id}` ? modernStyles.actionButtonHover : {})
+                  }}
+                  onMouseEnter={() => setHoveredButton(`details-${sale.id}`)}
+                  onMouseLeave={() => setHoveredButton(null)}
+                  onClick={() => navigate(`/listing/${sale.listingId}`)}
+                >
+                  View Details
+                </button>
+                <button 
+                  style={{
+                    ...modernStyles.actionButton,
+                    ...(hoveredButton === `contact-${sale.id}` ? modernStyles.actionButtonHover : {})
+                  }}
+                  onMouseEnter={() => setHoveredButton(`contact-${sale.id}`)}
+                  onMouseLeave={() => setHoveredButton(null)}
+                  onClick={() => navigate(`/direct/${sale.buyerId}`)}
+                >
+                  Contact Buyer
+                </button>
               </div>
             </div>
           </div>
@@ -412,11 +469,13 @@ const modernStyles = {
     fontWeight: '500',
     cursor: 'pointer',
     transition: 'all 0.3s ease',
-    ':hover': {
-      backgroundColor: COLORS.primary,
-      color: 'white',
-      borderColor: COLORS.primary,
-    },
+  },
+  
+  actionButtonHover: {
+    backgroundColor: COLORS.primary,
+    color: 'white',
+    borderColor: COLORS.primary,
+    transform: 'translateY(-1px)',
   },
   
   loadMoreContainer: {

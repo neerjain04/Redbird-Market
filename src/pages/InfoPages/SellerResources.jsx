@@ -55,13 +55,11 @@ const SellerResources = () => {
           <h2 style={styles.sectionTitle}>Pricing Strategy</h2>
           
           <div style={styles.highlight}>
-            <h3 style={styles.highlightTitle}>💰 Pricing Tips</h3>
+            <h3 style={styles.highlightTitle}>Pricing Tips</h3>
             <ul style={styles.list}>
               <li style={styles.listItem}>Research similar items on RedBird Market and other platforms</li>
               <li style={styles.listItem}>Consider original price, age, and condition</li>
-              <li style={styles.listItem}>Price slightly higher to allow room for negotiation</li>
               <li style={styles.listItem}>Be realistic about used item values</li>
-              <li style={styles.listItem}>Offer bundle deals for multiple items</li>
             </ul>
           </div>
 
@@ -97,14 +95,12 @@ const SellerResources = () => {
             <li style={styles.listItem}>Suggest safe, public locations on campus</li>
             <li style={styles.listItem}>Be punctual and notify if you'll be late</li>
             <li style={styles.listItem}>Bring the item clean and ready to inspect</li>
-            <li style={styles.listItem}>Have change ready for cash transactions</li>
             <li style={styles.listItem}>Be prepared to answer questions about the item</li>
           </ul>
 
           <h3 style={styles.subsectionTitle}>After the Sale</h3>
           <ul style={styles.list}>
-            <li style={styles.listItem}>Mark item as "sold" immediately in your dashboard</li>
-            <li style={styles.listItem}>Thank the buyer and encourage them to leave a review</li>
+            <li style={styles.listItem}>Thank the buyer</li>
             <li style={styles.listItem}>Keep transaction records for your reference</li>
             <li style={styles.listItem}>Remove or update your listing</li>
           </ul>
@@ -123,7 +119,6 @@ const SellerResources = () => {
             <li style={styles.listItem}><strong>Sales History:</strong> Track completed transactions</li>
             <li style={styles.listItem}><strong>Earnings:</strong> Monitor your total earnings</li>
             <li style={styles.listItem}><strong>Messages:</strong> Respond to buyer inquiries</li>
-            <li style={styles.listItem}><strong>Analytics:</strong> See how many views your listings get</li>
           </ul>
 
           <button
@@ -147,7 +142,7 @@ const SellerResources = () => {
           <h2 style={styles.sectionTitle}>Seller Do's and Don'ts</h2>
           
           <div style={styles.highlight}>
-            <h3 style={styles.highlightTitle}>✅ DO</h3>
+            <h3 style={styles.highlightTitle}>DO:</h3>
             <ul style={styles.list}>
               <li style={styles.listItem}>Be honest about item condition</li>
               <li style={styles.listItem}>Respond to messages promptly</li>
@@ -158,7 +153,7 @@ const SellerResources = () => {
           </div>
 
           <div style={{...styles.highlight, background: `${COLORS.primary}08`, borderColor: '#d61c2e'}}>
-            <h3 style={{...styles.highlightTitle, color: '#d61c2e'}}>❌ DON'T</h3>
+            <h3 style={{...styles.highlightTitle, color: '#d61c2e'}}>DON'T:</h3>
             <ul style={styles.list}>
               <li style={styles.listItem}>Misrepresent item condition or features</li>
               <li style={styles.listItem}>Ghost buyers after agreeing to meet</li>

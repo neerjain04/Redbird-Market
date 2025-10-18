@@ -21,7 +21,8 @@ const ViewMyListings = () => {
     sort,
     setSort,
     handleDelete,
-    handleEdit
+    handleEdit,
+    handleMarkSold
   } = useMyListings();
 
   if (loading) {
@@ -62,6 +63,7 @@ const ViewMyListings = () => {
                 listings={listings}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
+                onMarkSold={handleMarkSold}
               />
             </>
           )}

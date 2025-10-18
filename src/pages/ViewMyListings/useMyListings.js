@@ -4,7 +4,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { auth, db } from '../../services/firebase';
-import { deleteDoc, doc } from 'firebase/firestore';
+import { deleteDoc, doc, updateDoc } from 'firebase/firestore';
 import fetchListings from '../../utils/fetchListings';
 
 const useMyListings = () => {
@@ -94,6 +94,25 @@ const useMyListings = () => {
     navigate(`/edit-listing/${listingId}`);
   };
 
+  // Mark listing as sold
+  const handleMarkSold = async (id) => {
+    if (window.confirm("Mark this item as sold? This will remove it from the marketplace and add it to your sales history.")) {
+      try {
+        await updateDoc(doc(db, "listings", id), {
+          status: "sold",
+          soldAt: new Date()
+        });
+        // Remove from current listings
+        setMyListings((prev) => prev.filter((listing) => listing.id !== id));
+        setAllListings((prev) => prev.filter((listing) => listing.id !== id));
+        alert("Item marked as sold successfully!");
+      } catch (error) {
+        console.error('Failed to mark listing as sold:', error);
+        alert("Failed to mark listing as sold. Please try again.");
+      }
+    }
+  };
+
   return {
     listings: filteredListings,
     loading,
@@ -104,7 +123,8 @@ const useMyListings = () => {
     sort,
     setSort,
     handleDelete,
-    handleEdit
+    handleEdit,
+    handleMarkSold
   };
 };
 

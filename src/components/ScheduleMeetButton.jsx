@@ -71,6 +71,7 @@ function ScheduleMeetButton({ recipientId, style, open: forceOpen, onCancel, onS
     <>
       {!forceOpen && (
         <button
+          type="button"
           onClick={() => setOpen(true)}
           style={{
             background: '#d50032',
@@ -187,6 +188,7 @@ function ScheduleMeetButton({ recipientId, style, open: forceOpen, onCancel, onS
             {error && <div style={{ color: '#d50032', fontSize: 15 }}>{error}</div>}
             <div style={{ display: 'flex', gap: 12, marginTop: 8 }}>
               <button
+                type="button"
                 onClick={handleSubmit}
                 style={{
                   background: '#d50032', color: '#fff', border: 'none', borderRadius: 6, padding: '7px 18px', fontWeight: 600,
@@ -196,6 +198,7 @@ function ScheduleMeetButton({ recipientId, style, open: forceOpen, onCancel, onS
                 Schedule Meet
               </button>
               <button
+                type="button"
                 onClick={() => {
                   setOpen(false);
                   if (onCancel) onCancel();

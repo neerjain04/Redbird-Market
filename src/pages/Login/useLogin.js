@@ -1,9 +1,9 @@
 // useLogin.js
 // Custom hook for managing Login state and authentication logic
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { signInWithEmailAndPassword, signOut, sendEmailVerification } from 'firebase/auth';
+import { signInWithEmailAndPassword, signOut, sendEmailVerification, sendPasswordResetEmail } from 'firebase/auth';
 import { doc, getDoc, setDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from '../../services/firebase';
 
@@ -175,6 +175,43 @@ const useLogin = () => {
     navigate('/signup');
   };
 
+  // Handle forgot password
+  const handleForgotPassword = useCallback(async () => {
+    if (!email) {
+      alert('Please enter your ISU email address first, then click "Forgot Password".');
+      return;
+    }
+
+    if (!email.endsWith('@ilstu.edu')) {
+      alert('Please enter a valid ISU email address (@ilstu.edu).');
+      return;
+    }
+
+    try {
+      await sendPasswordResetEmail(auth, email);
+      alert('Password reset email sent! Please check your ISU email inbox and follow the instructions to reset your password.');
+    } catch (error) {
+      if (error.code === 'auth/user-not-found') {
+        alert('No account found with this email address. Please check your email or sign up for a new account.');
+      } else if (error.code === 'auth/invalid-email') {
+        alert('Invalid email format. Please enter a valid ISU email address.');
+      } else if (error.code === 'auth/too-many-requests') {
+        alert('Too many password reset requests. Please try again later.');
+      } else {
+        alert('Failed to send password reset email. Please try again or contact support.');
+      }
+      console.error('Password reset error:', error);
+    }
+  }, [email]);
+
+  // Expose handleForgotPassword to window for the button to access
+  useEffect(() => {
+    window.handleForgotPassword = handleForgotPassword;
+    return () => {
+      delete window.handleForgotPassword;
+    };
+  }, [handleForgotPassword]);
+
   return {
     email,
     setEmail,
@@ -186,7 +223,8 @@ const useLogin = () => {
     loggingIn,
     handleLogin,
     resendVerification,
-    navigateToSignup
+    navigateToSignup,
+    handleForgotPassword
   };
 };
 

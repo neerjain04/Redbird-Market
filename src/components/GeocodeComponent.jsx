@@ -17,6 +17,7 @@ function GeocodeComponent({ apiKey, onResult }) {
 
   const handleGeocode = async (e) => {
     e.preventDefault();
+    e.stopPropagation(); // Prevent event from bubbling to parent forms
     setLoading(true);
     setError("");
     setResult(null);
@@ -45,6 +46,11 @@ function GeocodeComponent({ apiKey, onResult }) {
           type="text"
           value={address}
           onChange={e => setAddress(e.target.value)}
+          onKeyDown={e => {
+            if (e.key === 'Enter') {
+              e.stopPropagation(); // Prevent Enter from bubbling to parent forms
+            }
+          }}
           placeholder="Enter address to geocode"
           style={{ flex: 1, padding: 8, borderRadius: 4, border: "1px solid #ccc" }}
         />

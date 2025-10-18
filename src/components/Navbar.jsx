@@ -1,13 +1,17 @@
 import React, { useCallback, useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { auth } from "../services/firebase";
+import { auth, db } from "../services/firebase";
 import { signOut } from "firebase/auth";
+import { collection, query, where, onSnapshot } from "firebase/firestore";
 import { COLORS, LAYOUT } from "../constants";
+import "./Navbar.css";
 
 const Navbar = React.memo(({ user, needsVerify }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const [isScrolled, setIsScrolled] = useState(false);
+  const [hasUnreadMessages, setHasUnreadMessages] = useState(false);
+  const [hasUnreadNotifications, setHasUnreadNotifications] = useState(false);
   const isWelcomePage = location.pathname === '/' || location.pathname === '/welcome';
 
   // Scroll detection for welcome page
@@ -30,6 +34,50 @@ const Navbar = React.memo(({ user, needsVerify }) => {
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, [isWelcomePage]);
+
+  // Listen for unread messages
+  useEffect(() => {
+    if (!user) {
+      setHasUnreadMessages(false);
+      return;
+    }
+
+    const messagesQuery = query(
+      collection(db, 'messages'),
+      where('receiverId', '==', user.uid),
+      where('read', '==', false)
+    );
+
+    const unsubscribe = onSnapshot(messagesQuery, (snapshot) => {
+      setHasUnreadMessages(!snapshot.empty);
+    }, (error) => {
+      console.error('Error listening to messages:', error);
+    });
+
+    return () => unsubscribe();
+  }, [user]);
+
+  // Listen for unread notifications
+  useEffect(() => {
+    if (!user) {
+      setHasUnreadNotifications(false);
+      return;
+    }
+
+    const notificationsQuery = query(
+      collection(db, 'notifications'),
+      where('userId', '==', user.uid),
+      where('read', '==', false)
+    );
+
+    const unsubscribe = onSnapshot(notificationsQuery, (snapshot) => {
+      setHasUnreadNotifications(!snapshot.empty);
+    }, (error) => {
+      console.error('Error listening to notifications:', error);
+    });
+
+    return () => unsubscribe();
+  }, [user]);
 
   const handleLogout = useCallback(async () => {
     try {
@@ -144,6 +192,20 @@ const Navbar = React.memo(({ user, needsVerify }) => {
     }
   });
 
+  const getNotificationDotStyles = () => ({
+    position: 'absolute',
+    top: '8px',
+    right: '8px',
+    width: '8px',
+    height: '8px',
+    backgroundColor: '#22c55e', // Green color for notifications
+    borderRadius: '50%',
+    border: '2px solid ' + (isWelcomePage && !isScrolled ? 'rgba(255, 255, 255, 0.95)' : COLORS.primary),
+    boxShadow: '0 2px 4px rgba(0, 0, 0, 0.2)',
+    animation: 'pulse 2s infinite',
+    zIndex: 1,
+  });
+
   return (
     <nav style={getNavbarStyles()}>
       <div style={styles.container}>
@@ -201,7 +263,7 @@ const Navbar = React.memo(({ user, needsVerify }) => {
                   Orders
                 </Link>
               </li>
-              <li>
+              <li style={{position: 'relative'}}>
                 <Link 
                   to="/direct" 
                   style={getLinkStyles()}
@@ -209,8 +271,11 @@ const Navbar = React.memo(({ user, needsVerify }) => {
                 >
                   Messages
                 </Link>
+                {hasUnreadMessages && (
+                  <span style={getNotificationDotStyles()}></span>
+                )}
               </li>
-              <li>
+              <li style={{position: 'relative'}}>
                 <Link 
                   to="/notifications" 
                   style={getLinkStyles()}
@@ -218,6 +283,9 @@ const Navbar = React.memo(({ user, needsVerify }) => {
                 >
                   Notifications
                 </Link>
+                {hasUnreadNotifications && (
+                  <span style={getNotificationDotStyles()}></span>
+                )}
               </li>
               <li>
                 <Link 

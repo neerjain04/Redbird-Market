@@ -110,6 +110,33 @@ const LoginForm = ({
         )}
         {loggingIn ? 'Signing In...' : 'Sign In'}
       </button>
+
+      {/* Forgot Password Link */}
+      <div style={{
+        textAlign: 'center',
+        marginTop: '16px'
+      }}>
+        <a 
+          href="/forgot-password"
+          style={{
+            color: '#CE1126',
+            textDecoration: 'none',
+            fontSize: '14px',
+            fontWeight: 500,
+            transition: 'all 0.2s ease'
+          }}
+          onMouseEnter={(e) => {
+            e.target.style.textDecoration = 'underline';
+            e.target.style.color = '#A00E1E';
+          }}
+          onMouseLeave={(e) => {
+            e.target.style.textDecoration = 'none';
+            e.target.style.color = '#CE1126';
+          }}
+        >
+          Forgot Password?
+        </a>
+      </div>
     </form>
   );
 };

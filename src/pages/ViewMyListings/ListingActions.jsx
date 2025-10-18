@@ -21,7 +21,13 @@ const TrashIcon = () => (
   </svg>
 );
 
-const ListingActions = ({ listingId, onEdit, onDelete }) => {
+const CheckIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <polyline points="20 6 9 17 4 12" />
+  </svg>
+);
+
+const ListingActions = ({ listingId, onEdit, onDelete, onMarkSold }) => {
   const handleEdit = (e) => {
     e.stopPropagation();
     onEdit(listingId);
@@ -32,8 +38,30 @@ const ListingActions = ({ listingId, onEdit, onDelete }) => {
     onDelete(listingId);
   };
 
+  const handleMarkSold = (e) => {
+    e.stopPropagation();
+    onMarkSold(listingId);
+  };
+
   return (
     <div style={styles.actionsContainer}>
+      <button
+        onClick={handleMarkSold}
+        style={styles.soldButton}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.backgroundColor = '#22c55e';
+          e.currentTarget.style.color = '#FFFFFF';
+          e.currentTarget.style.transform = 'translateY(-2px)';
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.backgroundColor = '#FFFFFF';
+          e.currentTarget.style.color = '#22c55e';
+          e.currentTarget.style.transform = 'translateY(0)';
+        }}
+      >
+        <CheckIcon />
+        <span>Mark as Sold</span>
+      </button>
       <button
         onClick={handleEdit}
         style={styles.editButton}

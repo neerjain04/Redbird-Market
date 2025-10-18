@@ -127,6 +127,23 @@ export const styles = {
     marginTop: 'auto',
   },
 
+  soldButton: {
+    flex: 1,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: LAYOUT.spacing.xs,
+    padding: '10px 16px',
+    fontSize: '0.9375rem',
+    fontWeight: '500',
+    color: '#22c55e',
+    backgroundColor: COLORS.white,
+    border: `2px solid #22c55e`,
+    borderRadius: LAYOUT.borderRadius.md,
+    cursor: 'pointer',
+    transition: 'all 0.2s ease',
+  },
+
   editButton: {
     flex: 1,
     display: 'flex',

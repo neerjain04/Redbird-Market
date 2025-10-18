@@ -258,8 +258,24 @@ exports.handleStripeWebhook = functions.region('us-central1').https.onRequest(as
       await handlePaymentFailure(failedPayment);
       break;
     
+    case 'charge.dispute.created':
+      const disputeCreated = event.data.object;
+      await handleDisputeCreated(disputeCreated);
+      break;
+    
+    case 'charge.dispute.updated':
+      const disputeUpdated = event.data.object;
+      await handleDisputeUpdated(disputeUpdated);
+      break;
+    
+    case 'charge.dispute.closed':
+      const disputeClosed = event.data.object;
+      await handleDisputeClosed(disputeClosed);
+      break;
+    
     default:
       // Unhandled event type
+      console.log(`Unhandled event type: ${event.type}`);
   }
 
   res.json({ received: true });
@@ -338,6 +354,134 @@ async function sendTransactionNotifications(listingId, sellerId, buyerId, paymen
     createdAt: admin.firestore.FieldValue.serverTimestamp(),
     read: false,
   });
+}
+
+// Handle dispute created
+async function handleDisputeCreated(dispute) {
+  try {
+    const charge = dispute.charge;
+    const paymentIntentId = dispute.payment_intent;
+
+    // Find transaction
+    const transactionSnap = await admin.firestore()
+      .collection('transactions')
+      .where('stripePaymentIntentId', '==', paymentIntentId)
+      .limit(1)
+      .get();
+
+    if (transactionSnap.empty) return;
+
+    const transactionDoc = transactionSnap.docs[0];
+    const transaction = transactionDoc.data();
+
+    // Record dispute in database
+    await admin.firestore().collection('disputes').add({
+      disputeId: dispute.id,
+      chargeId: charge,
+      paymentIntentId,
+      transactionId: transactionDoc.id,
+      listingId: transaction.listingId,
+      sellerId: transaction.sellerId,
+      buyerId: transaction.buyerId,
+      amount: dispute.amount / 100,
+      reason: dispute.reason,
+      status: dispute.status,
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    });
+
+    // Notify seller about dispute
+    await admin.firestore().collection('notifications').add({
+      userId: transaction.sellerId,
+      type: 'dispute_created',
+      title: '⚠️ Payment Dispute Filed',
+      message: `A buyer has disputed a payment. Stripe will contact you with instructions to submit evidence. You have 7-14 days to respond.`,
+      disputeId: dispute.id,
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      read: false,
+      priority: 'high',
+    });
+
+    console.log(`Dispute created: ${dispute.id} for transaction ${transactionDoc.id}`);
+  } catch (error) {
+    console.error('Error handling dispute created:', error);
+  }
+}
+
+// Handle dispute updated
+async function handleDisputeUpdated(dispute) {
+  try {
+    // Update dispute record
+    const disputeSnap = await admin.firestore()
+      .collection('disputes')
+      .where('disputeId', '==', dispute.id)
+      .limit(1)
+      .get();
+
+    if (!disputeSnap.empty) {
+      await disputeSnap.docs[0].ref.update({
+        status: dispute.status,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      });
+    }
+
+    console.log(`Dispute updated: ${dispute.id} - Status: ${dispute.status}`);
+  } catch (error) {
+    console.error('Error handling dispute updated:', error);
+  }
+}
+
+// Handle dispute closed
+async function handleDisputeClosed(dispute) {
+  try {
+    const paymentIntentId = dispute.payment_intent;
+
+    // Find transaction
+    const transactionSnap = await admin.firestore()
+      .collection('transactions')
+      .where('stripePaymentIntentId', '==', paymentIntentId)
+      .limit(1)
+      .get();
+
+    if (transactionSnap.empty) return;
+
+    const transactionDoc = transactionSnap.docs[0];
+    const transaction = transactionDoc.data();
+
+    // Update dispute record
+    const disputeSnap = await admin.firestore()
+      .collection('disputes')
+      .where('disputeId', '==', dispute.id)
+      .limit(1)
+      .get();
+
+    if (!disputeSnap.empty) {
+      await disputeSnap.docs[0].ref.update({
+        status: dispute.status,
+        closedAt: admin.firestore.FieldValue.serverTimestamp(),
+      });
+    }
+
+    // Notify seller of outcome
+    const outcome = dispute.status === 'won' ? 'won' : 'lost';
+    const message = outcome === 'won' 
+      ? 'The dispute has been resolved in your favor. No funds will be deducted.'
+      : 'The dispute was resolved in favor of the buyer. The payment has been refunded.';
+
+    await admin.firestore().collection('notifications').add({
+      userId: transaction.sellerId,
+      type: 'dispute_closed',
+      title: outcome === 'won' ? '✅ Dispute Won' : '❌ Dispute Lost',
+      message,
+      disputeId: dispute.id,
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      read: false,
+      priority: 'high',
+    });
+
+    console.log(`Dispute closed: ${dispute.id} - Outcome: ${outcome}`);
+  } catch (error) {
+    console.error('Error handling dispute closed:', error);
+  }
 }
 
 // Process refund
