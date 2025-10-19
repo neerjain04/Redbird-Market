@@ -1,10 +1,10 @@
-# RedBird Market - Production Deployment Script
-Write-Host "🚀 Deploying RedBird Market to Production..." -ForegroundColor Green
+# RedBird Markets - Production Deployment Script
+Write-Host "🚀 Deploying RedBird Markets to Production..." -ForegroundColor Green
 Write-Host ""
 
 # Ensure we're in the right directory
 if (!(Test-Path "package.json")) {
-    Write-Host "❌ Error: Please run this from the RedBird Market root directory" -ForegroundColor Red
+    Write-Host "❌ Error: Please run this from the RedBird Markets root directory" -ForegroundColor Red
     exit 1
 }
 
@@ -30,7 +30,7 @@ Write-Host "   • Building React app for production" -ForegroundColor White
 Write-Host "   • Deploying to Firebase Hosting" -ForegroundColor White  
 Write-Host "   • Deploying Firebase Functions" -ForegroundColor White
 Write-Host "   • Updating Firestore security rules" -ForegroundColor White
-Write-Host "   • Your app will be live at: https://redbird-market.web.app" -ForegroundColor White
+Write-Host "   • Your app will be live at: https://redbirdmarkets.com" -ForegroundColor White
 Write-Host ""
 
 $confirmation = Read-Host "Continue with production deployment? (y/N)"

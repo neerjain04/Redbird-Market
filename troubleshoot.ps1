@@ -1,7 +1,7 @@
-# RedBird Market Troubleshooting Script
+# RedBird Markets Troubleshooting Script
 # This script helps diagnose and fix common development issues
 
-Write-Host "🔧 RedBird Market Troubleshooting" -ForegroundColor Green
+Write-Host "🔧 RedBird Markets Troubleshooting" -ForegroundColor Green
 Write-Host ""
 
 # Check Firebase CLI

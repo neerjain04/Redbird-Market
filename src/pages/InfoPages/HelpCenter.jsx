@@ -7,7 +7,7 @@ const HelpCenter = () => {
   const navigate = useNavigate();
 
   const helpTopics = [
-    { title: 'Getting Started', link: '/how-it-works', description: 'Learn how to use RedBird Market' },
+    { title: 'Getting Started', link: '/how-it-works', description: 'Learn how to use Redbird Markets' },
     { title: 'Safety Guidelines', link: '/safety-guidelines', description: 'Tips for safe transactions' },
     { title: 'Seller Resources', link: '/seller-resources', description: 'Best practices for selling' },
     { title: 'FAQ', link: '/faq', description: 'Common questions answered' },

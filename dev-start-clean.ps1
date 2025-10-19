@@ -1,10 +1,10 @@
-# RedBird Market - Clean Development Startup
-Write-Host "🚀 Starting RedBird Market Development Environment..." -ForegroundColor Green
+# RedBird Markets - Clean Development Startup
+Write-Host "🚀 Starting RedBird Markets Development Environment..." -ForegroundColor Green
 Write-Host ""
 
 # Ensure we're in the right directory
 if (!(Test-Path "package.json")) {
-    Write-Host "❌ Error: Please run this from the RedBird Market root directory" -ForegroundColor Red
+    Write-Host "❌ Error: Please run this from the RedBird Markets root directory" -ForegroundColor Red
     exit 1
 }
 

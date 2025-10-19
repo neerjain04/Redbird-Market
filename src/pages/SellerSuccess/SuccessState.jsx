@@ -46,7 +46,7 @@ const SuccessState = () => {
         <div style={sellerSuccessStyles.iconContainer}>
           <CheckCircleIcon />
         </div>
-        <h1 style={sellerSuccessStyles.title}>Welcome to RedBird Market!</h1>
+        <h1 style={sellerSuccessStyles.title}>Welcome to Redbird Markets!</h1>
         <p style={sellerSuccessStyles.description}>
           🎉 Congratulations! Your seller account is now active and ready to start earning money 
           on ISU's premier student marketplace.

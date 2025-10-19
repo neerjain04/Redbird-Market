@@ -128,7 +128,7 @@ const Transactions = () => {
           </div>
           <h1 style={transactionStyles.title}>Order History</h1>
           <p style={transactionStyles.subtitle}>
-            View your purchase and sales history on Redbird Market
+            View your purchase and sales history on Redbird Markets
           </p>
         </div>
 

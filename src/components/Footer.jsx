@@ -12,7 +12,7 @@ const Footer = () => {
         <div style={styles.content}>
           {/* Brand Section */}
           <div style={styles.brandSection}>
-            <h3 style={styles.brandName}>RedBird Market</h3>
+            <h3 style={styles.brandName}>Redbird Markets</h3>
             <p style={styles.brandDescription}>
               The official marketplace for Illinois State University students, faculty, and staff.
             </p>
@@ -66,7 +66,7 @@ const Footer = () => {
         <div style={styles.bottomSection}>
           <div style={styles.bottomContent}>
             <p style={styles.copyright}>
-              © {currentYear} RedBird Market. All rights reserved.
+              © {currentYear} Redbird Markets. All rights reserved.
             </p>
             <p style={styles.disclaimer}>
               Exclusively for Illinois State University community members

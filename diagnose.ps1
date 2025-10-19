@@ -1,13 +1,13 @@
-# RedBird Market - Diagnostic & Health Check Script
+# RedBird Markets - Diagnostic & Health Check Script
 # This script verifies all configurations and tests Firebase connectivity
 
-Write-Host "🔍 RedBird Market - System Diagnostics" -ForegroundColor Green
+Write-Host "🔍 RedBird Markets - System Diagnostics" -ForegroundColor Green
 Write-Host "====================================" -ForegroundColor Green
 Write-Host ""
 
 # Check if we're in the right directory
 if (!(Test-Path "package.json")) {
-    Write-Host "❌ Error: Please run this from the RedBird Market root directory" -ForegroundColor Red
+    Write-Host "❌ Error: Please run this from the RedBird Markets root directory" -ForegroundColor Red
     exit 1
 }
 

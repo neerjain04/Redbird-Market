@@ -118,7 +118,7 @@ const CTASection = ({ user }) => {
       
       <div style={containerStyle}>
         <h2 style={titleStyle}>
-          Ready to Join Redbird Market?
+          Ready to Join Redbird Markets?
         </h2>
         
         <p style={subtitleStyle}>

@@ -15,9 +15,9 @@ const SafetyGuidelines = () => {
       <div style={styles.contentContainer}>
         {/* Overview */}
         <div style={styles.section}>
-          <h2 style={styles.sectionTitle}>Staying Safe on RedBird Market</h2>
+          <h2 style={styles.sectionTitle}>Staying Safe on Redbird Markets</h2>
           <p style={styles.text}>
-            RedBird Market is committed to providing a safe marketplace for the ISU community. 
+            Redbird Markets is committed to providing a safe marketplace for the ISU community. 
             Follow these guidelines to ensure safe transactions.
           </p>
         </div>
@@ -55,7 +55,7 @@ const SafetyGuidelines = () => {
           
           <h3 style={styles.subsectionTitle}>Before Meeting</h3>
           <ul style={styles.list}>
-            <li style={styles.listItem}>Communicate through the RedBird Market messaging system</li>
+            <li style={styles.listItem}>Communicate through the Redbird Markets messaging system</li>
             <li style={styles.listItem}>Ask detailed questions about the item</li>
           </ul>
 
@@ -75,7 +75,7 @@ const SafetyGuidelines = () => {
           
           <ul style={styles.list}>
             <li style={styles.listItem}><strong>Protect Personal Information:</strong> Never share your phone number, home address, or financial details publicly</li>
-            <li style={styles.listItem}><strong>Use Platform Messaging:</strong> Keep all communications within RedBird Market</li>
+            <li style={styles.listItem}><strong>Use Platform Messaging:</strong> Keep all communications within Redbird Markets</li>
             <li style={styles.listItem}><strong>Beware of Scams:</strong> Be suspicious of deals that seem too good to be true</li>
             <li style={styles.listItem}><strong>Verify Identity:</strong> Only transact with verified ISU community members</li>
             <li style={styles.listItem}><strong>Report Suspicious Activity:</strong> Contact us immediately if something seems wrong</li>
@@ -88,7 +88,7 @@ const SafetyGuidelines = () => {
           
           <h3 style={styles.subsectionTitle}>Recommended Payment Methods</h3>
           <ul style={styles.list}>
-            <li style={styles.listItem}><strong>RedBird Market Secure Checkout:</strong> Our integrated Stripe payment system</li>
+            <li style={styles.listItem}><strong>Redbird Markets Secure Checkout:</strong> Our integrated Stripe payment system</li>
           </ul>
 
           <h3 style={styles.subsectionTitle}>Avoid These Payment Methods</h3>

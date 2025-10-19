@@ -105,7 +105,7 @@ export const useSignupForm = () => {
 
       // Send verification email
       await sendEmailVerification(user, {
-        url: 'https://redbird-market.web.app/verify-email',
+        url: 'https://redbirdmarkets.com/verify-email',
         handleCodeInApp: true
       });
 

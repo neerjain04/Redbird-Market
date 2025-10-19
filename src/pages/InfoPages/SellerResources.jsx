@@ -21,7 +21,7 @@ const SellerResources = () => {
           <h2 style={styles.sectionTitle}>Become a Successful Seller</h2>
           <p style={styles.text}>
             Whether you're selling textbooks, furniture, or electronics, these resources will help you 
-            create compelling listings and complete successful transactions on RedBird Market.
+            create compelling listings and complete successful transactions on Redbird Markets.
           </p>
         </div>
 
@@ -57,7 +57,7 @@ const SellerResources = () => {
           <div style={styles.highlight}>
             <h3 style={styles.highlightTitle}>Pricing Tips</h3>
             <ul style={styles.list}>
-              <li style={styles.listItem}>Research similar items on RedBird Market and other platforms</li>
+              <li style={styles.listItem}>Research similar items on Redbird Markets and other platforms</li>
               <li style={styles.listItem}>Consider original price, age, and condition</li>
               <li style={styles.listItem}>Be realistic about used item values</li>
             </ul>
@@ -168,7 +168,7 @@ const SellerResources = () => {
         <div style={{...styles.section, textAlign: 'center'}}>
           <h2 style={styles.sectionTitle}>Ready to Start Selling?</h2>
           <p style={styles.text}>
-            Create your first listing and join thousands of successful sellers on RedBird Market.
+            Create your first listing and join thousands of successful sellers on Redbird Markets.
           </p>
           <button
             style={styles.button}

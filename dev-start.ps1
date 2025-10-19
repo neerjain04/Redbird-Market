@@ -1,7 +1,7 @@
-# RedBird Market Development Starter
+# RedBird Markets Development Starter
 # This script starts both Firebase emulators and the React app in one command
 
-Write-Host "🚀 Starting RedBird Market Development Environment..." -ForegroundColor Green
+Write-Host "🚀 Starting RedBird Markets Development Environment..." -ForegroundColor Green
 Write-Host ""
 Write-Host "   This will start:" -ForegroundColor Gray
 Write-Host "   � Firebase Emulators (yellow text)" -ForegroundColor Yellow

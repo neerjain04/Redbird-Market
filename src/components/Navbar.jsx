@@ -221,7 +221,7 @@ const Navbar = React.memo(({ user, needsVerify }) => {
             e.target.style.textShadow = 'none';
           }}
         >
-          RedBird Market
+          RedBird Markets
         </div>
         
         <div style={styles.navigation}>

@@ -18,7 +18,7 @@ const stripePromise = loadStripe(
 
 export default stripePromise;
 
-// Stripe Connect Express configuration for RedBird Market
+// Stripe Connect Express configuration for Redbird Markets
 export const STRIPE_CONFIG = {
   currency: 'usd',
   country: 'US',
@@ -32,7 +32,7 @@ export const STRIPE_CONFIG = {
   
   // Business profile for Connect accounts
   businessProfile: {
-    name: 'RedBird Market Seller',
+    name: 'Redbird Markets Seller',
     url: process.env.REACT_APP_APP_URL || 'http://localhost:3000',
     support_url: `${process.env.REACT_APP_APP_URL || 'http://localhost:3000'}/support`,
   }

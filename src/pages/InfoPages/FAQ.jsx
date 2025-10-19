@@ -7,11 +7,11 @@ const FAQ = () => {
       category: 'Getting Started',
       questions: [
         {
-          q: 'Who can use RedBird Market?',
-          a: 'RedBird Market is exclusively for Illinois State University students, faculty, and staff with a valid ISU email address.'
+          q: 'Who can use RedBird Markets?',
+          a: 'RedBird Markets is exclusively for Illinois State University students, faculty, and staff with a valid ISU email address.'
         },
         {
-          q: 'Is RedBird Market free to use?',
+          q: 'Is RedBird Markets free to use?',
           a: 'Yes! Creating an account, browsing listings, and messaging other users is completely free. We only charge a small processing fee on completed transactions through our platform.'
         },
         {
@@ -70,7 +70,7 @@ const FAQ = () => {
       category: 'Safety & Security',
       questions: [
         {
-          q: 'Is RedBird Market safe?',
+          q: 'Is RedBird Markets safe?',
           a: 'Yes! We\'ve implemented multiple safety features including ISU email verification, secure messaging, user ratings, and payment protection. Always follow our safety guidelines.'
         },
         {
@@ -128,7 +128,7 @@ const FAQ = () => {
       <div style={styles.header}>
         <h1 style={styles.headerTitle}>Frequently Asked Questions</h1>
         <p style={styles.headerSubtitle}>
-          Find answers to common questions about RedBird Market
+          Find answers to common questions about RedBird Markets
         </p>
       </div>
 

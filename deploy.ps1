@@ -1,7 +1,7 @@
-# RedBird Market Deployment Script
+# RedBird Markets Deployment Script
 # This script builds and deploys your app to Firebase Hosting
 
-Write-Host "🚀 Deploying RedBird Market to Firebase..." -ForegroundColor Green
+Write-Host "🚀 Deploying RedBird Markets to Firebase..." -ForegroundColor Green
 Write-Host ""
 
 # Check if there are uncommitted changes
@@ -28,8 +28,8 @@ if ($LASTEXITCODE -eq 0) {
     if ($LASTEXITCODE -eq 0) {
         Write-Host ""
         Write-Host "✅ Deployment successful!" -ForegroundColor Green
-        Write-Host "   🌐 Your site: https://redbird-market.web.app" -ForegroundColor Cyan
-        Write-Host "   📊 Firebase Console: https://console.firebase.google.com/project/redbird-market" -ForegroundColor Gray
+        Write-Host "   🌐 Your site: https://redbirdmarkets.com" -ForegroundColor Cyan
+        Write-Host "   📊 Firebase Console: https://console.firebase.google.com" -ForegroundColor Gray
     } else {
         Write-Host "❌ Deployment failed!" -ForegroundColor Red
     }

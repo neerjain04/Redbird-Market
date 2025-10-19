@@ -12,7 +12,7 @@ const HeroSection = ({ user }) => {
       <div style={welcomeStyles.heroBackground} />
       <div style={welcomeStyles.heroContent}>
         <h1 style={welcomeStyles.heroTitle}>
-          RedBird Market
+          Redbird Markets
         </h1>
         <p style={welcomeStyles.heroSubtitle}>
           The premier marketplace for Illinois State University community. 

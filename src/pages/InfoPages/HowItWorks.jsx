@@ -10,7 +10,7 @@ const HowItWorks = () => {
     {
       number: 1,
       title: 'Create Your Account',
-      description: 'Sign up using your ISU email address. Verify your email to access all features of RedBird Market.'
+      description: 'Sign up using your ISU email address. Verify your email to access all features of Redbird Markets.'
     },
     {
       number: 2,
@@ -35,22 +35,22 @@ const HowItWorks = () => {
       <div style={styles.header}>
         <h1 style={styles.headerTitle}>How It Works</h1>
         <p style={styles.headerSubtitle}>
-          Your guide to buying and selling on RedBird Market
+          Your guide to buying and selling on Redbird Markets
         </p>
       </div>
 
       <div style={styles.contentContainer}>
         {/* Overview Section */}
         <div style={styles.section}>
-          <h2 style={styles.sectionTitle}>Welcome to RedBird Market</h2>
+          <h2 style={styles.sectionTitle}>Welcome to Redbird Markets</h2>
           <p style={styles.text}>
-            RedBird Market is the official marketplace for the Illinois State University community. 
+            Redbird Markets is the official marketplace for the Illinois State University community. 
             Our platform makes it easy and safe for students, faculty, and staff to buy and sell 
             items within the ISU community.
           </p>
           <p style={styles.text}>
             Whether you're looking for textbooks, furniture, electronics, or anything else, 
-            RedBird Market connects you with trusted members of the ISU community.
+            Redbird Markets connects you with trusted members of the ISU community.
           </p>
         </div>
 
@@ -142,7 +142,7 @@ const HowItWorks = () => {
           <div style={styles.highlight}>
             <h3 style={styles.highlightTitle}>Secure Payments</h3>
             <p style={styles.text}>
-              RedBird Market uses Stripe for secure payment processing. Your financial information 
+              Redbird Markets uses Stripe for secure payment processing. Your financial information 
               is encrypted and never shared with sellers.
             </p>
           </div>
@@ -164,7 +164,7 @@ const HowItWorks = () => {
         }}>
           <h2 style={styles.sectionTitle}>Ready to Get Started?</h2>
           <p style={styles.text}>
-            Join the RedBird Market community today and start buying and selling with fellow ISU members.
+            Join the Redbird Markets community today and start buying and selling with fellow ISU members.
           </p>
           <button
             style={styles.button}

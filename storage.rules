@@ -1,8 +1,87 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
+    
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+    
+    function isVerified() {
+      return request.auth.token.email_verified == true;
+    }
+    
+    function isISUEmail() {
+      return request.auth.token.email.matches('.*@ilstu[.]edu$');
+    }
+    
+    function isImage() {
+      return request.resource.contentType.matches('image/.*');
+    }
+    
+    function isReasonableSize() {
+      // Max 10MB per image
+      return request.resource.size < 10 * 1024 * 1024;
+    }
+    
+    // Listing images: listings/{userId}/{listingId}/{imageFile}
+    match /listings/{userId}/{listingId}/{imageFile} {
+      // Anyone can read listing images (public marketplace)
+      allow read: if true;
+      
+      // Only the owner can upload images
+      // Must be verified, ISU email, image file, reasonable size
+      allow create: if isSignedIn()
+                    && isOwner(userId)
+                    && isVerified()
+                    && isISUEmail()
+                    && isImage()
+                    && isReasonableSize();
+      
+      // Only the owner can update their images
+      allow update: if isSignedIn()
+                    && isOwner(userId)
+                    && isVerified()
+                    && isImage()
+                    && isReasonableSize();
+      
+      // Only the owner can delete their images
+      allow delete: if isSignedIn()
+                    && isOwner(userId);
+    }
+    
+    // Profile images: profiles/{userId}/{imageFile}
+    match /profiles/{userId}/{imageFile} {
+      // Anyone can read profile images (public profiles)
+      allow read: if true;
+      
+      // Only the owner can upload their profile image
+      allow create: if isSignedIn()
+                    && isOwner(userId)
+                    && isVerified()
+                    && isISUEmail()
+                    && isImage()
+                    && isReasonableSize();
+      
+      // Only the owner can update their profile image
+      allow update: if isSignedIn()
+                    && isOwner(userId)
+                    && isVerified()
+                    && isImage()
+                    && isReasonableSize();
+      
+      // Only the owner can delete their profile image
+      allow delete: if isSignedIn()
+                    && isOwner(userId);
+    }
+    
+    // Deny all other paths
     match /{allPaths=**} {
-      allow read, write: if true;
+      allow read, write: if false;
     }
   }
 }

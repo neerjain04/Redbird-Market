@@ -20,7 +20,7 @@ const SocialMedia = () => {
     },
     {
       platform: 'Facebook',
-      handle: 'RedBird Market',
+      handle: 'Redbird Markets',
       url: 'https://facebook.com/redbirdmarket',
       description: 'Join our community group for buying/selling discussions',
       icon: '👥'
@@ -38,14 +38,14 @@ const SocialMedia = () => {
     <div style={styles.pageContainer}>
       <div style={styles.header}>
         <h1 style={styles.headerTitle}>Connect With Us</h1>
-        <p style={styles.headerSubtitle}>Join the RedBird Market community on social media</p>
+        <p style={styles.headerSubtitle}>Join the Redbird Markets community on social media</p>
       </div>
 
       <div style={styles.contentContainer}>
         <div style={styles.section}>
           <h2 style={styles.sectionTitle}>Follow Our Social Media</h2>
           <p style={styles.text}>
-            Stay connected with RedBird Market on your favorite platforms. Get updates on new features, 
+            Stay connected with Redbird Markets on your favorite platforms. Get updates on new features, 
             featured listings, campus events, and connect with fellow ISU students.
           </p>
         </div>
@@ -110,7 +110,7 @@ const SocialMedia = () => {
         <div style={styles.section}>
           <h2 style={styles.sectionTitle}>Tag Us!</h2>
           <p style={styles.text}>
-            Share your RedBird Market finds and experiences! Use our hashtags to be featured:
+            Share your Redbird Markets finds and experiences! Use our hashtags to be featured:
           </p>
           <div style={{
             display: 'flex',
@@ -184,7 +184,7 @@ const SocialMedia = () => {
           <h2 style={styles.sectionTitle}>Stay Updated</h2>
           <p style={styles.text}>
             Don't miss out on important updates, exclusive deals, and community events. 
-            Follow us on all platforms to stay in the loop with everything happening at RedBird Market!
+            Follow us on all platforms to stay in the loop with everything happening at Redbird Markets!
           </p>
         </div>
       </div>

@@ -50,7 +50,7 @@ const Login = () => {
             <div style={styles.brandIcon}>
               <UniversityIcon size={24} color="white" />
             </div>
-            <h1 style={styles.brandText} className="brand-text">RedBird Market</h1>
+            <h1 style={styles.brandText} className="brand-text">Redbird Markets</h1>
           </div>
           <h2 style={styles.title} className="login-title">Welcome Back</h2>
           <p style={styles.subtitle} className="login-subtitle">

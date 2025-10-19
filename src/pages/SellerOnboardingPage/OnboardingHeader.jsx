@@ -29,7 +29,7 @@ const OnboardingHeader = () => {
     <div style={styles.header}>
       <h1 style={styles.title}>Seller Account Setup</h1>
       <p style={styles.subtitle}>
-        Set up your seller account to start earning money on RedBird Market
+        Set up your seller account to start earning money on Redbird Markets
       </p>
     </div>
   );

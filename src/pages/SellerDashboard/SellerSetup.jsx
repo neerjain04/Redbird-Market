@@ -58,7 +58,7 @@ const SellerSetup = () => {
 
       {/* Benefits Section */}
       <div style={modernStyles.benefitsSection}>
-        <h2 style={modernStyles.sectionTitle}>Why Sell on RedBird Market?</h2>
+        <h2 style={modernStyles.sectionTitle}>Why Sell on Redbird Markets?</h2>
         
         <div style={modernStyles.benefitsGrid}>
           <div style={modernStyles.benefitCard}>

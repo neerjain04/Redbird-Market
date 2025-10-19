@@ -16,7 +16,7 @@ const DisputeResolution = () => {
           <h2 style={styles.sectionTitle}>Stripe Payment Dispute Protection</h2>
           <div style={styles.highlight}>
             <p style={styles.text}>
-              <strong>All payment disputes on RedBird Market are handled directly by Stripe</strong>, our secure payment processor. 
+              <strong>All payment disputes on Redbird Markets are handled directly by Stripe</strong>, our secure payment processor. 
               This ensures professional, impartial resolution backed by industry-leading payment security standards.
             </p>
           </div>
@@ -112,7 +112,7 @@ const DisputeResolution = () => {
           </p>
           <ul style={styles.list}>
             <li style={styles.listItem}><strong>Proof of Delivery:</strong> Photos showing item condition at exchange, timestamp, and buyer receipt</li>
-            <li style={styles.listItem}><strong>Communication Records:</strong> Complete message history from RedBird Market platform</li>
+            <li style={styles.listItem}><strong>Communication Records:</strong> Complete message history from Redbird Markets platform</li>
             <li style={styles.listItem}><strong>Original Listing:</strong> Screenshots of your listing description, photos, and price</li>
             <li style={styles.listItem}><strong>Item Description:</strong> Detailed documentation that item matched description</li>
             <li style={styles.listItem}><strong>Meeting Details:</strong> Date, time, location of in-person exchange</li>
@@ -193,21 +193,21 @@ const DisputeResolution = () => {
             <li style={styles.listItem}><strong>Multiple Disputes:</strong> Pattern of lost disputes may result in account restrictions</li>
           </ul>
           <p style={styles.text}>
-            <strong>Card network decisions are final.</strong> Neither buyers nor sellers can appeal through RedBird Market, 
+            <strong>Card network decisions are final.</strong> Neither buyers nor sellers can appeal through Redbird Markets, 
             as the decision is made by Visa, Mastercard, or American Express according to their own rules and regulations.
           </p>
         </div>
 
         <div style={styles.section}>
-          <h2 style={styles.sectionTitle}>RedBird Market's Limited Role</h2>
+          <h2 style={styles.sectionTitle}>Redbird Markets's Limited Role</h2>
           <div style={styles.highlight}>
             <p style={styles.text}>
-              <strong>Important Notice:</strong> RedBird Market does not directly handle payment disputes, chargebacks, or refunds. 
+              <strong>Important Notice:</strong> Redbird Markets does not directly handle payment disputes, chargebacks, or refunds. 
               All payment-related disputes are managed exclusively by Stripe and the card networks (Visa, Mastercard, Amex).
             </p>
           </div>
           <p style={styles.text}>
-            RedBird Market's role is limited to:
+            Redbird Markets's role is limited to:
           </p>
           <ul style={styles.list}>
             <li style={styles.listItem}>Providing a secure platform for transactions</li>
@@ -225,7 +225,7 @@ const DisputeResolution = () => {
           <ul style={styles.list}>
             <li style={styles.listItem}><strong>Stripe Disputes:</strong> Visit <a href="https://stripe.com/docs/disputes" target="_blank" rel="noopener noreferrer" style={styles.link}>Stripe's Dispute Documentation</a></li>
             <li style={styles.listItem}><strong>Card Network Policies:</strong> Review your card issuer's chargeback rights</li>
-            <li style={styles.listItem}><strong>Platform Support:</strong> <a href="/contact-us" style={styles.link}>Contact RedBird Market Support</a> for platform-related issues</li>
+            <li style={styles.listItem}><strong>Platform Support:</strong> <a href="/contact-us" style={styles.link}>Contact Redbird Markets Support</a> for platform-related issues</li>
           </ul>
         </div>
       </div>

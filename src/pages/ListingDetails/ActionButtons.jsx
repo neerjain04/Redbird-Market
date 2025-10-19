@@ -107,7 +107,7 @@ const ActionButtons = ({ listing, seller, onMessageSeller, isOwner }) => {
       {/* Safety Notice */}
       <div style={modernStyles.safetyNotice}>
         <p style={modernStyles.safetyText}>
-          <strong>Safety First:</strong> Meet in public places for safety. RedBird Market facilitates secure transactions between ISU students.
+          <strong>Safety First:</strong> Meet in public places for safety. Redbird Markets facilitates secure transactions between ISU students.
         </p>
       </div>
     </div>

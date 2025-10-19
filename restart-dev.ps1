@@ -1,12 +1,12 @@
-# RedBird Market - Development Environment Restart Script
+# RedBird Markets - Development Environment Restart Script
 # This script ensures Firebase Functions are restarted with the new Stripe configuration
 
-Write-Host "🚀 Restarting RedBird Market Development Environment..." -ForegroundColor Green
+Write-Host "🚀 Restarting RedBird Markets Development Environment..." -ForegroundColor Green
 Write-Host ""
 
 # Check if we're in the right directory
 if (!(Test-Path "package.json")) {
-    Write-Host "❌ Error: Please run this from the RedBird Market root directory" -ForegroundColor Red
+    Write-Host "❌ Error: Please run this from the RedBird Markets root directory" -ForegroundColor Red
     exit 1
 }
 

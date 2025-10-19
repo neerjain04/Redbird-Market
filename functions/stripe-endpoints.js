@@ -1,4 +1,4 @@
-// Stripe Connect Express endpoints for RedBird Market
+// Stripe Connect Express endpoints for RedBird Markets
 
 const functions = require('firebase-functions/v1');
 const admin = require('firebase-admin');
@@ -20,13 +20,13 @@ const stripe = require('stripe')(stripeSecretKey);
 // Stripe Connect Express configuration
 // NOTE: This must match PLATFORM.FEE_PERCENTAGE in src/constants/index.js
 const CONNECT_CONFIG = {
-  platformFeePercentage: 0.05, // 5% platform fee for RedBird Market
-  returnUrl: 'https://redbird-market.web.app/seller-success',
-  refreshUrl: 'https://redbird-market.web.app/seller-retry',
+  platformFeePercentage: 0.05, // 5% platform fee for RedBird Markets
+  returnUrl: 'https://redbirdmarkets.com/seller-success',
+  refreshUrl: 'https://redbirdmarkets.com/seller-retry',
   businessProfile: {
-    name: 'RedBird Market Seller',
-    url: 'https://redbird-market.web.app',
-    support_url: 'https://redbird-market.web.app/support',
+    name: 'RedBird Markets Seller',
+    url: 'https://redbirdmarkets.com',
+    support_url: 'https://redbirdmarkets.com/support',
   }
 };
 

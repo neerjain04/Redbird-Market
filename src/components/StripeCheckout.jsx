@@ -258,7 +258,7 @@ function CheckoutForm({ listing, onSuccess, onCancel }) {
           Complete Your Purchase
         </h2>
         <p className="checkout-subtitle">
-          You're buying "{listing.title}" from the RedBird Market
+          You're buying "{listing.title}" from the Redbird Markets
         </p>
       </div>
 

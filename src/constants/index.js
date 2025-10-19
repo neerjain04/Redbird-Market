@@ -1,4 +1,4 @@
-// Shared constants for RedBird Market
+// Shared constants for Redbird Markets
 
 // Official ISU Colors (based on brand guidelines)
 export const COLORS = {
@@ -274,7 +274,7 @@ export const TYPOGRAPHY = {
 // Platform configuration
 export const PLATFORM = {
   FEE_PERCENTAGE: 0.05, // 5% - Must match backend functions/stripe-endpoints.js
-  NAME: 'RedBird Market',
+  NAME: 'Redbird Markets',
   EMAIL_DOMAIN: '@ilstu.edu',
 };
 

@@ -8,7 +8,7 @@ const SignupPrompt = ({ onNavigateToSignup }) => {
   return (
     <div style={styles.signupSection}>
       <p style={styles.signupText}>
-        New to RedBird Market?
+        New to Redbird Markets?
       </p>
       <button
         style={styles.signupButton}

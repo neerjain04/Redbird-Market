@@ -15,7 +15,7 @@ const CommunityGuidelines = () => {
         <div style={styles.section}>
           <h2 style={styles.sectionTitle}>Our Commitment</h2>
           <p style={styles.text}>
-            RedBird Market is built on trust, respect, and community. These guidelines help ensure 
+            Redbird Markets is built on trust, respect, and community. These guidelines help ensure 
             a positive experience for all ISU community members.
           </p>
         </div>
@@ -63,7 +63,7 @@ const CommunityGuidelines = () => {
 
         <div style={styles.section}>
           <h2 style={styles.sectionTitle}>Prohibited Items</h2>
-          <p style={styles.text}>The following items may NOT be listed on RedBird Market:</p>
+          <p style={styles.text}>The following items may NOT be listed on Redbird Markets:</p>
           <ul style={styles.list}>
             <li style={styles.listItem}>Illegal substances or drug paraphernalia</li>
             <li style={styles.listItem}>Weapons, ammunition, or explosives</li>
@@ -86,7 +86,7 @@ const CommunityGuidelines = () => {
             <h3 style={styles.subsectionTitle}>ALL SALES ARE FINAL</h3>
             <p style={styles.text}>
               <strong>Once payment is completed, all sales are final.</strong> There are no refunds, returns, or exchanges 
-              through RedBird Market. Buyers must inspect items thoroughly before purchasing. Payment disputes must be handled 
+              through Redbird Markets. Buyers must inspect items thoroughly before purchasing. Payment disputes must be handled 
               through Stripe and your card issuer.
             </p>
           </div>
@@ -95,7 +95,7 @@ const CommunityGuidelines = () => {
           <div style={styles.highlight}>
             <p style={styles.text}>
               <strong>WARNING:</strong> Any payments made outside of Stripe (cash, Venmo, Zelle, PayPal, etc.) are completely 
-              at your own risk. RedBird Market provides NO protection, dispute resolution, or support for off-platform transactions. 
+              at your own risk. Redbird Markets provides NO protection, dispute resolution, or support for off-platform transactions. 
               Users accepting off-platform payments violate these guidelines and forfeit all platform protections.
             </p>
           </div>
@@ -152,7 +152,7 @@ const CommunityGuidelines = () => {
               <li style={styles.listItem}>Local law enforcement (as appropriate)</li>
             </ul>
             <p style={styles.text}>
-              By using RedBird Market, you consent to the sharing of relevant information with university officials and 
+              By using Redbird Markets, you consent to the sharing of relevant information with university officials and 
               law enforcement when necessary to investigate violations or ensure campus safety.
             </p>
           </div>
@@ -179,7 +179,7 @@ const CommunityGuidelines = () => {
         <div style={styles.section}>
           <h2 style={styles.sectionTitle}>Updates to Guidelines</h2>
           <p style={styles.text}>
-            These guidelines may be updated periodically. Continued use of RedBird Market constitutes 
+            These guidelines may be updated periodically. Continued use of Redbird Markets constitutes 
             acceptance of any changes.
           </p>
         </div>

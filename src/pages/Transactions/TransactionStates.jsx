@@ -62,7 +62,7 @@ export const EmptyState = ({ filter }) => {
         return {
           icon: <ShoppingBagIcon />,
           title: 'No Purchases Yet',
-          message: 'You haven\'t made any purchases on Redbird Market yet. Browse the marketplace to find great deals!'
+          message: 'You haven\'t made any purchases on Redbird Markets yet. Browse the marketplace to find great deals!'
         };
       case 'sales':
         return {
@@ -74,7 +74,7 @@ export const EmptyState = ({ filter }) => {
         return {
           icon: <EmptyBoxIcon />,
           title: 'No Orders Found',
-          message: 'You haven\'t made any transactions yet. Start buying or selling on Redbird Market!'
+          message: 'You haven\'t made any transactions yet. Start buying or selling on Redbird Markets!'
         };
     }
   };

@@ -50,7 +50,7 @@ const ChatHeader = ({ seller }) => {
         <h2 style={directPageStyles.sellerName}>
           {seller?.name || 'Unknown User'}
         </h2>
-        <p style={directPageStyles.sellerStatus}>Active on Redbird Market</p>
+        <p style={directPageStyles.sellerStatus}>Active on Redbird Markets</p>
       </div>
     </div>
   );

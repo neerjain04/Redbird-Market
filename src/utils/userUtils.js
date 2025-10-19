@@ -1,5 +1,5 @@
 // userUtils.js
-// Centralized utility for fetching user details in Redbird Market
+// Centralized utility for fetching user details in Redbird Markets
 
 import { db } from "../services/firebase";
 import { doc, getDoc } from "firebase/firestore";

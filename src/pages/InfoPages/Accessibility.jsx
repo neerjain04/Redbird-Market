@@ -13,7 +13,7 @@ const Accessibility = () => {
         <div style={styles.section}>
           <h2 style={styles.sectionTitle}>Our Commitment</h2>
           <p style={styles.text}>
-            RedBird Market is committed to ensuring digital accessibility for people with disabilities. 
+            Redbird Markets is committed to ensuring digital accessibility for people with disabilities. 
             We are continually improving the user experience for everyone and applying relevant accessibility standards.
           </p>
         </div>
@@ -42,7 +42,7 @@ const Accessibility = () => {
         <div style={styles.section}>
           <h2 style={styles.sectionTitle}>Assistive Technology Support</h2>
           <p style={styles.text}>
-            RedBird Market is designed to work with:
+            Redbird Markets is designed to work with:
           </p>
           <ul style={styles.list}>
             <li style={styles.listItem}>Screen readers (JAWS, NVDA, VoiceOver)</li>
@@ -80,7 +80,7 @@ const Accessibility = () => {
         <div style={styles.section}>
           <h2 style={styles.sectionTitle}>Feedback</h2>
           <p style={styles.text}>
-            We welcome your feedback on the accessibility of RedBird Market. If you encounter 
+            We welcome your feedback on the accessibility of Redbird Markets. If you encounter 
             accessibility barriers, please contact us:
           </p>
           <ul style={styles.list}>

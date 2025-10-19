@@ -71,7 +71,7 @@ const useEmailVerification = () => {
 
     try {
       await sendEmailVerification(auth.currentUser, {
-        url: 'https://redbird-market.web.app/verify-email',
+        url: 'https://redbirdmarkets.com/verify-email',
         handleCodeInApp: true
       });
       setStatus('resent');

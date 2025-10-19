@@ -17,7 +17,7 @@ const StudentLife = () => {
         <div style={styles.section}>
           <h2 style={styles.sectionTitle}>Welcome to RedBird Nation</h2>
           <p style={styles.text}>
-            RedBird Market is proud to serve the Illinois State University community. 
+            Redbird Markets is proud to serve the Illinois State University community. 
             Beyond buying and selling, we're here to help you connect with everything ISU has to offer.
           </p>
         </div>
@@ -36,7 +36,7 @@ const StudentLife = () => {
         <div style={styles.section}>
           <h2 style={styles.sectionTitle}>Campus Events</h2>
           <p style={styles.text}>
-            Find items for campus events on RedBird Market:
+            Find items for campus events on Redbird Markets:
           </p>
           <ul style={styles.list}>
             <li style={styles.listItem}><strong>Homecoming:</strong> Spirit gear, decorations, tailgating supplies</li>
@@ -60,13 +60,13 @@ const StudentLife = () => {
         <div style={styles.section}>
           <h2 style={styles.sectionTitle}>Living on Campus</h2>
           <p style={styles.text}>
-            Find dorm essentials and apartment furniture on RedBird Market:
+            Find dorm essentials and apartment furniture on Redbird Markets:
           </p>
           <ul style={styles.list}>
             <li style={styles.listItem}><strong>Residence Halls:</strong> Watterson, Manchester, Hewett-Manchester</li>
             <li style={styles.listItem}><strong>Apartments:</strong> Cardinal Court, Off-campus housing</li>
             <li style={styles.listItem}><strong>Dining:</strong> Meal plan options, on-campus dining</li>
-            <li style={styles.listItem}><strong>RedBird Market Items:</strong> Mini fridges, loft beds, decor</li>
+            <li style={styles.listItem}><strong>Redbird Markets Items:</strong> Mini fridges, loft beds, decor</li>
           </ul>
         </div>
 
@@ -76,7 +76,7 @@ const StudentLife = () => {
             <li style={styles.listItem}><strong>Campus Shuttle:</strong> Free transportation</li>
             <li style={styles.listItem}><strong>Bike Rentals:</strong> Sustainable transportation</li>
             <li style={styles.listItem}><strong>Parking:</strong> Student parking permits</li>
-            <li style={styles.listItem}><strong>RedBird Market:</strong> Buy and sell bikes, parking passes, and more</li>
+            <li style={styles.listItem}><strong>Redbird Markets:</strong> Buy and sell bikes, parking passes, and more</li>
           </ul>
         </div>
 
@@ -101,7 +101,7 @@ const StudentLife = () => {
         </div>
 
         <div style={styles.section}>
-          <h2 style={styles.sectionTitle}>Connect on RedBird Market</h2>
+          <h2 style={styles.sectionTitle}>Connect on Redbird Markets</h2>
           <p style={styles.text}>
             Join thousands of ISU students buying and selling on campus:
           </p>

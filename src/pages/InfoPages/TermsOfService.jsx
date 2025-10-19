@@ -13,10 +13,10 @@ const TermsOfService = () => {
         <div style={styles.section}>
           <div style={styles.highlight}>
             <p style={styles.text}>
-              <strong>Important Notice:</strong> RedBird Market is an independent student project and is NOT affiliated with, 
+              <strong>Important Notice:</strong> RedBird Markets is an independent student project and is NOT affiliated with, 
               endorsed by, or sponsored by Illinois State University. The terms "ISU," "Redbird," and "Illinois State University" 
               are used only descriptively to indicate the target user community. All transactions occur directly between users. 
-              RedBird Market is not a party to any sale and accepts no responsibility for item condition, delivery, payment issues, 
+              RedBird Markets is not a party to any sale and accepts no responsibility for item condition, delivery, payment issues, 
               fraud, or user conduct.
             </p>
           </div>
@@ -25,7 +25,7 @@ const TermsOfService = () => {
         <div style={styles.section}>
           <h2 style={styles.sectionTitle}>1. Acceptance of Terms</h2>
           <p style={styles.text}>
-            By accessing and using RedBird Market ("Platform," "Service," "we," "us"), you ("User," "you") accept and 
+            By accessing and using RedBird Markets ("Platform," "Service," "we," "us"), you ("User," "you") accept and 
             agree to be bound by these Terms of Service ("Terms"). If you do not agree to these terms, you must not use 
             our platform. Your continued use after any modifications constitutes acceptance of the updated terms.
           </p>
@@ -34,7 +34,7 @@ const TermsOfService = () => {
         <div style={styles.section}>
           <h2 style={styles.sectionTitle}>2. Eligibility</h2>
           <p style={styles.text}>
-            RedBird Market is exclusively available to current Illinois State University students, faculty, 
+            RedBird Markets is exclusively available to current Illinois State University students, faculty, 
             and staff with a valid ISU email address. Users must be at least 18 years old or have parental consent.
           </p>
           <ul style={styles.list}>
@@ -87,7 +87,7 @@ const TermsOfService = () => {
         <div style={styles.section}>
           <h2 style={styles.sectionTitle}>5. Listings and Content</h2>
           <p style={styles.text}>
-            Users are solely responsible for all content they post on RedBird Market. You retain ownership of your 
+            Users are solely responsible for all content they post on RedBird Markets. You retain ownership of your 
             listings but grant us a non-exclusive, worldwide, royalty-free license to display, reproduce, and distribute 
             your content on the platform.
           </p>
@@ -106,7 +106,7 @@ const TermsOfService = () => {
           <div style={styles.highlight}>
             <h3 style={styles.subsectionTitle}>No Platform Liability - Not a Party to Sales</h3>
             <p style={styles.text}>
-              <strong>IMPORTANT:</strong> RedBird Market is a marketplace platform only. We are NOT a party to any transaction 
+              <strong>IMPORTANT:</strong> RedBird Markets is a marketplace platform only. We are NOT a party to any transaction 
               between buyers and sellers. All sales occur directly between users. We accept NO responsibility for:
             </p>
             <ul style={styles.list}>
@@ -121,7 +121,7 @@ const TermsOfService = () => {
 
           <h3 style={styles.subsectionTitle}>Stripe Payment Processing</h3>
           <p style={styles.text}>
-            All payments are processed exclusively through Stripe, Inc., a third-party payment processor. RedBird Market:
+            All payments are processed exclusively through Stripe, Inc., a third-party payment processor. RedBird Markets:
           </p>
           <ul style={styles.list}>
             <li style={styles.listItem}><strong>Does NOT store credit card numbers</strong> - All payment data is handled by Stripe</li>
@@ -135,7 +135,7 @@ const TermsOfService = () => {
           <div style={styles.highlight}>
             <p style={styles.text}>
               <strong>ALL SALES ARE FINAL.</strong> Once a payment is completed through Stripe, there are NO refunds, reversals, 
-              or credits issued by RedBird Market under any circumstances. Buyers must inspect items thoroughly before purchasing. 
+              or credits issued by RedBird Markets under any circumstances. Buyers must inspect items thoroughly before purchasing. 
               Any payment disputes must be filed directly with Stripe and your card issuer according to their chargeback policies.
             </p>
           </div>
@@ -143,13 +143,13 @@ const TermsOfService = () => {
           <h3 style={styles.subsectionTitle}>Off-Platform Payments</h3>
           <p style={styles.text}>
             <strong>WARNING:</strong> Any payments made outside of Stripe (cash, Venmo, Zelle, PayPal, etc.) are completely at your 
-            own risk. RedBird Market provides NO protection, dispute resolution, or support for off-platform transactions. Users 
+            own risk. RedBird Markets provides NO protection, dispute resolution, or support for off-platform transactions. Users 
             conducting off-platform payments violate these Terms and do so without any platform protections.
           </p>
 
           <h3 style={styles.subsectionTitle}>Tax Obligations</h3>
           <p style={styles.text}>
-            Users are solely responsible for reporting income and paying all applicable taxes on transactions. RedBird Market 
+            Users are solely responsible for reporting income and paying all applicable taxes on transactions. RedBird Markets 
             does not provide tax advice or reporting.
           </p>
         </div>
@@ -158,7 +158,7 @@ const TermsOfService = () => {
           <h2 style={styles.sectionTitle}>7. User Safety and In-Person Exchanges</h2>
           <div style={styles.highlight}>
             <p style={styles.text}>
-              <strong>USERS ARE SOLELY RESPONSIBLE FOR THEIR OWN SAFETY.</strong> RedBird Market does not verify user identities, 
+              <strong>USERS ARE SOLELY RESPONSIBLE FOR THEIR OWN SAFETY.</strong> RedBird Markets does not verify user identities, 
               conduct background checks, or supervise in-person exchanges. We provide NO guarantee regarding user safety, trustworthiness, 
               or conduct.
             </p>
@@ -173,7 +173,7 @@ const TermsOfService = () => {
             <li style={styles.listItem}>Report suspicious behavior to ISU Police (438-8631) if necessary</li>
           </ul>
           <p style={styles.text}>
-            <strong>Platform Communication:</strong> RedBird Market is only responsible for messages sent through our platform. 
+            <strong>Platform Communication:</strong> RedBird Markets is only responsible for messages sent through our platform. 
             We are NOT responsible for any communications conducted off-platform (text messages, phone calls, social media DMs, emails, etc.). 
             Users communicate off-platform at their own risk.
           </p>
@@ -182,14 +182,14 @@ const TermsOfService = () => {
         <div style={styles.section}>
           <h2 style={styles.sectionTitle}>8. Disputes and Refunds</h2>
           <p style={styles.text}>
-            <strong>RedBird Market does NOT mediate disputes.</strong> All payment disputes, chargebacks, and refund requests are 
+            <strong>RedBird Markets does NOT mediate disputes.</strong> All payment disputes, chargebacks, and refund requests are 
             handled exclusively by Stripe, Inc. and the card networks (Visa, Mastercard, American Express).
           </p>
           <ul style={styles.list}>
             <li style={styles.listItem}>To dispute a payment, contact your card issuer (bank) within 60-120 days</li>
             <li style={styles.listItem}>Your bank will file a chargeback with Stripe on your behalf</li>
             <li style={styles.listItem}>Stripe handles all dispute processing according to card network rules</li>
-            <li style={styles.listItem}>Card network decisions are final - neither RedBird Market nor users can appeal</li>
+            <li style={styles.listItem}>Card network decisions are final - neither RedBird Markets nor users can appeal</li>
             <li style={styles.listItem}>Sellers may be charged a $15 dispute fee by Stripe regardless of outcome</li>
           </ul>
           <p style={styles.text}>
@@ -200,12 +200,12 @@ const TermsOfService = () => {
         <div style={styles.section}>
           <h2 style={styles.sectionTitle}>9. Intellectual Property</h2>
           <p style={styles.text}>
-            RedBird Market owns all rights to the platform code, design, logo, branding, and original content. Users retain ownership 
+            RedBird Markets owns all rights to the platform code, design, logo, branding, and original content. Users retain ownership 
             of their listing content but grant us a non-exclusive, worldwide, royalty-free license to display, reproduce, modify, 
             and distribute such content for platform operations.
           </p>
           <ul style={styles.list}>
-            <li style={styles.listItem}>Platform name, logo, and design are proprietary to RedBird Market</li>
+            <li style={styles.listItem}>Platform name, logo, and design are proprietary to RedBird Markets</li>
             <li style={styles.listItem}>Users may not copy, modify, or redistribute platform code or design</li>
             <li style={styles.listItem}>User-generated content license is perpetual and survives account deletion</li>
             <li style={styles.listItem}>Users must not infringe on third-party intellectual property rights</li>
@@ -216,7 +216,7 @@ const TermsOfService = () => {
           <h2 style={styles.sectionTitle}>10. User Indemnification</h2>
           <div style={styles.highlight}>
             <p style={styles.text}>
-              <strong>You agree to indemnify, defend, and hold harmless RedBird Market, its operators, affiliates, and service providers 
+              <strong>You agree to indemnify, defend, and hold harmless RedBird Markets, its operators, affiliates, and service providers 
               from any claims, damages, losses, liabilities, and expenses (including legal fees) arising from:</strong>
             </p>
             <ul style={styles.list}>
@@ -234,7 +234,7 @@ const TermsOfService = () => {
           <h2 style={styles.sectionTitle}>11. Disclaimers and "As Is" Service</h2>
           <div style={styles.highlight}>
             <p style={styles.text}>
-              <strong>RedBird Market is provided "AS IS" and "AS AVAILABLE" without warranties of any kind, either express or implied, 
+              <strong>RedBird Markets is provided "AS IS" and "AS AVAILABLE" without warranties of any kind, either express or implied, 
               including but not limited to implied warranties of merchantability, fitness for a particular purpose, or non-infringement.</strong>
             </p>
           </div>
@@ -253,7 +253,7 @@ const TermsOfService = () => {
           <h2 style={styles.sectionTitle}>12. Limitation of Liability</h2>
           <div style={styles.highlight}>
             <p style={styles.text}>
-              <strong>TO THE MAXIMUM EXTENT PERMITTED BY LAW:</strong> RedBird Market, its operators, affiliates, and service 
+              <strong>TO THE MAXIMUM EXTENT PERMITTED BY LAW:</strong> RedBird Markets, its operators, affiliates, and service 
               providers SHALL NOT BE LIABLE for any indirect, incidental, special, consequential, punitive, or exemplary damages, 
               including but not limited to:
             </p>
@@ -277,7 +277,7 @@ const TermsOfService = () => {
           <h2 style={styles.sectionTitle}>13. University Disclaimer</h2>
           <div style={styles.highlight}>
             <p style={styles.text}>
-              <strong>NOT AFFILIATED WITH ILLINOIS STATE UNIVERSITY:</strong> RedBird Market is an independent student project and is 
+              <strong>NOT AFFILIATED WITH ILLINOIS STATE UNIVERSITY:</strong> RedBird Markets is an independent student project and is 
               NOT affiliated with, endorsed by, sponsored by, or approved by Illinois State University, its Board of Trustees, administration, 
               faculty, or staff. The use of "ISU," "Redbird," "Illinois State University," and related terms is purely descriptive to indicate 
               the target user community (ISU-affiliated individuals). Illinois State University bears no responsibility for this platform, 

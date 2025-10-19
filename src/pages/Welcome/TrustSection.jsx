@@ -163,7 +163,7 @@ const TrustSection = () => {
         <div style={headerStyle}>
           <h2 style={titleStyle}>How It Works</h2>
           <p style={subtitleStyle}>
-            Getting started on Redbird Market is simple and secure. Follow these easy steps to join your campus community.
+            Getting started on Redbird Markets is simple and secure. Follow these easy steps to join your campus community.
           </p>
         </div>
 

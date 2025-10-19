@@ -13,7 +13,7 @@ const PrivacyPolicy = () => {
         <div style={styles.section}>
           <div style={styles.highlight}>
             <p style={styles.text}>
-              <strong>Key Points:</strong> RedBird Market NEVER stores credit card numbers or payment data. All payments are 
+              <strong>Key Points:</strong> Redbird Markets NEVER stores credit card numbers or payment data. All payments are 
               processed by Stripe, Inc., a PCI-DSS Level 1 certified payment processor. This site is hosted in the United States. 
               By using our platform, you consent to data transfer and processing in the U.S.
             </p>
@@ -63,9 +63,9 @@ const PrivacyPolicy = () => {
         <div style={styles.section}>
           <h2 style={styles.sectionTitle}>3. Payment Data and Stripe Processing</h2>
           <div style={styles.highlight}>
-            <h3 style={styles.subsectionTitle}>RedBird Market NEVER Stores Payment Information</h3>
+            <h3 style={styles.subsectionTitle}>Redbird Markets NEVER Stores Payment Information</h3>
             <p style={styles.text}>
-              <strong>CRITICAL:</strong> RedBird Market does NOT store, process, or have access to your credit card numbers, 
+              <strong>CRITICAL:</strong> Redbird Markets does NOT store, process, or have access to your credit card numbers, 
               CVV codes, or full payment details. All payment processing is handled exclusively by Stripe, Inc., a PCI-DSS 
               Level 1 certified payment processor.
             </p>
@@ -109,7 +109,7 @@ const PrivacyPolicy = () => {
           <h3 style={styles.subsectionTitle}>For Legal Reasons</h3>
           <ul style={styles.list}>
             <li style={styles.listItem}>To comply with law enforcement requests, subpoenas, or court orders</li>
-            <li style={styles.listItem}>To protect rights, property, or safety of RedBird Market, users, or the public</li>
+            <li style={styles.listItem}>To protect rights, property, or safety of Redbird Markets, users, or the public</li>
             <li style={styles.listItem}>To enforce our Terms of Service or investigate violations</li>
             <li style={styles.listItem}>In connection with legal proceedings or governmental requests</li>
           </ul>
@@ -217,7 +217,7 @@ const PrivacyPolicy = () => {
           <h2 style={styles.sectionTitle}>10. International Users and Data Transfer</h2>
           <div style={styles.highlight}>
             <p style={styles.text}>
-              <strong>United States Hosting:</strong> RedBird Market is hosted in the United States using Google Firebase services. 
+              <strong>United States Hosting:</strong> Redbird Markets is hosted in the United States using Google Firebase services. 
               All data is stored and processed on servers located in the U.S. By using our platform, you consent to the transfer, 
               storage, and processing of your information in the United States, which may have different data protection laws than 
               your country of residence.
@@ -232,7 +232,7 @@ const PrivacyPolicy = () => {
         <div style={styles.section}>
           <h2 style={styles.sectionTitle}>11. Children's Privacy</h2>
           <p style={styles.text}>
-            RedBird Market is intended for users 18 years or older (or with parental consent). We do not knowingly collect personal 
+            Redbird Markets is intended for users 18 years or older (or with parental consent). We do not knowingly collect personal 
             information from children under 13 years of age in compliance with COPPA (Children's Online Privacy Protection Act).
           </p>
           <p style={styles.text}>
@@ -245,7 +245,7 @@ const PrivacyPolicy = () => {
           <h2 style={styles.sectionTitle}>12. University Affiliation Disclaimer</h2>
           <div style={styles.highlight}>
             <p style={styles.text}>
-              <strong>NOT AFFILIATED WITH ILLINOIS STATE UNIVERSITY:</strong> RedBird Market is an independent student project and is 
+              <strong>NOT AFFILIATED WITH ILLINOIS STATE UNIVERSITY:</strong> Redbird Markets is an independent student project and is 
               NOT affiliated with, endorsed by, or approved by Illinois State University. We are not part of the official university 
               infrastructure and operate independently. Illinois State University is not responsible for this platform, its data practices, 
               or user activities.

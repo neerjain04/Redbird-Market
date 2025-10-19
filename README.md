@@ -1,4 +1,4 @@
-# Redbird-Market
+# Redbird-Markets
 An online marketplace by a Redbird, for Redbirds.
 
 ---

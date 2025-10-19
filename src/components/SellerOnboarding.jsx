@@ -225,7 +225,7 @@ function SellerOnboarding({ user, onComplete }) {
 
             {/* Benefits Grid */}
             <div style={modernStyles.benefitsSection}>
-              <h2 style={modernStyles.sectionTitle}>Why Sell on RedBird Market?</h2>
+              <h2 style={modernStyles.sectionTitle}>Why Sell on Redbird Markets?</h2>
               <div style={modernStyles.benefitsGrid}>
                 <div style={modernStyles.benefitCard}>
                   <div style={modernStyles.benefitIcon}>
@@ -412,7 +412,7 @@ function SellerOnboarding({ user, onComplete }) {
               <h1 style={modernStyles.heroTitle}>You're All Set!</h1>
               <p style={modernStyles.heroSubtitle}>
                 Congratulations! Your seller account is active and ready to start earning money 
-                on RedBird Market.
+                on Redbird Markets.
               </p>
             </div>
 
