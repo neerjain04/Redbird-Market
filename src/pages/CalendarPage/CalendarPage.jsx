@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useCalendarEvents } from './useCalendarEvents';
 import CalendarView from './CalendarView';
 import EventsList from './EventsList';
@@ -22,6 +22,12 @@ const CalendarPage = () => {
     loading,
     dateStr
   } = useCalendarEvents();
+
+  // Update last calendar visit timestamp when user opens this page
+  useEffect(() => {
+    const now = new Date().toISOString();
+    localStorage.setItem('lastCalendarVisit', now);
+  }, []);
 
   const formattedDate = selectedDate.toLocaleDateString('en-US', {
     weekday: 'long',

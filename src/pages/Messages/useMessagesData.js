@@ -37,29 +37,34 @@ export const useMessagesData = () => {
         .filter(Boolean);
       
       const uniqueUids = [...new Set(otherUids)];
-      const infos = { ...userInfos };
 
-      await Promise.all(uniqueUids.map(async (uid) => {
-        if (!infos[uid]) {
+      // Only fetch user info we don't already have
+      const uidsToFetch = uniqueUids.filter(uid => !userInfos[uid]);
+      
+      if (uidsToFetch.length > 0) {
+        const newInfos = {};
+        await Promise.all(uidsToFetch.map(async (uid) => {
           try {
             const userDoc = doc(db, 'users', uid);
             const snap = await getDoc(userDoc);
             if (snap.exists()) {
-              infos[uid] = snap.data();
+              newInfos[uid] = snap.data();
             }
           } catch (error) {
             console.error('Error fetching user info:', error);
-            infos[uid] = { name: 'Unknown User', profilePic: '' };
+            newInfos[uid] = { name: 'Unknown User', profilePic: '' };
           }
-        }
-      }));
+        }));
 
-      setUserInfos(infos);
+        // Update state with new user infos
+        setUserInfos(prev => ({ ...prev, ...newInfos }));
+      }
+
       setLoading(false);
     });
 
     return () => unsubscribe();
-  }, [user, userInfos]);
+  }, [user]); // REMOVED userInfos from dependencies to prevent infinite loop
 
   return {
     threads,

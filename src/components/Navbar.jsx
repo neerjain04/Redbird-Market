@@ -10,8 +10,10 @@ const Navbar = React.memo(({ user, needsVerify }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const [isScrolled, setIsScrolled] = useState(false);
-  const [hasUnreadMessages, setHasUnreadMessages] = useState(false);
-  const [hasUnreadNotifications, setHasUnreadNotifications] = useState(false);
+  const [unreadMessagesCount, setUnreadMessagesCount] = useState(0);
+  const [unreadNotificationsCount, setUnreadNotificationsCount] = useState(0);
+  const [todayEventsCount, setTodayEventsCount] = useState(0);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const isWelcomePage = location.pathname === '/' || location.pathname === '/welcome';
 
   // Scroll detection for welcome page
@@ -38,18 +40,30 @@ const Navbar = React.memo(({ user, needsVerify }) => {
   // Listen for unread messages
   useEffect(() => {
     if (!user) {
-      setHasUnreadMessages(false);
+      setUnreadMessagesCount(0);
       return;
     }
 
     const messagesQuery = query(
       collection(db, 'messages'),
-      where('receiverId', '==', user.uid),
-      where('read', '==', false)
+      where('participants', 'array-contains', user.uid)
     );
 
     const unsubscribe = onSnapshot(messagesQuery, (snapshot) => {
-      setHasUnreadMessages(!snapshot.empty);
+      // Count threads where the last message wasn't sent by the current user
+      // and hasn't been read by them
+      let count = 0;
+      snapshot.docs.forEach(doc => {
+        const data = doc.data();
+        // If there's a lastMessage and it wasn't sent by current user
+        if (data.lastMessage && data.lastMessageSender && data.lastMessageSender !== user.uid) {
+          // Check if current user has read it
+          if (!data.readBy || !data.readBy.includes(user.uid)) {
+            count++;
+          }
+        }
+      });
+      setUnreadMessagesCount(count);
     }, (error) => {
       console.error('Error listening to messages:', error);
     });
@@ -60,18 +74,25 @@ const Navbar = React.memo(({ user, needsVerify }) => {
   // Listen for unread notifications
   useEffect(() => {
     if (!user) {
-      setHasUnreadNotifications(false);
+      setUnreadNotificationsCount(0);
       return;
     }
 
     const notificationsQuery = query(
       collection(db, 'notifications'),
-      where('userId', '==', user.uid),
-      where('read', '==', false)
+      where('recipientId', '==', user.uid)
     );
 
     const unsubscribe = onSnapshot(notificationsQuery, (snapshot) => {
-      setHasUnreadNotifications(!snapshot.empty);
+      // Count notifications with status 'unread' or 'pending'
+      let count = 0;
+      snapshot.docs.forEach(doc => {
+        const data = doc.data();
+        if (data.status === 'unread' || data.status === 'pending') {
+          count++;
+        }
+      });
+      setUnreadNotificationsCount(count);
     }, (error) => {
       console.error('Error listening to notifications:', error);
     });
@@ -79,17 +100,89 @@ const Navbar = React.memo(({ user, needsVerify }) => {
     return () => unsubscribe();
   }, [user]);
 
+  // Listen for today's calendar events (only show badge for new events since last visit)
+  useEffect(() => {
+    if (!user) {
+      setTodayEventsCount(0);
+      return;
+    }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const todayStr = today.toISOString().split('T')[0]; // YYYY-MM-DD format
+
+    // Get last calendar visit timestamp from localStorage
+    const lastVisit = localStorage.getItem('lastCalendarVisit');
+    const lastVisitTime = lastVisit ? new Date(lastVisit).getTime() : 0;
+
+    const calendarQuery = query(
+      collection(db, 'calendarEvents'),
+      where('buyerId', '==', user.uid)
+    );
+
+    const calendarQuery2 = query(
+      collection(db, 'calendarEvents'),
+      where('sellerId', '==', user.uid)
+    );
+
+    let count = 0;
+    let unsubscribe1;
+
+    const updateCount = () => {
+      setTodayEventsCount(count);
+    };
+
+    unsubscribe1 = onSnapshot(calendarQuery, (snapshot) => {
+      count = 0;
+      snapshot.docs.forEach(doc => {
+        const data = doc.data();
+        // Only count events for today that were created after last visit
+        if (data.date === todayStr) {
+          const eventCreatedAt = data.createdAt?.toMillis() || 0;
+          if (eventCreatedAt > lastVisitTime) {
+            count++;
+          }
+        }
+      });
+      
+      // Also check seller events
+      onSnapshot(calendarQuery2, (snapshot2) => {
+        snapshot2.docs.forEach(doc => {
+          const data = doc.data();
+          // Only count events for today that were created after last visit
+          if (data.date === todayStr) {
+            const eventCreatedAt = data.createdAt?.toMillis() || 0;
+            if (eventCreatedAt > lastVisitTime) {
+              count++;
+            }
+          }
+        });
+        updateCount();
+      }, (error) => {
+        console.error('Error listening to calendar events:', error);
+      });
+    }, (error) => {
+      console.error('Error listening to calendar events:', error);
+    });
+
+    return () => {
+      if (unsubscribe1) unsubscribe1();
+    };
+  }, [user]);
+
   const handleLogout = useCallback(async () => {
     try {
       await signOut(auth);
-      alert("You have been logged out.");
+      alert("You have been logged out successfully.");
+      setIsMobileMenuOpen(false); // Close mobile menu on logout
       navigate("/");
     } catch (error) {
-      alert("Failed to log out.");
+      alert("Unable to log out. Please try again.");
     }
   }, [navigate]);
 
   const goToHome = useCallback(() => {
+    setIsMobileMenuOpen(false); // Close mobile menu when navigating
     if (user && user.emailVerified) {
       navigate("/market");
     } else {
@@ -198,12 +291,101 @@ const Navbar = React.memo(({ user, needsVerify }) => {
     right: '8px',
     width: '8px',
     height: '8px',
-    backgroundColor: '#22c55e', // Green color for notifications
+    backgroundColor: COLORS.white, // White dot for all notifications
     borderRadius: '50%',
-    border: '2px solid ' + (isWelcomePage && !isScrolled ? 'rgba(255, 255, 255, 0.95)' : COLORS.primary),
-    boxShadow: '0 2px 4px rgba(0, 0, 0, 0.2)',
+    border: '2px solid ' + (isWelcomePage && !isScrolled ? COLORS.primary : 'rgba(255, 255, 255, 0.3)'),
+    boxShadow: '0 2px 4px rgba(0, 0, 0, 0.3)',
     animation: 'pulse 2s infinite',
     zIndex: 1,
+  });
+
+  const getMobileMenuButtonStyles = () => ({
+    // Base styles, display controlled by CSS media queries
+    position: 'relative',
+  });
+
+  const getHamburgerLineStyles = (index, isOpen) => {
+    const baseColor = isWelcomePage && !isScrolled ? COLORS.primary : COLORS.white;
+    const baseStyle = {
+      width: '100%',
+      height: '3px',
+      backgroundColor: baseColor,
+      borderRadius: '3px',
+      transition: 'all 0.3s ease',
+      transformOrigin: 'center',
+      position: 'absolute',
+      left: 0,
+    };
+
+    if (isOpen) {
+      if (index === 0) {
+        return { ...baseStyle, top: '50%', transform: 'translateY(-50%) rotate(45deg)' };
+      } else if (index === 1) {
+        return { ...baseStyle, opacity: 0, top: '50%' };
+      } else {
+        return { ...baseStyle, top: '50%', transform: 'translateY(-50%) rotate(-45deg)' };
+      }
+    }
+
+    // Closed state positions
+    if (index === 0) {
+      return { ...baseStyle, top: '0' };
+    } else if (index === 1) {
+      return { ...baseStyle, top: '50%', transform: 'translateY(-50%)' };
+    } else {
+      return { ...baseStyle, bottom: '0' };
+    }
+  };
+
+  const getMobileOverlayStyles = () => ({
+    position: 'fixed',
+    top: '72px',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: isWelcomePage && !isScrolled ? 'rgba(255, 255, 255, 0.98)' : COLORS.primary,
+    zIndex: 1050,
+    overflowY: 'auto',
+    animation: 'slideDown 0.3s ease',
+    backdropFilter: 'blur(10px)',
+    // display controlled by CSS media queries via className
+  });
+
+  const getMobileLinksStyles = () => ({
+    listStyle: 'none',
+    padding: LAYOUT.spacing.xl,
+    margin: 0,
+    display: 'flex',
+    flexDirection: 'column',
+    gap: LAYOUT.spacing.sm,
+  });
+
+  const getMobileLinkStyles = () => ({
+    color: isWelcomePage && !isScrolled ? COLORS.text.primary : COLORS.white,
+    textDecoration: 'none',
+    fontSize: '1.1rem',
+    fontWeight: '600',
+    padding: LAYOUT.spacing.lg,
+    borderRadius: LAYOUT.borderRadius.md,
+    display: 'block',
+    transition: 'all 0.2s ease',
+    backgroundColor: isWelcomePage && !isScrolled ? 'rgba(0, 0, 0, 0.03)' : 'rgba(255, 255, 255, 0.1)',
+    border: isWelcomePage && !isScrolled ? '1px solid rgba(0, 0, 0, 0.1)' : '1px solid rgba(255, 255, 255, 0.2)',
+  });
+
+  const getMobileLogoutButtonStyles = () => ({
+    width: '100%',
+    backgroundColor: isWelcomePage && !isScrolled ? COLORS.primary : COLORS.white,
+    color: isWelcomePage && !isScrolled ? COLORS.white : COLORS.primary,
+    border: 'none',
+    borderRadius: LAYOUT.borderRadius.md,
+    padding: LAYOUT.spacing.lg,
+    fontSize: '1.1rem',
+    fontWeight: '700',
+    cursor: 'pointer',
+    transition: 'all 0.2s ease',
+    marginTop: LAYOUT.spacing.md,
+    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
   });
 
   return (
@@ -224,13 +406,28 @@ const Navbar = React.memo(({ user, needsVerify }) => {
           RedBird Markets
         </div>
         
-        <div style={styles.navigation}>
+        {/* Mobile menu button */}
+        {user && (
+          <button
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            style={getMobileMenuButtonStyles()}
+            className="mobile-menu-button"
+            aria-label="Toggle menu"
+          >
+            <div style={getHamburgerLineStyles(0, isMobileMenuOpen)}></div>
+            <div style={getHamburgerLineStyles(1, isMobileMenuOpen)}></div>
+            <div style={getHamburgerLineStyles(2, isMobileMenuOpen)}></div>
+          </button>
+        )}
+        
+        <div style={styles.navigation} className="desktop-navigation">
           {user && (
             <ul style={getLinksContainerStyles()}>
               <li>
                 <Link 
                   to="/seller-dashboard" 
                   style={getLinkStyles()}
+                  onClick={() => setIsMobileMenuOpen(false)}
                   {...getLinkHoverHandlers()}
                 >
                   Dashboard
@@ -240,6 +437,7 @@ const Navbar = React.memo(({ user, needsVerify }) => {
                 <Link 
                   to="/add-listing" 
                   style={getLinkStyles()}
+                  onClick={() => setIsMobileMenuOpen(false)}
                   {...getLinkHoverHandlers()}
                 >
                   Sell
@@ -249,6 +447,7 @@ const Navbar = React.memo(({ user, needsVerify }) => {
                 <Link 
                   to="/my-listings" 
                   style={getLinkStyles()}
+                  onClick={() => setIsMobileMenuOpen(false)}
                   {...getLinkHoverHandlers()}
                 >
                   My Items
@@ -258,6 +457,7 @@ const Navbar = React.memo(({ user, needsVerify }) => {
                 <Link 
                   to="/transactions" 
                   style={getLinkStyles()}
+                  onClick={() => setIsMobileMenuOpen(false)}
                   {...getLinkHoverHandlers()}
                 >
                   Orders
@@ -267,11 +467,12 @@ const Navbar = React.memo(({ user, needsVerify }) => {
                 <Link 
                   to="/direct" 
                   style={getLinkStyles()}
+                  onClick={() => setIsMobileMenuOpen(false)}
                   {...getLinkHoverHandlers()}
                 >
                   Messages
                 </Link>
-                {hasUnreadMessages && (
+                {unreadMessagesCount > 0 && (
                   <span style={getNotificationDotStyles()}></span>
                 )}
               </li>
@@ -279,27 +480,33 @@ const Navbar = React.memo(({ user, needsVerify }) => {
                 <Link 
                   to="/notifications" 
                   style={getLinkStyles()}
+                  onClick={() => setIsMobileMenuOpen(false)}
                   {...getLinkHoverHandlers()}
                 >
                   Notifications
                 </Link>
-                {hasUnreadNotifications && (
+                {unreadNotificationsCount > 0 && (
+                  <span style={getNotificationDotStyles()}></span>
+                )}
+              </li>
+              <li style={{position: 'relative'}}>
+                <Link 
+                  to="/calendar" 
+                  style={getLinkStyles()}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  {...getLinkHoverHandlers()}
+                >
+                  Calendar
+                </Link>
+                {todayEventsCount > 0 && (
                   <span style={getNotificationDotStyles()}></span>
                 )}
               </li>
               <li>
                 <Link 
-                  to="/calendar" 
-                  style={getLinkStyles()}
-                  {...getLinkHoverHandlers()}
-                >
-                  Calendar
-                </Link>
-              </li>
-              <li>
-                <Link 
                   to="/profile" 
                   style={getLinkStyles()}
+                  onClick={() => setIsMobileMenuOpen(false)}
                   {...getLinkHoverHandlers()}
                 >
                   Profile
@@ -318,6 +525,115 @@ const Navbar = React.memo(({ user, needsVerify }) => {
             </button>
           )}
         </div>
+
+        {/* Mobile navigation overlay */}
+        {user && isMobileMenuOpen && (
+          <div style={getMobileOverlayStyles()} className="mobile-overlay">
+            <ul style={getMobileLinksStyles()}>
+              <li>
+                <Link 
+                  to="/seller-dashboard" 
+                  style={getMobileLinkStyles()}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  Dashboard
+                </Link>
+              </li>
+              <li>
+                <Link 
+                  to="/add-listing" 
+                  style={getMobileLinkStyles()}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  Sell
+                </Link>
+              </li>
+              <li>
+                <Link 
+                  to="/my-listings" 
+                  style={getMobileLinkStyles()}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  My Items
+                </Link>
+              </li>
+              <li>
+                <Link 
+                  to="/transactions" 
+                  style={getMobileLinkStyles()}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  Orders
+                </Link>
+              </li>
+              <li style={{position: 'relative'}}>
+                <Link 
+                  to="/direct" 
+                  style={getMobileLinkStyles()}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  Messages
+                  {unreadMessagesCount > 0 && (
+                    <span style={{
+                      ...styles.mobileBadge,
+                      color: COLORS.white,
+                      marginLeft: '8px'
+                    }}>●</span>
+                  )}
+                </Link>
+              </li>
+              <li style={{position: 'relative'}}>
+                <Link 
+                  to="/notifications" 
+                  style={getMobileLinkStyles()}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  Notifications
+                  {unreadNotificationsCount > 0 && (
+                    <span style={{
+                      ...styles.mobileBadge,
+                      color: COLORS.white,
+                      marginLeft: '8px'
+                    }}>●</span>
+                  )}
+                </Link>
+              </li>
+              <li style={{position: 'relative'}}>
+                <Link 
+                  to="/calendar" 
+                  style={getMobileLinkStyles()}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  Calendar
+                  {todayEventsCount > 0 && (
+                    <span style={{
+                      ...styles.mobileBadge,
+                      color: COLORS.white,
+                      marginLeft: '8px'
+                    }}>●</span>
+                  )}
+                </Link>
+              </li>
+              <li>
+                <Link 
+                  to="/profile" 
+                  style={getMobileLinkStyles()}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  Profile
+                </Link>
+              </li>
+              <li>
+                <button 
+                  onClick={handleLogout} 
+                  style={getMobileLogoutButtonStyles()}
+                >
+                  Sign Out
+                </button>
+              </li>
+            </ul>
+          </div>
+        )}
       </div>
     </nav>
   );
@@ -351,11 +667,12 @@ const styles = {
     alignItems: 'center',
     padding: `${LAYOUT.spacing.lg} ${LAYOUT.spacing.xl}`,
     minHeight: '72px',
+    position: 'relative',
   },
   logo: {
     color: COLORS.white,
     cursor: 'pointer',
-    fontSize: '1.75rem',
+    fontSize: 'clamp(1.25rem, 4vw, 1.75rem)', // Responsive font size
     fontWeight: '800',
     letterSpacing: '-0.025em',
     textTransform: 'none',
@@ -385,7 +702,7 @@ const styles = {
   link: {
     color: COLORS.white,
     textDecoration: 'none',
-    fontSize: '0.9rem',
+    fontSize: 'clamp(0.8rem, 1.5vw, 0.9rem)', // Responsive font size
     fontWeight: '500',
     padding: `${LAYOUT.spacing.md} ${LAYOUT.spacing.lg}`,
     borderRadius: LAYOUT.borderRadius.md,
@@ -401,18 +718,25 @@ const styles = {
     border: `2px solid ${COLORS.white}`,
     borderRadius: LAYOUT.borderRadius.md,
     padding: `${LAYOUT.spacing.md} ${LAYOUT.spacing.xl}`,
-    fontSize: '0.95rem',
+    fontSize: 'clamp(0.85rem, 1.5vw, 0.95rem)', // Responsive font size
     fontWeight: '600',
     cursor: 'pointer',
     transition: 'all 0.3s ease',
     boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
     letterSpacing: '0.025em',
+    whiteSpace: 'nowrap',
     '&:hover': {
       backgroundColor: COLORS.accent,
       color: COLORS.text.onYellow,
       transform: 'translateY(-2px)',
       boxShadow: '0 4px 16px rgba(0, 0, 0, 0.2)',
     },
+  },
+  mobileBadge: {
+    color: '#22c55e',
+    fontSize: '1.5rem',
+    marginLeft: '8px',
+    verticalAlign: 'middle',
   },
 };
 

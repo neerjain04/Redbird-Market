@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { signInWithEmailAndPassword, signOut, sendEmailVerification, sendPasswordResetEmail } from 'firebase/auth';
 import { doc, getDoc, setDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from '../../services/firebase';
+import { formatAuthError, formatFirestoreError } from '../../utils/errorMessages';
 
 // Helper function for retrying Firestore operations
 async function safeGetDoc(ref, retries = 2) {
@@ -33,7 +34,7 @@ const useLogin = () => {
   // Validate ISU email
   const validateEmail = (email) => {
     if (!email.endsWith('@ilstu.edu')) {
-      setErrorMsg('Only ISU emails are allowed.');
+      setErrorMsg('Please use a valid ISU email address (@ilstu.edu).');
       return false;
     }
     return true;
@@ -68,44 +69,14 @@ const useLogin = () => {
     }
   };
 
-  // Format error messages
+  // Format error messages using centralized utility
   const formatErrorMessage = (error) => {
-    const code = error?.code || '';
-    let msg = error?.message || 'Login failed.';
-
-    // Detect Brave browser
-    const isBrave = navigator.brave && typeof navigator.brave.isBrave === 'function';
-    
-    if (msg.includes('client is offline') || code === 'unavailable' || code === 'auth/network-request-failed') {
-      if (isBrave) {
-        return 'Unable to connect to authentication service. Please disable Brave Shields for this site (click the lion icon in the address bar) or use a different browser.';
-      }
-      return 'Network issue reaching the database. Check your connection, disable aggressive ad/privacy blocking, or try again.';
-    } else if (code === 'permission-denied') {
-      return 'Permission denied while fetching profile. Try logging out and back in.';
-    } else if (code === 'auth/wrong-password') {
-      return 'Incorrect password. Please try again.';
-    } else if (code === 'auth/user-not-found') {
-      return 'No account found with this email. Please sign up first.';
-    } else if (code === 'auth/invalid-email') {
-      return 'Invalid email format.';
-    } else if (code === 'auth/too-many-requests') {
-      return 'Too many failed attempts. Please try again later.';
-    } else if (code === 'auth/popup-blocked' || code === 'auth/popup-closed-by-user') {
-      if (isBrave) {
-        return 'Authentication popup was blocked. Please disable Brave Shields for this site or allow popups.';
-      }
-      return 'Authentication popup was blocked. Please allow popups for this site.';
-    } else if (code === 'auth/unauthorized-domain') {
-      return 'This domain is not authorized. Please contact support.';
+    // Check if it's a Firestore error (permission-denied, etc.)
+    if (error?.code?.startsWith('permission-denied') || error?.code === 'unavailable') {
+      return formatFirestoreError(error);
     }
-
-    // Generic message with Brave hint if applicable
-    if (isBrave && (msg.includes('Failed') || msg.includes('blocked') || msg.includes('third-party'))) {
-      return msg + ' (Try disabling Brave Shields for this site)';
-    }
-
-    return msg;
+    // Otherwise treat as auth error
+    return formatAuthError(error);
   };
 
   // Handle login process
@@ -162,11 +133,11 @@ const useLogin = () => {
 
     try {
       await sendEmailVerification(unverifiedUser);
-      alert('Verification email sent! Please check your inbox.');
+      alert('Verification email sent successfully. Please check your inbox and spam folder.');
       setCooldown(true);
       setTimeout(() => setCooldown(false), 60000);
     } catch (error) {
-      alert(error.message);
+      alert(formatAuthError(error));
     }
   };
 
@@ -178,7 +149,7 @@ const useLogin = () => {
   // Handle forgot password
   const handleForgotPassword = useCallback(async () => {
     if (!email) {
-      alert('Please enter your ISU email address first, then click "Forgot Password".');
+      alert('Please enter your ISU email address in the email field, then click "Forgot Password".');
       return;
     }
 
@@ -189,17 +160,9 @@ const useLogin = () => {
 
     try {
       await sendPasswordResetEmail(auth, email);
-      alert('Password reset email sent! Please check your ISU email inbox and follow the instructions to reset your password.');
+      alert('Password reset email sent successfully. Please check your ISU email inbox and follow the instructions to reset your password.');
     } catch (error) {
-      if (error.code === 'auth/user-not-found') {
-        alert('No account found with this email address. Please check your email or sign up for a new account.');
-      } else if (error.code === 'auth/invalid-email') {
-        alert('Invalid email format. Please enter a valid ISU email address.');
-      } else if (error.code === 'auth/too-many-requests') {
-        alert('Too many password reset requests. Please try again later.');
-      } else {
-        alert('Failed to send password reset email. Please try again or contact support.');
-      }
+      alert(formatAuthError(error));
       console.error('Password reset error:', error);
     }
   }, [email]);

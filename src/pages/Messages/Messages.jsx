@@ -1,8 +1,10 @@
 // Messages/Messages.jsx
 // Refactored messages page with extracted components
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { db } from '../../services/firebase';
+import { doc, updateDoc, arrayUnion } from 'firebase/firestore';
 import { styles } from './styles';
 import { useMessagesData } from './useMessagesData';
 import ThreadsList from './ThreadsList';
@@ -40,6 +42,30 @@ const LockIcon = () => (
 const Messages = () => {
   const navigate = useNavigate();
   const { threads, userInfos, loading, currentUser } = useMessagesData();
+
+  // Mark all threads as read when user visits Messages page
+  useEffect(() => {
+    if (!currentUser || loading || threads.length === 0) return;
+
+    const markThreadsAsRead = async () => {
+      for (const thread of threads) {
+        if (thread.lastMessageSender && thread.lastMessageSender !== currentUser.uid) {
+          if (!thread.readBy || !thread.readBy.includes(currentUser.uid)) {
+            try {
+              const threadRef = doc(db, 'messages', thread.id);
+              await updateDoc(threadRef, {
+                readBy: arrayUnion(currentUser.uid)
+              });
+            } catch (error) {
+              console.error('Error marking thread as read:', error);
+            }
+          }
+        }
+      }
+    };
+
+    markThreadsAsRead();
+  }, [currentUser, loading, threads]);
 
   const handleThreadClick = (threadId) => {
     navigate(`/direct/${threadId}`);

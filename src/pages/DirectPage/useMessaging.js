@@ -95,7 +95,7 @@ export const useMessaging = (threadId, user) => {
       setText('');
     } catch (error) {
       console.error('Error sending message:', error);
-      alert('Failed to send message. Please try again.');
+      alert('Unable to send message. Please check your connection and try again.');
     }
   };
 

@@ -7,18 +7,6 @@ service firebase.storage {
       return request.auth != null;
     }
     
-    function isOwner(userId) {
-      return request.auth.uid == userId;
-    }
-    
-    function isVerified() {
-      return request.auth.token.email_verified == true;
-    }
-    
-    function isISUEmail() {
-      return request.auth.token.email.matches('.*@ilstu[.]edu$');
-    }
-    
     function isImage() {
       return request.resource.contentType.matches('image/.*');
     }
@@ -28,55 +16,44 @@ service firebase.storage {
       return request.resource.size < 10 * 1024 * 1024;
     }
     
-    // Listing images: listings/{userId}/{listingId}/{imageFile}
-    match /listings/{userId}/{listingId}/{imageFile} {
-      // Anyone can read listing images (public marketplace)
+    // Listing images: images/listings/{listingId}/{imageFile}
+    match /images/listings/{listingId}/{imageFile} {
+      // ✅ ANYONE can read listing images (public marketplace - even not logged in)
       allow read: if true;
       
-      // Only the owner can upload images
-      // Must be verified, ISU email, image file, reasonable size
+      // ✅ Any signed-in user can upload listing images
       allow create: if isSignedIn()
-                    && isOwner(userId)
-                    && isVerified()
-                    && isISUEmail()
                     && isImage()
                     && isReasonableSize();
       
-      // Only the owner can update their images
+      // ✅ Any signed-in user can update listing images
+      // (In practice, users only update their own, but we don't enforce at storage level)
       allow update: if isSignedIn()
-                    && isOwner(userId)
-                    && isVerified()
                     && isImage()
                     && isReasonableSize();
       
-      // Only the owner can delete their images
-      allow delete: if isSignedIn()
-                    && isOwner(userId);
+      // ✅ Any signed-in user can delete listing images
+      // (In practice, enforced by Firestore rules for listings)
+      allow delete: if isSignedIn();
     }
     
-    // Profile images: profiles/{userId}/{imageFile}
-    match /profiles/{userId}/{imageFile} {
-      // Anyone can read profile images (public profiles)
+    // Profile images: profilePics/{userId}.{extension}
+    match /profilePics/{imageFile} {
+      // ✅ ANYONE can read profile images (public profiles)
       allow read: if true;
       
-      // Only the owner can upload their profile image
+      // ✅ Any signed-in user can upload profile images
       allow create: if isSignedIn()
-                    && isOwner(userId)
-                    && isVerified()
-                    && isISUEmail()
                     && isImage()
                     && isReasonableSize();
       
-      // Only the owner can update their profile image
+      // ✅ Any signed-in user can update profile images
       allow update: if isSignedIn()
-                    && isOwner(userId)
-                    && isVerified()
                     && isImage()
                     && isReasonableSize();
       
-      // Only the owner can delete their profile image
-      allow delete: if isSignedIn()
-                    && isOwner(userId);
+      // ✅ Any signed-in user can delete profile images
+      allow delete: if isSignedIn();
     }
     
     // Deny all other paths

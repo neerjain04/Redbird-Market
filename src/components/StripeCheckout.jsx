@@ -4,7 +4,7 @@ import { Elements, CardElement, useStripe, useElements } from '@stripe/react-str
 import stripePromise, { calculateFees, PAYMENT_STATUS } from '../services/stripe';
 import { auth, db } from '../services/firebase';
 import { doc, addDoc, collection, updateDoc, serverTimestamp } from 'firebase/firestore';
-import { COLORS, PLATFORM } from '../constants';
+import { COLORS, PLATFORM, LAYOUT } from '../constants';
 
 // Stripe Card Element styling to match ISU theme
 const cardElementOptions = {
@@ -59,7 +59,20 @@ function CheckoutForm({ listing, onSuccess, onCancel }) {
         
         setClientSecret(result.data.clientSecret);
       } catch (err) {
-        setError('Failed to initialize payment. Please try again.');
+        console.error('Payment initialization error:', err);
+        
+        // More detailed error messages
+        if (err.code === 'unauthenticated') {
+          setError('Please sign in to complete your purchase.');
+        } else if (err.code === 'permission-denied') {
+          setError('Seller account not set up properly. Please contact support.');
+        } else if (err.code === 'failed-precondition') {
+          setError(err.message || 'Unable to complete purchase at this time.');
+        } else if (err.message) {
+          setError(err.message);
+        } else {
+          setError('Failed to initialize payment. Please try again or contact support.');
+        }
       }
     };
 
@@ -72,6 +85,11 @@ function CheckoutForm({ listing, onSuccess, onCancel }) {
     event.preventDefault();
 
     if (!stripe || !elements) {
+      return;
+    }
+
+    if (!clientSecret) {
+      setError('Payment not initialized. Please refresh and try again.');
       return;
     }
 
@@ -105,41 +123,94 @@ function CheckoutForm({ listing, onSuccess, onCancel }) {
       }
 
       if (paymentIntent.status === 'succeeded') {
-        const transactionData = {
-          stripePaymentIntentId: paymentIntent.id,
-          listingId: listing.id,
-          listingTitle: listing.title,
-          itemName: listing.title,
-          buyerId: user.uid,
-          buyerEmail: user.email,
-          sellerId: listing.sellerId || listing.createdBy,
-          amount: Math.round(listing.price * 100),
-          sellerAmount: Math.round(listing.price * 100 * 0.95),
-          platformFee: Math.round(listing.price * 100 * 0.05),
-          status: 'completed',
-          paymentMethodId: paymentMethod.id,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        };
-
-        const transactionRef = await addDoc(collection(db, 'transactions'), transactionData);
-
-        await updateDoc(doc(db, 'listings', listing.id), {
-          status: 'sold',
-          soldAt: serverTimestamp(),
-          soldTo: user.uid,
-          transactionId: transactionRef.id,
-        });
-
+        // Payment succeeded! Now wait for webhook to create transaction
         setPaymentSucceeded(true);
         
-        setTimeout(() => {
-          onSuccess({
-            transactionId: transactionRef.id,
-            paymentIntent,
-            listing,
-          });
-        }, 1500);
+        // Poll Firestore to check if webhook has created the transaction
+        const checkTransaction = async () => {
+          try {
+            const { collection: firestoreCollection, query, where, getDocs } = await import('firebase/firestore');
+            
+            let attempts = 0;
+            const maxAttempts = 5; // Try for 5 seconds
+            
+            while (attempts < maxAttempts) {
+              const transactionsQuery = query(
+                firestoreCollection(db, 'transactions'),
+                where('stripePaymentIntentId', '==', paymentIntent.id)
+              );
+              
+              const transactionSnap = await getDocs(transactionsQuery);
+              
+              if (!transactionSnap.empty) {
+                // Transaction created by webhook! 
+                const transactionDoc = transactionSnap.docs[0];
+                
+                setTimeout(() => {
+                  onSuccess({
+                    transactionId: transactionDoc.id,
+                    paymentIntent,
+                    listing,
+                  });
+                }, 1500);
+                return;
+              }
+              
+              // Wait 1 second before trying again
+              await new Promise(resolve => setTimeout(resolve, 1000));
+              attempts++;
+            }
+            
+            // Webhook didn't process in time - create transaction ourselves as fallback
+            console.log('Webhook timeout - creating transaction in frontend as fallback');
+            
+            const transactionData = {
+              stripePaymentIntentId: paymentIntent.id,
+              listingId: listing.id,
+              listingTitle: listing.title,
+              itemName: listing.title,
+              buyerId: user.uid,
+              buyerEmail: user.email,
+              sellerId: listing.sellerId || listing.createdBy,
+              amount: Math.round(listing.price * 100),
+              sellerAmount: Math.round(listing.price * 100 * 0.95),
+              platformFee: Math.round(listing.price * 100 * 0.05),
+              status: 'completed',
+              paymentMethodId: paymentMethod.id,
+              createdAt: serverTimestamp(),
+              updatedAt: serverTimestamp(),
+            };
+
+            const transactionRef = await addDoc(collection(db, 'transactions'), transactionData);
+
+            await updateDoc(doc(db, 'listings', listing.id), {
+              status: 'sold',
+              soldAt: serverTimestamp(),
+              soldTo: user.uid,
+              transactionId: transactionRef.id,
+            });
+            
+            setTimeout(() => {
+              onSuccess({
+                transactionId: transactionRef.id,
+                paymentIntent,
+                listing,
+              });
+            }, 1500);
+            
+          } catch (error) {
+            console.error('Error checking/creating transaction:', error);
+            // Still show success - payment went through
+            setTimeout(() => {
+              onSuccess({
+                paymentIntent,
+                listing,
+              });
+            }, 1500);
+          }
+        };
+        
+        checkTransaction();
       } else {
         throw new Error('Payment was not completed successfully');
       }
@@ -167,58 +238,67 @@ function CheckoutForm({ listing, onSuccess, onCancel }) {
               <span>Amount:</span>
               <span>${fees.total}</span>
             </div>
-            <div className="detail-row">
-              <span>Transaction ID:</span>
-              <span>#{Date.now()}</span>
-            </div>
           </div>
         </div>
 
         <style jsx>{`
           .checkout-success {
+            max-width: 480px;
+            margin: 0 auto;
             text-align: center;
-            padding: 40px;
-            background: linear-gradient(135deg, #e8f5e8, #f0f9ff);
-            border-radius: 16px;
-            border: 2px solid #4caf50;
+            padding: 48px 32px;
+            background: ${COLORS.white};
+            border-radius: ${LAYOUT.borderRadius.lg};
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+            border: 1px solid ${COLORS.border};
           }
 
           .success-animation {
-            animation: successBounce 0.6s ease-out;
+            animation: fadeIn 0.5s ease-out;
           }
 
           .success-icon {
-            font-size: 4rem;
-            display: block;
-            margin-bottom: 20px;
-            animation: celebrate 1s ease-in-out infinite;
+            width: 64px;
+            height: 64px;
+            background: ${COLORS.success};
+            color: ${COLORS.white};
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 0 auto 24px;
+            animation: scaleIn 0.5s ease-out;
           }
 
           .checkout-success h2 {
-            color: #2e7d32;
-            margin-bottom: 10px;
-            font-size: 1.8rem;
+            color: ${COLORS.text.primary};
+            margin-bottom: 12px;
+            font-size: 1.5rem;
+            font-weight: 600;
           }
 
           .checkout-success p {
-            color: #555;
-            margin-bottom: 20px;
-            font-size: 1.1rem;
+            color: ${COLORS.text.secondary};
+            margin-bottom: 24px;
+            font-size: 0.95rem;
+            line-height: 1.5;
           }
 
           .success-details {
-            background: white;
-            border-radius: 12px;
+            background: ${COLORS.grayLight};
+            border-radius: ${LAYOUT.borderRadius.md};
             padding: 20px;
-            margin-top: 20px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-top: 24px;
+            border: 1px solid ${COLORS.border};
           }
 
           .detail-row {
             display: flex;
             justify-content: space-between;
-            padding: 8px 0;
-            border-bottom: 1px solid #eee;
+            padding: 12px 0;
+            border-bottom: 1px solid ${COLORS.border};
           }
 
           .detail-row:last-child {
@@ -226,24 +306,23 @@ function CheckoutForm({ listing, onSuccess, onCancel }) {
           }
 
           .detail-row span:first-child {
-            font-weight: 600;
-            color: #666;
+            font-weight: 500;
+            color: ${COLORS.text.secondary};
           }
 
           .detail-row span:last-child {
-            color: var(--isu-red);
+            color: ${COLORS.primary};
             font-weight: 600;
           }
 
-          @keyframes successBounce {
-            0% { transform: scale(0.8) translateY(20px); opacity: 0; }
-            50% { transform: scale(1.05) translateY(-5px); opacity: 1; }
-            100% { transform: scale(1) translateY(0); }
+          @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
           }
 
-          @keyframes celebrate {
-            0%, 100% { transform: rotate(-5deg) scale(1); }
-            50% { transform: rotate(5deg) scale(1.1); }
+          @keyframes scaleIn {
+            from { transform: scale(0); }
+            to { transform: scale(1); }
           }
         `}</style>
       </div>
@@ -253,10 +332,7 @@ function CheckoutForm({ listing, onSuccess, onCancel }) {
   return (
     <form onSubmit={handleSubmit} className="checkout-form">
       <div className="checkout-header">
-        <h2 className="checkout-title">
-          <span className="checkout-icon">💳</span>
-          Complete Your Purchase
-        </h2>
+        <h2 className="checkout-title">Complete Your Purchase</h2>
         <p className="checkout-subtitle">
           You're buying "{listing.title}" from the Redbird Markets
         </p>
@@ -264,17 +340,12 @@ function CheckoutForm({ listing, onSuccess, onCancel }) {
 
       <div className="payment-summary">
         <div className="summary-header">
-          <span className="summary-icon">📋</span>
           <h3>Payment Summary</h3>
         </div>
         <div className="summary-details">
           <div className="summary-row">
             <span>Item Price:</span>
             <span>${fees.subtotal}</span>
-          </div>
-          <div className="info-note">
-            <i className="fas fa-info-circle"></i>
-            <span>No additional fees for buyers! The seller pays a {(PLATFORM.FEE_PERCENTAGE * 100)}% commission.</span>
           </div>
           <div className="summary-row total-row">
             <span>Total:</span>
@@ -284,10 +355,7 @@ function CheckoutForm({ listing, onSuccess, onCancel }) {
       </div>
 
       <div className="card-section">
-        <label className="card-label">
-          <span className="label-icon">💳</span>
-          Payment Information
-        </label>
+        <label className="card-label">Payment Information</label>
         <div className="card-element-wrapper">
           <CardElement options={cardElementOptions} />
         </div>
@@ -295,8 +363,7 @@ function CheckoutForm({ listing, onSuccess, onCancel }) {
 
       {error && (
         <div className="error-message">
-          <span className="error-icon">!</span>
-          <span>{error}</span>
+          <strong>Error:</strong> {error}
         </div>
       )}
 
@@ -320,235 +387,174 @@ function CheckoutForm({ listing, onSuccess, onCancel }) {
               Processing...
             </>
           ) : (
-            <>
-              <span className="pay-icon">🚀</span>
-              Pay ${fees.total}
-            </>
+            `Pay $${fees.total}`
           )}
         </button>
       </div>
 
       <div className="security-notice">
-        <span className="security-icon">🔒</span>
-        <span>Your payment information is secure and encrypted</span>
+        🔒 Your payment information is secure and encrypted
       </div>
 
       <style jsx>{`
         .checkout-form {
-          max-width: 500px;
+          max-width: 480px;
           margin: 0 auto;
-          padding: 30px;
-          background: white;
-          border-radius: 20px;
-          box-shadow: 0 20px 60px rgba(0,0,0,0.15);
-          border: 1px solid rgba(206, 17, 38, 0.1);
+          padding: 32px;
+          background: ${COLORS.white};
+          border-radius: ${LAYOUT.borderRadius.lg};
+          box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+          border: 1px solid ${COLORS.border};
         }
 
         .checkout-header {
-          text-align: center;
-          margin-bottom: 30px;
-          padding-bottom: 20px;
-          border-bottom: 2px solid var(--border-light);
+          margin-bottom: ${LAYOUT.spacing.lg};
+          padding-bottom: ${LAYOUT.spacing.lg};
+          border-bottom: 1px solid ${COLORS.border};
         }
 
         .checkout-title {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 12px;
-          font-size: 1.8rem;
-          font-weight: 700;
-          color: var(--text-primary);
-          margin: 0 0 10px 0;
-        }
-
-        .checkout-icon {
-          font-size: 2rem;
-          animation: gentle-bounce 2s ease-in-out infinite;
+          font-size: 1.5rem;
+          font-weight: 600;
+          color: ${COLORS.text.primary};
+          margin: 0 0 ${LAYOUT.spacing.sm} 0;
         }
 
         .checkout-subtitle {
-          color: var(--text-secondary);
+          color: ${COLORS.text.secondary};
           margin: 0;
-          font-size: 0.95rem;
+          font-size: 0.9rem;
           line-height: 1.5;
         }
 
         .payment-summary {
-          background: linear-gradient(135deg, #f8f9ff, #fff8f8);
-          border: 1px solid #e3f2fd;
-          border-radius: 12px;
-          padding: 20px;
-          margin-bottom: 25px;
-        }
-
-        .summary-header {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          margin-bottom: 15px;
-        }
-
-        .summary-icon {
-          font-size: 1.3rem;
+          background: ${COLORS.grayLight};
+          border: 1px solid ${COLORS.border};
+          border-radius: ${LAYOUT.borderRadius.md};
+          padding: ${LAYOUT.spacing.lg};
+          margin-bottom: ${LAYOUT.spacing.lg};
         }
 
         .summary-header h3 {
-          margin: 0;
-          font-size: 1.2rem;
-          color: var(--text-primary);
+          margin: 0 0 ${LAYOUT.spacing.md} 0;
+          font-size: 1rem;
+          font-weight: 600;
+          color: ${COLORS.text.primary};
         }
 
         .summary-details {
-          space-y: 8px;
+          display: flex;
+          flex-direction: column;
+          gap: ${LAYOUT.spacing.sm};
         }
 
         .summary-row {
           display: flex;
           justify-content: space-between;
-          padding: 8px 0;
+          padding: ${LAYOUT.spacing.sm} 0;
           font-size: 0.95rem;
-        }
-
-        .summary-row:not(.total-row) {
-          color: var(--text-secondary);
-          border-bottom: 1px solid rgba(0,0,0,0.05);
+          color: ${COLORS.text.secondary};
         }
 
         .total-row {
           font-weight: 700;
-          font-size: 1.1rem;
-          color: var(--isu-red);
-          border-top: 2px solid var(--isu-red);
-          margin-top: 10px;
-          padding-top: 12px;
-        }
-
-        .info-note {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          padding: 12px 16px;
-          background: linear-gradient(135deg, rgba(249, 208, 22, 0.1), rgba(249, 208, 22, 0.05));
-          border: 1px solid rgba(249, 208, 22, 0.3);
-          border-radius: 8px;
-          margin: 12px 0;
-          font-size: 0.9rem;
-          color: var(--text-primary);
-        }
-
-        .info-note i {
-          color: var(--isu-yellow);
-          font-size: 1rem;
+          font-size: 1.25rem;
+          color: ${COLORS.primary};
+          border-top: 2px solid ${COLORS.border};
+          margin-top: ${LAYOUT.spacing.sm};
+          padding-top: ${LAYOUT.spacing.md};
         }
 
         .card-section {
-          margin-bottom: 20px;
+          margin-bottom: ${LAYOUT.spacing.lg};
         }
 
         .card-label {
-          display: flex;
-          align-items: center;
-          gap: 8px;
+          display: block;
           font-weight: 600;
-          color: var(--text-primary);
-          margin-bottom: 10px;
-          font-size: 0.95rem;
-        }
-
-        .label-icon {
-          font-size: 1.2rem;
+          color: ${COLORS.text.primary};
+          margin-bottom: ${LAYOUT.spacing.sm};
+          font-size: 0.9rem;
         }
 
         .card-element-wrapper {
-          background: white;
-          border: 2px solid var(--border-light);
-          border-radius: 12px;
-          padding: 16px;
-          transition: all 0.3s ease;
-          box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+          background: ${COLORS.white};
+          border: 2px solid ${COLORS.border};
+          border-radius: ${LAYOUT.borderRadius.md};
+          padding: ${LAYOUT.spacing.md};
+          transition: all 0.2s ease;
         }
 
         .card-element-wrapper:focus-within {
-          border-color: var(--isu-red);
-          box-shadow: 0 0 0 3px rgba(206, 17, 38, 0.1);
-          transform: translateY(-1px);
+          border-color: ${COLORS.primary};
+          box-shadow: 0 0 0 3px rgba(206, 17, 38, 0.08);
         }
 
         .error-message {
-          background: #fee;
-          border: 1px solid #fcc;
-          border-radius: 10px;
-          padding: 12px;
-          margin-bottom: 15px;
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          color: #c33;
+          background: rgba(206, 17, 38, 0.08);
+          border: 1px solid rgba(206, 17, 38, 0.2);
+          border-radius: ${LAYOUT.borderRadius.md};
+          padding: ${LAYOUT.spacing.md};
+          margin-bottom: ${LAYOUT.spacing.md};
+          color: ${COLORS.primary};
           font-size: 0.9rem;
           font-weight: 500;
         }
 
-        .error-icon {
-          font-size: 1.1rem;
-          flex-shrink: 0;
-        }
-
         .checkout-actions {
           display: flex;
-          gap: 15px;
-          margin-bottom: 20px;
+          gap: ${LAYOUT.spacing.md};
+          margin-bottom: ${LAYOUT.spacing.lg};
         }
 
         .cancel-button {
           flex: 1;
-          padding: 14px;
-          background: #f5f5f5;
-          color: #666;
-          border: 2px solid #ddd;
-          border-radius: 12px;
+          padding: 14px 20px;
+          background: ${COLORS.white};
+          color: ${COLORS.text.secondary};
+          border: 2px solid ${COLORS.border};
+          border-radius: ${LAYOUT.borderRadius.md};
           font-size: 1rem;
-          font-weight: 600;
+          font-weight: 500;
           cursor: pointer;
-          transition: all 0.3s ease;
+          transition: all 0.2s ease;
         }
 
         .cancel-button:hover:not(:disabled) {
-          background: #eee;
-          border-color: #ccc;
-          transform: translateY(-1px);
+          background: ${COLORS.grayLight};
+          border-color: ${COLORS.gray};
         }
 
         .cancel-button:disabled {
-          opacity: 0.6;
+          opacity: 0.5;
           cursor: not-allowed;
         }
 
         .pay-button {
           flex: 2;
-          padding: 14px;
-          background: linear-gradient(135deg, var(--isu-red), var(--isu-dark-red));
-          color: white;
+          padding: 14px 20px;
+          background: ${COLORS.primary};
+          color: ${COLORS.white};
           border: none;
-          border-radius: 12px;
-          font-size: 1.1rem;
+          border-radius: ${LAYOUT.borderRadius.md};
+          font-size: 1rem;
           font-weight: 600;
           cursor: pointer;
-          transition: all 0.3s ease;
+          transition: all 0.2s ease;
           display: flex;
           align-items: center;
           justify-content: center;
-          gap: 8px;
-          box-shadow: 0 4px 15px rgba(206, 17, 38, 0.3);
+          gap: ${LAYOUT.spacing.sm};
         }
 
         .pay-button:hover:not(:disabled) {
-          transform: translateY(-2px);
-          box-shadow: 0 8px 25px rgba(206, 17, 38, 0.4);
+          background: ${COLORS.primaryDark};
+          transform: translateY(-1px);
+          box-shadow: 0 4px 12px rgba(206, 17, 38, 0.25);
         }
 
         .pay-button:disabled {
-          opacity: 0.7;
+          opacity: 0.6;
           cursor: not-allowed;
           transform: none;
         }
@@ -556,52 +562,39 @@ function CheckoutForm({ listing, onSuccess, onCancel }) {
         .button-spinner {
           width: 16px;
           height: 16px;
-          border: 2px solid rgba(255,255,255,0.3);
-          border-top: 2px solid white;
+          border: 2px solid rgba(255, 255, 255, 0.3);
+          border-top: 2px solid ${COLORS.white};
           border-radius: 50%;
-          animation: spin 1s linear infinite;
-        }
-
-        .pay-icon {
-          font-size: 1.1rem;
+          animation: spin 0.8s linear infinite;
         }
 
         .security-notice {
           display: flex;
           align-items: center;
           justify-content: center;
-          gap: 8px;
+          gap: ${LAYOUT.spacing.sm};
           font-size: 0.85rem;
-          color: var(--text-muted);
+          color: ${COLORS.text.muted};
           text-align: center;
         }
 
-        .security-icon {
-          color: #4caf50;
-        }
-
-        @keyframes gentle-bounce {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-3px); }
-        }
-
         @keyframes spin {
-          0% { transform: rotate(0deg); }
-          100% { transform: rotate(360deg); }
+          to { transform: rotate(360deg); }
         }
 
         @media (max-width: 768px) {
           .checkout-form {
-            margin: 20px;
-            padding: 25px 20px;
-          }
-          
-          .checkout-title {
-            font-size: 1.5rem;
+            margin: 16px;
+            padding: 24px;
           }
           
           .checkout-actions {
             flex-direction: column;
+          }
+
+          .cancel-button,
+          .pay-button {
+            flex: 1;
           }
         }
       `}</style>

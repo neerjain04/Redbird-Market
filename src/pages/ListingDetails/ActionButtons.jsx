@@ -100,6 +100,8 @@ const ActionButtons = ({ listing, seller, onMessageSeller, isOwner }) => {
             recipientId={listing?.sellerId || listing?.createdBy || seller?.id}
             recipientName={seller?.name}
             style={modernStyles.scheduleButton}
+            sellerId={listing?.sellerId || listing?.createdBy}
+            listingId={listing?.id}
           />
         </div>
       </div>

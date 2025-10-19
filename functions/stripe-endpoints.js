@@ -187,8 +187,22 @@ exports.createCheckoutSession = functions.region('us-central1').https.onCall(asy
     }
 
     const seller = sellerSnap.data();
-    if (!seller.stripeConnectAccountId || seller.sellerStatus !== 'active') {
-      throw new functions.https.HttpsError('failed-precondition', 'Seller account not set up');
+    
+    // Detailed seller account validation
+    if (!seller.stripeConnectAccountId) {
+      console.error(`Seller ${sellerId} missing stripeConnectAccountId`);
+      throw new functions.https.HttpsError(
+        'failed-precondition', 
+        'Seller has not completed Stripe onboarding. Please visit your profile to set up payments.'
+      );
+    }
+    
+    if (seller.sellerStatus !== 'active') {
+      console.error(`Seller ${sellerId} status is ${seller.sellerStatus}, not 'active'`);
+      throw new functions.https.HttpsError(
+        'failed-precondition', 
+        `Seller account status is '${seller.sellerStatus}'. Please complete account verification.`
+      );
     }
 
     const itemPrice = Math.round(listing.price * 100); // Convert to cents
@@ -296,14 +310,19 @@ async function handlePaymentSuccess(paymentIntent) {
 
     // Create transaction record
     await admin.firestore().collection('transactions').add({
-      paymentIntentId: paymentIntent.id,
+      stripePaymentIntentId: paymentIntent.id, // Match frontend field name
       listingId,
       sellerId,
       buyerId,
-      amount: paymentIntent.amount / 100, // Convert from cents
+      amount: paymentIntent.amount, // Keep in cents to match frontend
+      sellerAmount: Math.round(paymentIntent.amount * 0.95), // 95% goes to seller
+      platformFee: Math.round(paymentIntent.amount * 0.05), // 5% platform fee
       status: 'completed',
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     });
+
+    console.log(`Transaction created for payment ${paymentIntent.id}, listing ${listingId}`);
 
     await sendTransactionNotifications(listingId, sellerId, buyerId, paymentIntent);
   } catch (error) {

@@ -1,6 +1,7 @@
 // src/pages/NotificationsPage/NotificationsPage.jsx
-import React from 'react';
-import { auth } from '../../services/firebase';
+import React, { useEffect, useRef } from 'react';
+import { auth, db } from '../../services/firebase';
+import { doc, updateDoc } from 'firebase/firestore';
 import { notificationsStyles } from './styles';
 import { useNotifications } from './useNotifications';
 import NotificationsList from './NotificationsList';
@@ -19,6 +20,7 @@ const BellIcon = () => (
  */
 const NotificationsPage = () => {
   const user = auth.currentUser;
+  const hasMarkedAsRead = useRef(false);
   
   const {
     notifications,
@@ -34,6 +36,32 @@ const NotificationsPage = () => {
     response,
     setResponse
   } = useNotifications(user);
+
+  // Mark all unread notifications as read ONCE when user first visits page
+  // Note: We only mark 'unread' as 'read', NOT 'pending' - pending means awaiting response
+  useEffect(() => {
+    if (!user || loading || notifications.length === 0 || hasMarkedAsRead.current) return;
+
+    const markNotificationsAsRead = async () => {
+      for (const notification of notifications) {
+        // Only mark 'unread' as 'read', leave 'pending' alone (it's awaiting action)
+        if (notification.status === 'unread') {
+          try {
+            const notifRef = doc(db, 'notifications', notification.id);
+            await updateDoc(notifRef, {
+              status: 'read'
+            });
+          } catch (error) {
+            console.error('Error marking notification as read:', error);
+          }
+        }
+      }
+      // Mark that we've done the initial read marking
+      hasMarkedAsRead.current = true;
+    };
+
+    markNotificationsAsRead();
+  }, [user, loading, notifications]);
 
   return (
     <div style={notificationsStyles.pageContainer}>

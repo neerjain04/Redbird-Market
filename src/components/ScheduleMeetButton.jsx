@@ -12,15 +12,26 @@ import { auth } from "../services/firebase";
  *   recipientId: string (user id to send invite to)
  *   recipientName: string (for display)
  *   style: object (optional, for custom button styling)
+ *   skipNotification: boolean (if true, just return data via onSubmit without sending notification)
+ *   initialDate: string (pre-populate date field)
+ *   initialTime: string (pre-populate time field)
+ *   initialLocation: object (pre-populate location { address, lat, lng })
+ *   buyerId: string (preserve buyer role)
+ *   sellerId: string (preserve seller role)
+ *   listingId: string (associated listing)
  */
 
-function ScheduleMeetButton({ recipientId, style, open: forceOpen, onCancel, onSubmit }) {
+function ScheduleMeetButton({ recipientId, style, open: forceOpen, onCancel, onSubmit, skipNotification = false, initialDate = "", initialTime = "", initialLocation = null, buyerId = null, sellerId = null, listingId = null }) {
   const [open, setOpen] = useState(!!forceOpen);
-  const [date, setDate] = useState("");
-  const [time, setTime] = useState("");
+  const [date, setDate] = useState(initialDate);
+  const [time, setTime] = useState(initialTime);
   const [error, setError] = useState("");
-  const [selectedLocation, setSelectedLocation] = useState(null); // { address, lat, lng }
-  const [mapCenter, setMapCenter] = useState({ lat: 40.508, lng: -88.991 });
+  const [selectedLocation, setSelectedLocation] = useState(initialLocation); // { address, lat, lng }
+  const [mapCenter, setMapCenter] = useState(
+    initialLocation && initialLocation.lat && initialLocation.lng 
+      ? { lat: initialLocation.lat, lng: initialLocation.lng }
+      : { lat: 40.508, lng: -88.991 }
+  );
   const [selectedBuilding, setSelectedBuilding] = useState("");
   const user = auth.currentUser;
 
@@ -33,18 +44,38 @@ function ScheduleMeetButton({ recipientId, style, open: forceOpen, onCancel, onS
       setError("Please select a meeting location (search or click on the map).");
       return;
     }
-    if (!recipientId || recipientId === "yes" || recipientId.length < 10) {
-      alert("Invalid recipient information. This listing may have corrupt data.");
-      return;
+    
+    // Skip recipient validation if skipNotification is true (for suggesting new time)
+    if (!skipNotification) {
+      if (!recipientId || recipientId === "yes" || recipientId.length < 10) {
+        alert("Invalid recipient information. Unable to schedule meeting.");
+        return;
+      }
+      if (recipientId === user?.uid) {
+        alert("You cannot schedule a meeting with yourself.");
+        return;
+      }
     }
-    if (recipientId === user?.uid) {
-      alert("You can't schedule a meet with yourself.");
-      return;
-    }
+    
     setError("");
     setOpen(false);
-    // Send notification here
+    
     const { address, lat, lng } = selectedLocation;
+    
+    // If skipNotification is true, just call onSubmit and return (for suggesting new time)
+    if (skipNotification) {
+      if (onSubmit) {
+        onSubmit({ date, time, address, lat, lng });
+      }
+      // Reset form
+      setDate("");
+      setTime("");
+      setSelectedLocation(null);
+      setMapCenter({ lat: 40.508, lng: -88.991 });
+      return;
+    }
+    
+    // Otherwise, send the notification as usual
     const message = `Meet scheduled for ${date} at ${time} at ${address}`;
     await import("../utils/notifications").then(({ sendInviteNotification }) =>
       sendInviteNotification({
@@ -53,14 +84,18 @@ function ScheduleMeetButton({ recipientId, style, open: forceOpen, onCancel, onS
       date,
       time,
       message,
-      location: { address, lat, lng }
+      location: { address, lat, lng },
+      buyerId: buyerId || user.uid,  // Sender is buyer if not specified
+      sellerId: sellerId || recipientId,  // Recipient is seller if not specified
+      listingId
       })
     );
-    alert(`Meet invite sent for ${date} at ${time} at ${address}`);
+    alert(`Meeting invite sent successfully for ${date} at ${time} at ${address}.`);
     setDate("");
     setTime("");
     setSelectedLocation(null);
     setMapCenter({ lat: 40.508, lng: -88.991 });
+    
     // Call parent's onSubmit if provided
     if (onSubmit) {
       onSubmit({ date, time, address, lat, lng });
@@ -110,7 +145,9 @@ function ScheduleMeetButton({ recipientId, style, open: forceOpen, onCancel, onS
             background: '#fff', borderRadius: 12, padding: 32, minWidth: 700, minHeight: 540, boxShadow: '0 4px 32px rgba(0,0,0,0.13)',
             display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 18, boxSizing: 'border-box'
           }}>
-            <h3 style={{ color: '#d50032', marginBottom: 8 }}>Schedule Meet</h3>
+            <h3 style={{ color: '#d50032', marginBottom: 8 }}>
+              {skipNotification ? "Suggest New Time" : "Schedule Meet"}
+            </h3>
             <input
               type="date"
               value={date}
@@ -195,7 +232,7 @@ function ScheduleMeetButton({ recipientId, style, open: forceOpen, onCancel, onS
                   fontSize: 15, cursor: 'pointer'
                 }}
               >
-                Schedule Meet
+                {skipNotification ? "Suggest New Time" : "Schedule Meet"}
               </button>
               <button
                 type="button"

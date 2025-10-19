@@ -59,6 +59,7 @@ function ListingFilters({
     transform: 'translateY(-50%)',
     color: COLORS.primary,
     pointerEvents: 'none',
+    zIndex: 1,
   };
 
   const filtersGridStyle = {
@@ -195,8 +196,15 @@ function ListingFilters({
           <input
             type="number"
             placeholder="$0"
+            min="0"
             value={filters.minPrice}
-            onChange={(e) => setFilters((f) => ({ ...f, minPrice: e.target.value }))}
+            onChange={(e) => {
+              const value = e.target.value;
+              // Don't allow negative values
+              if (value === '' || parseFloat(value) >= 0) {
+                setFilters((f) => ({ ...f, minPrice: value }));
+              }
+            }}
             style={inputStyle}
             onFocus={(e) => {
               e.target.style.borderColor = COLORS.white;
@@ -218,8 +226,15 @@ function ListingFilters({
           <input
             type="number"
             placeholder="$999+"
+            min="0"
             value={filters.maxPrice}
-            onChange={(e) => setFilters((f) => ({ ...f, maxPrice: e.target.value }))}
+            onChange={(e) => {
+              const value = e.target.value;
+              // Allow user to type freely, just prevent negative values
+              if (value === '' || parseFloat(value) >= 0) {
+                setFilters((f) => ({ ...f, maxPrice: value }));
+              }
+            }}
             style={inputStyle}
             onFocus={(e) => {
               e.target.style.borderColor = COLORS.white;
@@ -228,6 +243,17 @@ function ListingFilters({
               e.target.style.transform = 'translateY(-1px)';
             }}
             onBlur={(e) => {
+              // Validate that max >= min when user finishes typing
+              const value = e.target.value;
+              const minPrice = parseFloat(filters.minPrice) || 0;
+              const maxPrice = parseFloat(value);
+              
+              if (value !== '' && !isNaN(maxPrice) && maxPrice < minPrice) {
+                // If max price is less than min price, set it to min price
+                setFilters((f) => ({ ...f, maxPrice: minPrice.toString() }));
+              }
+              
+              // Reset styles
               e.target.style.borderColor = 'rgba(255, 255, 255, 0.2)';
               e.target.style.backgroundColor = COLORS.white;
               e.target.style.boxShadow = 'none';

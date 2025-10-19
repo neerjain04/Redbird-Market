@@ -4,6 +4,7 @@ import { auth, db, storage } from '../../services/firebase';
 import { doc, setDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { getUserById } from '../../utils/userUtils';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { formatFirestoreError, formatStorageError } from '../../utils/errorMessages';
 
 export const useProfileEdit = () => {
   const [name, setName] = useState('');
@@ -82,10 +83,20 @@ export const useProfileEdit = () => {
 
       await updateDoc(doc(db, 'users', u.uid), updates);
 
-      alert('Profile updated successfully!');
+      alert('Profile updated successfully.');
       navigate('/profile');
     } catch (err) {
-      alert(`Failed to update profile: ${err.message}`);
+      console.error('Profile update error:', err);
+      
+      // Format error message based on error type
+      let errorMessage;
+      if (err.code?.startsWith('storage/')) {
+        errorMessage = formatStorageError(err);
+      } else {
+        errorMessage = formatFirestoreError(err);
+      }
+      
+      alert(`Failed to update profile: ${errorMessage}`);
     } finally {
       setSaving(false);
     }

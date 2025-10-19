@@ -54,8 +54,27 @@ const useEmailVerification = () => {
         setStatus('success');
         setTimeout(() => navigate('/market'), 2000);
       } catch (err) {
+        // Check if user is already verified (common with email scanners)
+        if (auth.currentUser) {
+          await reload(auth.currentUser);
+          if (auth.currentUser.emailVerified) {
+            // Email already verified - show success!
+            setStatus('alreadyVerified');
+            setTimeout(() => navigate('/market'), 3000);
+            return;
+          }
+        }
+        
+        // Customize error message for already used/expired links
+        const errorCode = err.code;
+        let friendlyMessage = err.message || 'Invalid or expired verification link.';
+        
+        if (errorCode === 'auth/invalid-action-code' || errorCode === 'auth/expired-action-code') {
+          friendlyMessage = 'This verification link has expired or was already used. Your email may already be verified, or you can request a new link.';
+        }
+        
         setStatus('error');
-        setErrorMsg(err.message || 'Invalid or expired verification link.');
+        setErrorMsg(friendlyMessage);
       }
     };
 

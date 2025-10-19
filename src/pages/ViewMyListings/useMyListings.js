@@ -77,14 +77,14 @@ const useMyListings = () => {
 
   // Delete a listing by ID
   const handleDelete = async (id) => {
-    if (window.confirm("Are you sure you want to delete this listing?")) {
+    if (window.confirm("Are you sure you want to delete this listing? This action cannot be undone.")) {
       try {
         await deleteDoc(doc(db, "listings", id));
         setMyListings((prev) => prev.filter((listing) => listing.id !== id));
         setAllListings((prev) => prev.filter((listing) => listing.id !== id));
       } catch (error) {
         console.error('Failed to delete listing:', error);
-        alert("Failed to delete listing.");
+        alert("Unable to delete listing. Please try again or contact support if the issue persists.");
       }
     }
   };
@@ -105,10 +105,10 @@ const useMyListings = () => {
         // Remove from current listings
         setMyListings((prev) => prev.filter((listing) => listing.id !== id));
         setAllListings((prev) => prev.filter((listing) => listing.id !== id));
-        alert("Item marked as sold successfully!");
+        alert("Item marked as sold successfully.");
       } catch (error) {
         console.error('Failed to mark listing as sold:', error);
-        alert("Failed to mark listing as sold. Please try again.");
+        alert("Unable to mark listing as sold. Please try again.");
       }
     }
   };

@@ -21,25 +21,31 @@ const SellerSuccess = () => {
     // Verify the seller account setup was completed
     const verifySellerSetup = async () => {
       try {
-        // In a real implementation, you'd call a Firebase Function
-        // to verify the Connect account status with Stripe
+        // Call Firebase Function to verify the Connect account status with Stripe
+        const { httpsCallable } = await import('firebase/functions');
+        const { functions } = await import('../../services/firebase');
         
-        // For now, we'll simulate the verification
-        await new Promise(resolve => setTimeout(resolve, 2000));
+        const getSellerStatus = httpsCallable(functions, 'getSellerStatus');
+        const result = await getSellerStatus();
 
-        // Update user status to active seller
-        const userRef = doc(db, 'users', user.uid);
-        await updateDoc(userRef, {
-          sellerStatus: 'active',
-          sellerOnboardingCompleted: new Date(),
-        });
+        console.log('Seller verification result:', result.data);
 
-        setStatus('success');
-        
-        // Redirect to add listing page after showing success
-        setTimeout(() => {
-          navigate('/add-listing');
-        }, 3000);
+        // Check if seller account is active
+        if (result.data.status === 'active') {
+          setStatus('success');
+          
+          // Redirect to add listing page after showing success
+          setTimeout(() => {
+            navigate('/add-listing');
+          }, 3000);
+        } else if (result.data.status === 'pending' || result.data.status === 'restricted') {
+          // Account created but not fully onboarded
+          setError('Your account setup is incomplete. Please complete all required steps in Stripe.');
+          setStatus('error');
+        } else {
+          setError('Account verification failed. Please try setting up your seller account again.');
+          setStatus('error');
+        }
 
       } catch (err) {
         console.error('Error verifying seller setup:', err);

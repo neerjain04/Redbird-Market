@@ -29,12 +29,12 @@ const useEditListing = () => {
           setListing(data);
           setPreviews(data.images || []);
         } else {
-          alert("Listing not found.");
+          alert("Listing not found. It may have been deleted.");
           navigate("/my-listings");
         }
       } catch (error) {
         console.error("Error fetching listing:", error);
-        alert("Failed to load listing.");
+        alert("Unable to load listing. Please try again.");
       } finally {
         setLoading(false);
       }
@@ -57,7 +57,7 @@ const useEditListing = () => {
   const handleNewImages = (files) => {
     const fileArray = Array.from(files || []);
     if (previews.length + fileArray.length > 10) {
-      alert("You can have up to 10 images.");
+      alert("Maximum of 10 images allowed per listing.");
       return;
     }
     setNewImages(fileArray);
@@ -125,11 +125,11 @@ const useEditListing = () => {
         images: finalImageUrls,
       });
 
-      alert("Listing updated successfully!");
+      alert("Listing updated successfully.");
       navigate("/my-listings");
     } catch (error) {
       console.error("Error updating listing:", error);
-      alert("Failed to update listing.");
+      alert("Unable to update listing. Please try again.");
     } finally {
       setUpdating(false);
     }

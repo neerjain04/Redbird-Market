@@ -1,6 +1,7 @@
 // src/components/PurchaseButton.jsx
 import React, { useState } from 'react';
-import { auth } from '../services/firebase';
+import { auth, db } from '../services/firebase';
+import { doc, getDoc } from 'firebase/firestore';
 import { calculateFees } from '../services/stripe';
 import { COLORS, LAYOUT } from '../constants';
 import StripeCheckout from './StripeCheckout';
@@ -40,12 +41,40 @@ function PurchaseButton({ listing, className = '', compact = false }) {
   const totalPrice = listing.price * selectedQuantity;
   const fees = calculateFees(totalPrice);
 
-  const handlePurchaseClick = () => {
+  const handlePurchaseClick = async () => {
     if (!user.emailVerified) {
       alert('Please verify your email before making a purchase.');
       return;
     }
-    setShowCheckout(true);
+    
+    // Check if seller is properly set up BEFORE showing checkout
+    try {
+      const sellerId = listing.sellerId || listing.createdBy;
+      const sellerDoc = await getDoc(doc(db, 'users', sellerId));
+      
+      if (!sellerDoc.exists()) {
+        alert('Error: Seller account not found. Please contact support.');
+        return;
+      }
+      
+      const sellerData = sellerDoc.data();
+      
+      if (!sellerData.stripeConnectAccountId) {
+        alert(`This seller hasn't set up their payment account yet. They need to complete Stripe onboarding before you can purchase.\n\nPlease contact the seller: ${sellerData.email || 'No email on file'}`);
+        return;
+      }
+      
+      if (sellerData.sellerStatus !== 'active') {
+        alert(`This seller's account is not active (status: ${sellerData.sellerStatus || 'unknown'}). They need to complete account verification.\n\nPlease contact the seller: ${sellerData.email || 'No email on file'}`);
+        return;
+      }
+      
+      // All checks passed - show checkout
+      setShowCheckout(true);
+    } catch (error) {
+      console.error('Error checking seller status:', error);
+      alert('Error validating seller account. Please try again or contact support.');
+    }
   };
 
   const handlePurchaseSuccess = (result) => {
@@ -72,13 +101,17 @@ function PurchaseButton({ listing, className = '', compact = false }) {
   }
 
   return (
-    <>
+    <div style={buttonStyles.container}>
       {hasQuantity && maxQuantity > 1 && !isOutOfStock && (
-        <div style={buttonStyles.quantitySelector}>
+        <div 
+          style={buttonStyles.quantitySelector}
+          onClick={(e) => e.stopPropagation()}
+        >
           <label style={buttonStyles.quantityLabel}>Quantity:</label>
           <select 
             value={selectedQuantity}
             onChange={(e) => setSelectedQuantity(Number(e.target.value))}
+            onClick={(e) => e.stopPropagation()}
             style={buttonStyles.quantitySelect}
           >
             {[...Array(maxQuantity)].map((_, i) => (
@@ -140,11 +173,17 @@ function PurchaseButton({ listing, className = '', compact = false }) {
           onCancel={handlePurchaseCancel}
         />
       )}
-    </>
+    </div>
   );
 }
 
 const buttonStyles = {
+  container: {
+    width: '100%',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: LAYOUT.spacing.md,
+  },
   base: {
     background: `linear-gradient(135deg, ${COLORS.primary}, ${COLORS.primaryDark})`,
     color: COLORS.white,
@@ -205,37 +244,36 @@ const buttonStyles = {
     justifyContent: 'center',
   },
   quantitySelector: {
-    width: '100%',
-    marginBottom: LAYOUT.spacing.md,
     display: 'flex',
     alignItems: 'center',
     gap: LAYOUT.spacing.md,
-    padding: LAYOUT.spacing.md,
-    backgroundColor: COLORS.grayLight,
-    borderRadius: LAYOUT.borderRadius.md,
-    border: `2px solid ${COLORS.border}`,
+    padding: `${LAYOUT.spacing.sm} ${LAYOUT.spacing.md}`,
+    backgroundColor: COLORS.white,
+    borderRadius: LAYOUT.borderRadius.sm,
+    border: `1px solid ${COLORS.border}`,
   },
   quantityLabel: {
     fontSize: '0.875rem',
     fontWeight: '600',
     color: COLORS.text.primary,
+    whiteSpace: 'nowrap',
   },
   quantitySelect: {
     flex: 1,
     padding: `${LAYOUT.spacing.sm} ${LAYOUT.spacing.md}`,
     fontSize: '0.875rem',
-    fontWeight: '600',
-    border: `2px solid ${COLORS.primary}`,
+    fontWeight: '500',
+    border: `1px solid ${COLORS.border}`,
     borderRadius: LAYOUT.borderRadius.sm,
     backgroundColor: COLORS.white,
     color: COLORS.text.primary,
     cursor: 'pointer',
     outline: 'none',
     backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23CE1126' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m6 8 4 4 4-4'/%3e%3c/svg%3e")`,
-    backgroundPosition: 'right 12px center',
+    backgroundPosition: 'right 8px center',
     backgroundRepeat: 'no-repeat',
     backgroundSize: '16px',
-    paddingRight: '40px',
+    paddingRight: '32px',
     appearance: 'none',
   },
 };

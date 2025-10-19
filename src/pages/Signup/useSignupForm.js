@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { auth, db } from '../../services/firebase';
 import { createUserWithEmailAndPassword, sendEmailVerification, updateProfile } from 'firebase/auth';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { formatAuthError, formatValidationError } from '../../utils/errorMessages';
 
 export const useSignupForm = () => {
   const [formData, setFormData] = useState({
@@ -45,28 +46,34 @@ export const useSignupForm = () => {
     const errors = {};
 
     // Email validation
-    if (!formData.email.endsWith('@ilstu.edu')) {
-      errors.email = 'Only ISU emails (@ilstu.edu) are allowed.';
+    if (!formData.email) {
+      errors.email = formatValidationError('email', 'required');
+    } else if (!formData.email.endsWith('@ilstu.edu')) {
+      errors.email = formatValidationError('email', 'isu-email');
     }
 
     // Name validation
     if (!formData.firstName.trim()) {
-      errors.firstName = 'First name is required.';
+      errors.firstName = formatValidationError('firstName', 'required');
     }
     if (!formData.lastName.trim()) {
-      errors.lastName = 'Last name is required.';
+      errors.lastName = formatValidationError('lastName', 'required');
     }
 
     // Password validation
-    if (formData.password.length < 8) {
-      errors.password = 'Password must be at least 8 characters.';
+    if (!formData.password) {
+      errors.password = formatValidationError('password', 'required');
+    } else if (formData.password.length < 8) {
+      errors.password = formatValidationError('password', 'password-length');
     } else if (!/\d/.test(formData.password)) {
-      errors.password = 'Password must contain at least one number.';
+      errors.password = formatValidationError('password', 'password-number');
     }
 
     // Confirm password validation
-    if (formData.password !== formData.confirmPassword) {
-      errors.confirmPassword = 'Passwords do not match.';
+    if (!formData.confirmPassword) {
+      errors.confirmPassword = formatValidationError('confirmPassword', 'required');
+    } else if (formData.password !== formData.confirmPassword) {
+      errors.confirmPassword = formatValidationError('confirmPassword', 'password-match');
     }
 
     setValidationErrors(errors);
@@ -105,18 +112,18 @@ export const useSignupForm = () => {
 
       // Send verification email
       await sendEmailVerification(user, {
-        url: 'https://redbirdmarkets.com/verify-email',
-        handleCodeInApp: true
+        url: window.location.origin + '/verify-email',
+        handleCodeInApp: false
       });
 
       // Show success and redirect
-      alert('Account created! Check your email for a verification link, then return to login.');
+      alert('Account created successfully. Please check your email for a verification link before logging in.');
       navigate('/login');
       
     } catch (error) {
       console.error('Signup error:', error);
       setValidationErrors({
-        general: error.message || 'An error occurred during signup.'
+        general: formatAuthError(error)
       });
     } finally {
       setLoading(false);

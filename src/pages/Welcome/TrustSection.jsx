@@ -23,14 +23,14 @@ const TrustSection = () => {
       id: 3,
       icon: LocationIcon,
       title: "Meet on Campus",
-      description: "Arrange safe meetups in public campus locations like the Student Center or library.",
+      description: "Arrange safe meetups in public campus locations like the Bone Student Center or Milner Library.",
       step: "Step 3"
     },
     {
       id: 4,
       icon: CreditCardIcon,
       title: "Complete Transaction",
-      description: "Pay securely with cash, Venmo, or our integrated Stripe payment system.",
+      description: "Pay securely our integrated Stripe payment system.",
       step: "Step 4"
     }
   ];

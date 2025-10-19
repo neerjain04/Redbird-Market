@@ -7,6 +7,7 @@ import SellerOnboarding from "../../components/SellerOnboarding";
 import { LOADING_STYLES } from "../../constants";
 import ListingForm from './ListingForm';
 import { uploadListingImages } from './uploadUtils';
+import { formatFirestoreError, formatStorageError } from "../../utils/errorMessages";
 
 function AddListing() {
   // Form state
@@ -140,7 +141,16 @@ function AddListing() {
       navigate(`/listing/${docRef.id}`);
     } catch (err) {
       console.error("Error adding listing:", err);
-      setError(err.message || "Failed to add listing. Please try again.");
+      
+      // Format error message based on error type
+      let errorMessage;
+      if (err.code?.startsWith('storage/')) {
+        errorMessage = formatStorageError(err);
+      } else {
+        errorMessage = formatFirestoreError(err);
+      }
+      
+      setError(errorMessage);
     } finally {
       setLoading(false);
     }

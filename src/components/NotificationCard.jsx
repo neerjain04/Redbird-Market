@@ -143,7 +143,10 @@ const NotificationCard = ({ note, senders, user, respondingId, setRespondingId, 
                 note.status === 'rejected' ? '#c62828' :
                 '#ef6c00'
             }}>
-              {note.status.charAt(0).toUpperCase() + note.status.slice(1)}
+              {/* Show "Awaiting Response" if pending and you can't respond (you're waiting) */}
+              {note.status === 'pending' && !canRespond && note.status !== 'accepted' && note.status !== 'rejected'
+                ? 'Awaiting Response'
+                : note.status.charAt(0).toUpperCase() + note.status.slice(1)}
             </div>
           )}
         </div>
@@ -237,16 +240,24 @@ const NotificationCard = ({ note, senders, user, respondingId, setRespondingId, 
           <ScheduleMeetButton
             recipientId={note.senderId === user.uid ? note.recipientId : note.senderId}
             label="Suggest New Time"
-            onSubmit={({ date, time }) => {
-              setResponse({ ...response, date, time });
-              handleSuggest(note, { date, time });
+            onSubmit={(data) => {
+              // Pass all data including location to handleSuggest
+              handleSuggest({
+                date: data.date,
+                time: data.time,
+                address: data.address,
+                lat: data.lat,
+                lng: data.lng
+              });
               setRespondingId(null);
             }}
-            initialDate={note.date}
-            initialTime={note.time}
+            initialDate={note.responseDate || note.date}
+            initialTime={note.responseTime || note.time}
+            initialLocation={note.location}
             style={{ marginTop: '0px' }}
             open={true}
             onCancel={() => setRespondingId(null)}
+            skipNotification={true}
           />
         )}
         

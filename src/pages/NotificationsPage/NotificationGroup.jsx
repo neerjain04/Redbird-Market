@@ -15,7 +15,7 @@ const NotificationGroup = ({
   notes,
   isExpanded,
   onToggleExpanded,
-  sender,
+  senders,
   user,
   respondingId,
   setRespondingId,
@@ -25,41 +25,43 @@ const NotificationGroup = ({
   setNotifications,
   setJustSuggestedId
 }) => {
-  const first = notes[0];
 
   const handleAccept = async (note) => {
-    // Mark as accepted and notify sender
-    // IMPORTANT: Always preserve original buyer/seller IDs
-    await sendNotification({
-      recipientId: note.senderId,
-      senderId: user.uid,
-      type: 'invite-response',
-      title: 'Invite Accepted',
-      message: `Your invite for ${note.date} at ${note.time} at ${note.location?.address || ''} was accepted.`,
-      date: note.date,
-      time: note.time,
-      location: note.location,
-      status: 'accepted',
-      buyerId: note.buyerId,    // Preserve original buyer
-      sellerId: note.sellerId,  // Preserve original seller
-      listingId: note.listingId
-    });
-    
+    // Step 1: Update current notification to 'accepted' with lastActionBy
     await updateInviteStatus(note.id, 'accepted', '', '', '');
     
-    // Add calendar event for both users
+    // Step 2: Add calendar event for both users
     // IMPORTANT: Keep original buyer/seller roles - they NEVER switch
     const { addCalendarEvent } = await import('../../utils/calendarUtils');
     await addCalendarEvent({
       listingId: note.listingId || '',
-      buyerId: note.buyerId,   // Use original buyerId
-      sellerId: note.sellerId, // Use original sellerId
+      buyerId: note.buyerId,   // Use original buyerId - NEVER changes
+      sellerId: note.sellerId, // Use original sellerId - NEVER changes
       date: note.date,
       time: note.time,
       location: note.location || '',
       title: note.title || 'Meetup'
     });
     
+    // Step 3: Notify the OTHER party that their invite was accepted
+    // IMPORTANT: Always preserve original buyer/seller IDs
+    await sendNotification({
+      recipientId: note.senderId,
+      senderId: user.uid,
+      type: 'invite',  // Use 'invite' type for consistency
+      title: 'Meeting Accepted',
+      message: `Your meeting invite for ${note.date} at ${note.time} at ${note.location?.address || ''} was accepted.`,
+      date: note.date,
+      time: note.time,
+      location: note.location,
+      status: 'accepted',  // Mark as accepted so no action buttons show
+      buyerId: note.buyerId,    // Preserve original buyer - NEVER changes
+      sellerId: note.sellerId,  // Preserve original seller - NEVER changes
+      listingId: note.listingId,
+      lastActionBy: user.uid  // Set lastActionBy to prevent further actions
+    });
+    
+    // Step 4: Update local state
     handleNotificationAction({ 
       setNotifications, 
       setRespondingId, 
@@ -70,23 +72,28 @@ const NotificationGroup = ({
   };
 
   const handleReject = async (note) => {
-    // Preserve original buyer/seller IDs
+    // Step 1: Update current notification to 'rejected' with lastActionBy
+    await updateInviteStatus(note.id, 'rejected', '', '', '');
+    
+    // Step 2: Notify the OTHER party that their invite was rejected
+    // IMPORTANT: Preserve original buyer/seller IDs
     await sendNotification({
       recipientId: note.senderId,
       senderId: user.uid,
-      type: 'invite-response',
-      title: 'Invite Rejected',
-      message: `Your invite for ${note.date} at ${note.time} at ${note.location?.address || ''} was rejected.`,
+      type: 'invite',  // Use 'invite' type for consistency
+      title: 'Meeting Rejected',
+      message: `Your meeting invite for ${note.date} at ${note.time} at ${note.location?.address || ''} was rejected.`,
       date: note.date,
       time: note.time,
       location: note.location,
-      status: 'rejected',
-      buyerId: note.buyerId,    // Preserve original buyer
-      sellerId: note.sellerId,  // Preserve original seller
-      listingId: note.listingId
+      status: 'rejected',  // Mark as rejected so no action buttons show
+      buyerId: note.buyerId,    // Preserve original buyer - NEVER changes
+      sellerId: note.sellerId,  // Preserve original seller - NEVER changes
+      listingId: note.listingId,
+      lastActionBy: user.uid  // Set lastActionBy to prevent further actions
     });
     
-    await updateInviteStatus(note.id, 'rejected', '', '', '');
+    // Step 3: Update local state
     handleNotificationAction({ 
       setNotifications, 
       setRespondingId, 
@@ -96,39 +103,59 @@ const NotificationGroup = ({
     }, 'rejected');
   };
 
-  const handleSuggest = async (note, { date, time }) => {
-    // Get the other user's ID (recipient)
+  const handleSuggest = async (note, { date, time, address, lat, lng }) => {
+    // Get the other user's ID (recipient of the counter-suggestion)
     const recipientUserId = getOtherPartyUserId(note, user.uid);
     
-    // Update local state/UI
+    // Prepare location data - use new location if provided, otherwise use original
+    const location = (address && lat && lng) 
+      ? { address, lat, lng }
+      : note.location;
+    
+    // Update local state/UI immediately
     handleNotificationAction({ 
       setNotifications, 
       setRespondingId, 
       setJustSuggestedId, 
       setResponse, 
       note, 
-      response: { date, time } 
+      response: { date, time, message: `Suggested new time: ${date} at ${time}` } 
     }, 'suggested');
     
-    // Send notification to the other party
-    // IMPORTANT: Preserve original buyer/seller IDs - they NEVER switch
+    // Step 1: Update current notification to 'pending' with lastActionBy = current user
+    // This removes action buttons for the person who suggested
+    // IMPORTANT: Also update the location on the current notification so it displays correctly
+    await updateInviteStatus(note.id, 'pending', `Suggested new time: ${date} at ${time}`, date, time, true, location);
+    
+    // Step 2: Create NEW notification for the other party with the suggested time
+    // CRITICAL: Preserve original buyer/seller IDs - they NEVER switch
+    // The new notification will show action buttons to the OTHER person
     await sendNotification({
       recipientId: recipientUserId,
       senderId: user.uid,
-      type: 'invite-response',
-      title: 'Invite - New Time Suggested',
-      message: `Suggested new time: ${date} at ${time} at ${note.location?.address || ''}`,
+      type: 'invite',  // Use 'invite' type so it shows as actionable
+      title: 'Meeting Invite - New Time Suggested',
+      message: `New time suggested: ${date} at ${time}${location?.address ? ' at ' + location.address : ''}`,
       date,
       time,
-      location: note.location,
+      location,
       status: 'pending',
-      buyerId: note.buyerId,    // Preserve original buyer
-      sellerId: note.sellerId,  // Preserve original seller
+      buyerId: note.buyerId,    // Preserve original buyer - NEVER changes
+      sellerId: note.sellerId,  // Preserve original seller - NEVER changes
       listingId: note.listingId
     });
-    
-    // Update the status of the current notification
-    await updateInviteStatus(note.id, 'pending', `Suggested new time: ${date} at ${time}`, date, time, true);
+  };
+
+  // Get the most recent notification (last in array after sorting)
+  const latest = notes[notes.length - 1];
+  const latestSender = latest.senderId && senders[latest.senderId];
+  
+  // Determine the conversation status
+  const getConversationStatus = () => {
+    if (latest.status === 'accepted') return 'Accepted';
+    if (latest.status === 'rejected') return 'Rejected';
+    if (notes.length > 1) return `${notes.length} messages`;
+    return 'New';
   };
 
   return (
@@ -139,31 +166,31 @@ const NotificationGroup = ({
       >
         <div style={notificationsStyles.groupContent}>
           <div style={notificationsStyles.groupTitle}>
-            {first.title}{' '}
+            Meeting Invite Thread{' '}
             <span style={notificationsStyles.groupCount}>
-              ({notes.length})
+              ({getConversationStatus()})
             </span>
           </div>
           
-          {first.senderId && sender && (
+          {latest.senderId && latestSender && (
             <div style={notificationsStyles.senderInfo}>
-              From: <strong style={notificationsStyles.senderName}>
-                {sender.name || sender.email || first.senderId}
+              Latest from: <strong style={notificationsStyles.senderName}>
+                {latestSender.name || latestSender.email || latest.senderId}
               </strong>
             </div>
           )}
           
-          <div style={notificationsStyles.groupMessage}>{first.message}</div>
+          <div style={notificationsStyles.groupMessage}>{latest.message}</div>
           
-          {first.location && (
+          {latest.location && (
             <div style={notificationsStyles.locationInfo}>
               <span style={notificationsStyles.locationLabel}>Location:</span>{' '}
-              {first.location.address || 'No location'}
+              {latest.location.address || 'No location'}
             </div>
           )}
           
           <div style={notificationsStyles.expandHint}>
-            {isExpanded ? 'Click to collapse' : 'Click to expand'}
+            {isExpanded ? 'Click to collapse' : 'Click to expand and view conversation'}
           </div>
         </div>
         
@@ -182,7 +209,7 @@ const NotificationGroup = ({
               <NotificationCard
                 key={note.id}
                 note={note}
-                senders={{ [note.senderId]: sender }}
+                senders={senders}
                 user={user}
                 respondingId={respondingId}
                 setRespondingId={setRespondingId}

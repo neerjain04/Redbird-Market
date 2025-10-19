@@ -84,7 +84,7 @@ const useListingDetails = () => {
     }
 
     if (sellerUserId === user.uid) {
-      alert("You can't message yourself.");
+      alert("You cannot message yourself.");
       return;
     }
 
@@ -93,7 +93,7 @@ const useListingDetails = () => {
       navigate(`/direct/${chatId}`);
     } catch (error) {
       console.error("Error starting conversation:", error);
-      alert("Failed to start conversation. Please try again.");
+      alert("Unable to start conversation. Please try again.");
     }
   };
 

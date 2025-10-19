@@ -65,28 +65,37 @@ const NotificationsList = ({
     );
   }
 
-  // Group notifications by senderId and type
+  // Group notifications by conversation chain
   const grouped = groupNotifications(notifications);
 
   const toggleExpanded = (groupKey) => {
     setExpanded(prev => ({ ...prev, [groupKey]: !prev[groupKey] }));
   };
 
+  // Sort groups by most recent notification (newest conversations first)
+  const sortedGroups = Object.entries(grouped).sort(([, notesA], [, notesB]) => {
+    const latestA = notesA[notesA.length - 1];
+    const latestB = notesB[notesB.length - 1];
+    const timeA = latestA.createdAt?.toMillis ? latestA.createdAt.toMillis() : 0;
+    const timeB = latestB.createdAt?.toMillis ? latestB.createdAt.toMillis() : 0;
+    return timeB - timeA; // Newest first
+  });
+
   return (
     <div style={notificationsStyles.notificationsList}>
-      {Object.entries(grouped).map(([groupKey, notes]) => {
-        const first = notes[0];
+      {sortedGroups.map(([groupKey, notes]) => {
         const isExpanded = expanded[groupKey];
-        const sender = first.senderId && senders[first.senderId];
+        // Reverse notes to show newest first within each group
+        const reversedNotes = [...notes].reverse();
 
         return (
           <NotificationGroup
             key={groupKey}
             groupKey={groupKey}
-            notes={notes}
+            notes={reversedNotes}
             isExpanded={isExpanded}
             onToggleExpanded={toggleExpanded}
-            sender={sender}
+            senders={senders}
             user={user}
             respondingId={respondingId}
             setRespondingId={setRespondingId}
