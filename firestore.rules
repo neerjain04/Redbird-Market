@@ -44,8 +44,9 @@ service cloud.firestore {
     
     // Listings collection
     match /listings/{listingId} {
-      // Anyone signed in can read active listings
-      allow read: if isSignedIn();
+      // Anyone can read active listings (even without login - for Welcome page)
+      // This allows browsing before signing up
+      allow read: if true;
       
       // Only verified users can create listings
       allow create: if isVerified()

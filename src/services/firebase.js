@@ -4,6 +4,7 @@ import { initializeFirestore, connectFirestoreEmulator } from "firebase/firestor
 import { getStorage, connectStorageEmulator } from "firebase/storage";
 import { getFunctions, connectFunctionsEmulator } from "firebase/functions";
 import { getAnalytics, logEvent, isSupported } from "firebase/analytics";
+import { initializeAppCheck, ReCaptchaV3Provider } from "firebase/app-check";
 
 const firebaseConfig = {
   apiKey: process.env.REACT_APP_FIREBASE_API_KEY,
@@ -17,6 +18,31 @@ const firebaseConfig = {
 
 
 const app = initializeApp(firebaseConfig);
+
+// Initialize App Check (bot protection)
+if (process.env.REACT_APP_USE_EMULATORS !== "true") {
+  // Production: Use reCAPTCHA v3
+  if (process.env.REACT_APP_RECAPTCHA_SITE_KEY) {
+    try {
+      initializeAppCheck(app, {
+        provider: new ReCaptchaV3Provider(process.env.REACT_APP_RECAPTCHA_SITE_KEY),
+        isTokenAutoRefreshEnabled: true
+      });
+      console.log('App Check initialized with reCAPTCHA v3');
+    } catch (error) {
+      console.warn('App Check initialization failed:', error);
+    }
+  } else {
+    console.warn('App Check not initialized: Missing REACT_APP_RECAPTCHA_SITE_KEY');
+  }
+} else {
+  // Development: Use debug token
+  if (typeof window !== 'undefined') {
+    window.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+    console.log('App Check: Debug mode enabled for emulators');
+  }
+}
+
 const auth = getAuth(app);
 // Ensure session persists across reloads
 setPersistence(auth, browserLocalPersistence).catch(() => {});

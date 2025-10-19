@@ -84,3 +84,8 @@ exports.createCheckoutSession = stripeEndpoints.createCheckoutSession;
 exports.handleStripeWebhook = stripeEndpoints.handleStripeWebhook;
 exports.processRefund = stripeEndpoints.processRefund;
 exports.getOrCreateCustomer = stripeEndpoints.getOrCreateCustomer;
+
+// Automated Firestore Backups
+const backupFirestore = require('./backupFirestore');
+exports.scheduledFirestoreBackup = backupFirestore.scheduledFirestoreBackup;
+exports.manualFirestoreBackup = backupFirestore.manualFirestoreBackup;
