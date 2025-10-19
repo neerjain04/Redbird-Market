@@ -206,15 +206,6 @@ const CampusResources = () => {
             </ul>
           </div>
         </div>
-
-        <div style={styles.section}>
-          <h2 style={styles.sectionTitle}>Additional Resources</h2>
-          <ul style={styles.list}>
-            <li style={styles.listItem}><a href="https://illinoisstate.edu/campus-resources" target="_blank" rel="noopener noreferrer" style={styles.link}>Complete Campus Resources Directory</a></li>
-            <li style={styles.listItem}><a href="https://my.illinoisstate.edu" target="_blank" rel="noopener noreferrer" style={styles.link}>MyISU Student Portal</a></li>
-            <li style={styles.listItem}><a href="https://bone.illinoisstate.edu" target="_blank" rel="noopener noreferrer" style={styles.link}>Bone Student Center</a></li>
-          </ul>
-        </div>
       </div>
     </div>
   );

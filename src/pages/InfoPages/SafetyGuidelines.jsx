@@ -29,12 +29,15 @@ const SafetyGuidelines = () => {
           <div style={styles.highlight}>
             <h3 style={styles.highlightTitle}>DO:</h3>
             <ul style={styles.list}>
-              <li style={styles.listItem}>Meet in public, well-lit locations (Bone Student Center, Milner Library, etc.)</li>
+              <li style={styles.listItem}>Meet in public, well-lit locations - examples include campus commons, student centers, or libraries</li>
               <li style={styles.listItem}>Meet during daylight hours when possible</li>
               <li style={styles.listItem}>Bring a friend or let someone know where you're going</li>
-              <li style={styles.listItem}>Meet on ISU campus or nearby public areas</li>
+              <li style={styles.listItem}>Choose busy, populated areas with security cameras if available</li>
               <li style={styles.listItem}>Trust your instincts - if something feels off, cancel the meeting</li>
             </ul>
+            <p style={{...styles.text, fontSize: '14px', marginTop: '12px', fontStyle: 'italic'}}>
+              Note: RedBird Markets is not affiliated with ISU and assumes no responsibility for the safety of any locations.
+            </p>
           </div>
 
           <div style={{...styles.highlight, background: `${COLORS.primary}08`, borderColor: '#d61c2e'}}>

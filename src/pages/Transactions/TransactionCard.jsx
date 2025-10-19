@@ -93,7 +93,12 @@ const TransactionCard = ({ transaction, formatDate }) => {
       <div style={transactionStyles.transactionDetails}>
         <div style={transactionStyles.itemInfo}>
           <h3 style={transactionStyles.itemTitle}>
-            {transaction.listingTitle}
+            {transaction.listingTitle || 'Unknown Item'}
+            {transaction.purchaseQuantity && transaction.purchaseQuantity > 1 && (
+              <span style={{ fontSize: '0.875rem', color: '#666', marginLeft: '8px' }}>
+                ×{transaction.purchaseQuantity}
+              </span>
+            )}
           </h3>
           <div style={transactionStyles.otherParty}>
             {transaction.type === 'purchase' ? 'Seller: ' : 'Buyer: '}
@@ -105,15 +110,24 @@ const TransactionCard = ({ transaction, formatDate }) => {
 
         <div style={transactionStyles.amountInfo}>
           <div style={transactionStyles.totalAmount}>
-            ${transaction.totalAmount?.toFixed(2) || '0.00'}
+            {transaction.type === 'sale' 
+              ? `$${transaction.sellerReceives?.toFixed(2) || transaction.totalAmount?.toFixed(2) || '0.00'}`
+              : `$${transaction.totalAmount?.toFixed(2) || '0.00'}`
+            }
           </div>
-          {transaction.type === 'sale' && transaction.serviceFee > 0 && (
+          {transaction.type === 'sale' && (transaction.platformFee > 0 || transaction.serviceFee > 0) && (
             <div style={transactionStyles.amountBreakdown}>
               <div style={transactionStyles.breakdownItem}>
-                Item: ${((transaction.totalAmount || 0) + (transaction.serviceFee || 0)).toFixed(2)}
+                Sale Price: ${transaction.originalPrice?.toFixed(2) || ((transaction.totalAmount || 0) + (transaction.serviceFee || 0)).toFixed(2)}
               </div>
               <div style={transactionStyles.commissionFee}>
-                Fee ({(PLATFORM.FEE_PERCENTAGE * 100)}%): -${transaction.serviceFee?.toFixed(2) || '0.00'}
+                Platform Fee ({(PLATFORM.FEE_PERCENTAGE * 100)}%): -${transaction.platformFee?.toFixed(2) || transaction.serviceFee?.toFixed(2) || '0.00'}
+              </div>
+              <div style={transactionStyles.commissionFee}>
+                Stripe Fee (2.9% + $0.30): -${transaction.stripeFee?.toFixed(2) || '0.00'}
+              </div>
+              <div style={{...transactionStyles.breakdownItem, fontWeight: '600', marginTop: '4px', paddingTop: '4px', borderTop: '1px solid #e5e7eb'}}>
+                You Receive: ${transaction.sellerReceives?.toFixed(2) || transaction.totalAmount?.toFixed(2) || '0.00'}
               </div>
             </div>
           )}

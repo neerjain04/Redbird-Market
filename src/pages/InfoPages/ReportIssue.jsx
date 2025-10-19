@@ -8,9 +8,22 @@ const ReportIssue = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    console.log('Report submitted:', formData);
+    
+    // Create mailto link with report data
+    const mailtoLink = `mailto:redbirdmarket.isu@gmail.com?subject=${encodeURIComponent(
+      `[REPORT] ${formData.category.toUpperCase()} - ${formData.urgency.toUpperCase()} Priority`
+    )}&body=${encodeURIComponent(
+      `ISSUE REPORT\n\nCategory: ${formData.category}\nUrgency: ${formData.urgency}\n\nDescription:\n${formData.description}`
+    )}`;
+    
+    // Open user's email client
+    window.location.href = mailtoLink;
+    
     setSubmitted(true);
-    setTimeout(() => setSubmitted(false), 5000);
+    setTimeout(() => {
+      setSubmitted(false);
+      setFormData({ category: '', description: '', urgency: 'medium' });
+    }, 5000);
   };
 
   return (
@@ -39,7 +52,7 @@ const ReportIssue = () => {
           {submitted && (
             <div style={{...styles.highlight, background: '#4CAF5015', borderColor: '#4CAF50'}}>
               <p style={{...styles.text, color: '#4CAF50', margin: 0}}>
-                ✓ Thank you! Your report has been submitted and will be reviewed promptly.
+                ✓ Your email client should open now. If it doesn't, please email your report to redbirdmarket.isu@gmail.com
               </p>
             </div>
           )}

@@ -74,8 +74,14 @@ const Transactions = () => {
               ...data,
               type: 'sale',
               otherUser: buyerDoc.exists() ? buyerDoc.data() : null,
-              totalAmount: (data.sellerAmount || 0) / 100, // Convert from cents
-              serviceFee: (data.platformFee || 0) / 100 // Convert from cents
+              originalPrice: (data.amount || 0) / 100, // Original sale price
+              sellerReceives: (data.sellerAmount || 0) / 100, // What seller actually gets
+              platformFee: (data.platformFee || 0) / 100, // Your 5%
+              stripeFee: (data.stripeProcessingFee || 0) / 100, // Stripe's fee
+              totalFees: (data.totalFees || 0) / 100, // Combined fees
+              // For backwards compatibility with old transaction card
+              totalAmount: (data.sellerAmount || 0) / 100,
+              serviceFee: (data.platformFee || 0) / 100
             };
           })
         );

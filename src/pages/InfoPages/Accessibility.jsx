@@ -84,8 +84,7 @@ const Accessibility = () => {
             accessibility barriers, please contact us:
           </p>
           <ul style={styles.list}>
-            <li style={styles.listItem}>Email: <a href="mailto:accessibility@redbirdmarket.com" style={styles.link}>accessibility@redbirdmarket.com</a></li>
-            <li style={styles.listItem}>Phone: (309) 438-2000</li>
+            <li style={styles.listItem}>Email: <a href="mailto:redbirdmarket.isu@gmail.com" style={styles.link}>redbirdmarket.isu@gmail.com</a></li>
             <li style={styles.listItem}>Contact Form: <a href="/contact-us" style={styles.link}>Contact Us</a></li>
           </ul>
           <p style={styles.text}>

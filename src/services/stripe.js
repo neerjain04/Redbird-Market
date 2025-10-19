@@ -22,9 +22,9 @@ export default stripePromise;
 export const STRIPE_CONFIG = {
   currency: 'usd',
   country: 'US',
-  // Platform fee structure (you as marketplace owner)
-  platformFeePercentage: PLATFORM.FEE_PERCENTAGE, // Centralized fee percentage from constants
-  // Stripe's processing fees are handled automatically
+  // Fee structure: Sellers pay platform fee + Stripe processing fees
+  platformFeePercentage: PLATFORM.FEE_PERCENTAGE, // Your 5% platform fee
+  // Stripe's processing fees (2.9% + $0.30) are deducted automatically by Stripe
   
   // Connect Express URLs
   returnUrl: `${process.env.REACT_APP_APP_URL || 'http://localhost:3000'}/seller-success`,
@@ -44,17 +44,19 @@ export const calculateMarketplaceFees = (amount) => {
   const platformFee = itemPrice * STRIPE_CONFIG.platformFeePercentage;
   const sellerReceives = itemPrice - platformFee;
   
-  // NEW STRUCTURE: Buyer pays exact listing price, seller pays commission
-  // Stripe automatically deducts your platform fee via application_fee_amount
-  // Seller receives: itemPrice - platformFee - Stripe's processing fee (~2.9%)
+  // NEW STRUCTURE: Buyer pays exact listing price, seller pays TWO fees:
+  // 1. Platform fee (5%) - Your marketplace commission
+  // 2. Stripe processing fee (2.9% + $0.30) - Stripe's card processing fee
+  // Stripe automatically deducts both fees via application_fee_amount + their standard processing
+  // Seller receives: itemPrice - platformFee - Stripe's processing fee (~2.9% + $0.30)
   
   return {
     itemPrice: Math.round(itemPrice * 100) / 100,
     platformFee: Math.round(platformFee * 100) / 100,
     buyerPays: Math.round(itemPrice * 100) / 100, // Buyer pays EXACT listing price (no extra fees!)
-    sellerReceives: Math.round(sellerReceives * 100) / 100, // Seller gets listing price minus commission
+    sellerReceives: Math.round(sellerReceives * 100) / 100, // Seller gets listing price minus 5% platform fee (Stripe fee also deducted)
     platformRevenue: Math.round(platformFee * 100) / 100, // Your 5% commission from seller
-    commissionRate: STRIPE_CONFIG.platformFeePercentage * 100, // 5% displayed to seller
+    commissionRate: STRIPE_CONFIG.platformFeePercentage * 100, // 5% platform fee (plus Stripe's 2.9% + $0.30)
   };
 };
 

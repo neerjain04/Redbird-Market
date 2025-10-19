@@ -15,7 +15,8 @@ const TermsOfService = () => {
             <p style={styles.text}>
               <strong>Important Notice:</strong> RedBird Markets is an independent student project and is NOT affiliated with, 
               endorsed by, or sponsored by Illinois State University. The terms "ISU," "Redbird," and "Illinois State University" 
-              are used only descriptively to indicate the target user community. All transactions occur directly between users. 
+              are used only descriptively to indicate the target user community. The use of the word "Redbird" is purely descriptive. 
+              If Illinois State University requests, we will rebrand accordingly. All transactions occur directly between users. 
               RedBird Markets is not a party to any sale and accepts no responsibility for item condition, delivery, payment issues, 
               fraud, or user conduct.
             </p>
@@ -35,11 +36,12 @@ const TermsOfService = () => {
           <h2 style={styles.sectionTitle}>2. Eligibility</h2>
           <p style={styles.text}>
             RedBird Markets is exclusively available to current Illinois State University students, faculty, 
-            and staff with a valid ISU email address. Users must be at least 18 years old or have parental consent.
+            and staff with a valid ISU email address. Users must be at least 18 years old.
           </p>
           <ul style={styles.list}>
             <li style={styles.listItem}>Must have an active ISU email address</li>
             <li style={styles.listItem}>Must verify email address before using platform features</li>
+            <li style={styles.listItem}>Must be at least 18 years of age</li>
             <li style={styles.listItem}>Must maintain current ISU affiliation</li>
             <li style={styles.listItem}>Must comply with all ISU policies and regulations</li>
           </ul>
@@ -127,7 +129,7 @@ const TermsOfService = () => {
             <li style={styles.listItem}><strong>Does NOT store credit card numbers</strong> - All payment data is handled by Stripe</li>
             <li style={styles.listItem}><strong>Never touches payment data</strong> - Stripe manages all PCI-compliant storage</li>
             <li style={styles.listItem}><strong>Does NOT process refunds</strong> - All refunds are handled by Stripe and card networks</li>
-            <li style={styles.listItem}><strong>Collects a 5% platform fee</strong> - Automatically deducted by Stripe from seller payouts</li>
+            <li style={styles.listItem}><strong>Seller Fees:</strong> 5% platform fee + Stripe processing fees (2.9% + $0.30) are automatically deducted from seller payouts</li>
             <li style={styles.listItem}>Payment processing is subject to Stripe's Terms of Service</li>
           </ul>
 
@@ -136,7 +138,9 @@ const TermsOfService = () => {
             <p style={styles.text}>
               <strong>ALL SALES ARE FINAL.</strong> Once a payment is completed through Stripe, there are NO refunds, reversals, 
               or credits issued by RedBird Markets under any circumstances. Buyers must inspect items thoroughly before purchasing. 
-              Any payment disputes must be filed directly with Stripe and your card issuer according to their chargeback policies.
+              Although RedBird Markets does not offer refunds, chargebacks may still be available under card network policies. 
+              Outcomes of chargeback disputes are outside our control. Any payment disputes must be filed directly with Stripe 
+              and your card issuer according to their chargeback policies.
             </p>
           </div>
 
@@ -149,8 +153,9 @@ const TermsOfService = () => {
 
           <h3 style={styles.subsectionTitle}>Tax Obligations</h3>
           <p style={styles.text}>
-            Users are solely responsible for reporting income and paying all applicable taxes on transactions. RedBird Markets 
-            does not provide tax advice or reporting.
+            Users are solely responsible for reporting income and paying all applicable taxes on transactions. Stripe, not RedBird 
+            Markets, is responsible for tax reporting (e.g., 1099-K forms). Users remain responsible for their own tax filings. 
+            RedBird Markets does not provide tax advice or reporting.
           </p>
         </div>
 
@@ -191,6 +196,7 @@ const TermsOfService = () => {
             <li style={styles.listItem}>Stripe handles all dispute processing according to card network rules</li>
             <li style={styles.listItem}>Card network decisions are final - neither RedBird Markets nor users can appeal</li>
             <li style={styles.listItem}>Sellers may be charged a $15 dispute fee by Stripe regardless of outcome</li>
+            <li style={styles.listItem}><strong>Important for Sellers:</strong> Stripe may deduct disputed amounts and associated fees directly from payouts or balances during the dispute process</li>
           </ul>
           <p style={styles.text}>
             For complete dispute procedures, see our <a href="/dispute-resolution" style={styles.link}>Dispute Resolution</a> page.
@@ -289,8 +295,8 @@ const TermsOfService = () => {
         <div style={styles.section}>
           <h2 style={styles.sectionTitle}>14. Account Termination</h2>
           <p style={styles.text}>
-            We reserve the right to suspend, restrict, or permanently terminate any user account at any time, with or without notice, 
-            for any reason or no reason, including but not limited to:
+            We reserve the right to suspend, restrict, or permanently terminate any user account at any time for any reason, 
+            including but not limited to:
           </p>
           <ul style={styles.list}>
             <li style={styles.listItem}>Violation of these Terms of Service or Community Guidelines</li>
@@ -300,8 +306,9 @@ const TermsOfService = () => {
             <li style={styles.listItem}>At our sole discretion without explanation</li>
           </ul>
           <p style={styles.text}>
-            Account termination does not entitle users to refunds of fees paid. Users may voluntarily close accounts at any time 
-            through account settings.
+            We will attempt to notify users of terminations where practical, but reserve the right to act immediately in cases of 
+            fraud, safety risks, or legal violations. Account termination does not entitle users to refunds of fees paid. Users 
+            may voluntarily close accounts at any time through account settings.
           </p>
         </div>
 

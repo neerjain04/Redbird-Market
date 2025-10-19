@@ -55,6 +55,7 @@ function CheckoutForm({ listing, onSuccess, onCancel }) {
           listingTitle: listing.title,
           amount: Math.round(listing.price * 100),
           sellerId: listing.sellerId || listing.createdBy,
+          purchaseQuantity: listing.purchaseQuantity || 1, // Pass quantity
         });
         
         setClientSecret(result.data.clientSecret);

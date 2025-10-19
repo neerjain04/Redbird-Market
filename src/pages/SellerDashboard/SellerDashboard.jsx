@@ -67,7 +67,7 @@ const SellerDashboard = () => {
 
         transactionsSnapshot.forEach((doc) => {
           const transaction = { id: doc.id, ...doc.data() };
-          const amount = transaction.sellerAmount || 0;
+          const amount = transaction.sellerAmount || 0; // Amount in cents
           
           totalEarnings += amount;
           
@@ -91,10 +91,11 @@ const SellerDashboard = () => {
         const listingsSnapshot = await getDocs(listingsQuery);
         setActiveListings(listingsSnapshot.size);
 
+        // Convert amounts from cents to dollars for display
         setEarnings({
-          total: totalEarnings,
-          pending: pendingEarnings,
-          available: availableEarnings,
+          total: totalEarnings / 100,
+          pending: pendingEarnings / 100,
+          available: availableEarnings / 100,
           thisMonth: 0 // Calculate this month if needed
         });
         setRecentSales(salesData);

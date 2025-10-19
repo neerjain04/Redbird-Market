@@ -145,7 +145,7 @@ const RecentSales = ({ sales = [] }) => {
                   ${((sale.amount || 0) / 100).toFixed(2)}
                 </div>
                 <div style={modernStyles.saleProfit}>
-                  +${(((sale.amount || 0) / 100) * 0.95).toFixed(2)} profit
+                  +${((sale.sellerAmount || sale.amount * 0.95 || 0) / 100).toFixed(2)} profit
                 </div>
               </div>
             </div>

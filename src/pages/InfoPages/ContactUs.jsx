@@ -8,10 +8,20 @@ const ContactUs = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    // In a real app, this would send to a backend
-    console.log('Contact form submitted:', formData);
+    
+    // Create mailto link with form data
+    const mailtoLink = `mailto:redbirdmarket.isu@gmail.com?subject=${encodeURIComponent(formData.subject)}&body=${encodeURIComponent(
+      `Name: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`
+    )}`;
+    
+    // Open user's email client
+    window.location.href = mailtoLink;
+    
     setSubmitted(true);
-    setTimeout(() => setSubmitted(false), 5000);
+    setTimeout(() => {
+      setSubmitted(false);
+      setFormData({ name: '', email: '', subject: '', message: '' });
+    }, 5000);
   };
 
   return (
@@ -33,23 +43,10 @@ const ContactUs = () => {
         <div style={styles.section}>
           <h3 style={styles.subsectionTitle}>📧 Email</h3>
           <p style={styles.text}>
-            <a href="mailto:support@redbirdmarket.com" style={styles.link}>support@redbirdmarket.com</a>
+            <a href="mailto:redbirdmarket.isu@gmail.com" style={styles.link}>redbirdmarket.isu@gmail.com</a>
           </p>
           <p style={{...styles.text, fontSize: '14px', color: COLORS.text.secondary}}>
             We typically respond within 24-48 hours
-          </p>
-
-          <h3 style={styles.subsectionTitle}>🏛️ Office</h3>
-          <p style={styles.text}>
-            Illinois State University<br />
-            Bone Student Center, Room 300<br />
-            Normal, IL 61761
-          </p>
-
-          <h3 style={styles.subsectionTitle}>🕐 Hours</h3>
-          <p style={styles.text}>
-            Monday - Friday: 9:00 AM - 5:00 PM CST<br />
-            Saturday - Sunday: Closed
           </p>
         </div>
 
@@ -60,7 +57,7 @@ const ContactUs = () => {
           {submitted && (
             <div style={{...styles.highlight, background: '#4CAF5015', borderColor: '#4CAF50'}}>
               <p style={{...styles.text, color: '#4CAF50', margin: 0}}>
-                ✓ Thank you! Your message has been sent. We'll get back to you soon.
+                ✓ Your email client should open now. If it doesn't, please email us directly at redbirdmarket.isu@gmail.com
               </p>
             </div>
           )}

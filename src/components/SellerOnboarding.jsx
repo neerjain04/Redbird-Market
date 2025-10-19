@@ -271,12 +271,12 @@ function SellerOnboarding({ user, onComplete }) {
               {/* Platform Fee Info */}
               <div style={modernStyles.feeCard}>
                 <div style={modernStyles.feeContent}>
-                  <h3 style={modernStyles.feeTitle}>Platform Fee</h3>
+                  <h3 style={modernStyles.feeTitle}>Seller Fees</h3>
                   <div style={modernStyles.feeAmount}>
-                    {(STRIPE_CONFIG.platformFeePercentage * 100)}%
+                    {(STRIPE_CONFIG.platformFeePercentage * 100)}% + Stripe
                   </div>
                   <p style={modernStyles.feeDescription}>
-                    Low platform fee on successful sales. No monthly charges or hidden fees.
+                    {(STRIPE_CONFIG.platformFeePercentage * 100)}% platform fee + Stripe processing (2.9% + $0.30). No monthly charges.
                   </p>
                 </div>
               </div>
@@ -423,8 +423,11 @@ function SellerOnboarding({ user, onComplete }) {
                   <DollarSignIcon />
                 </div>
                 <div style={modernStyles.statContent}>
-                  <span style={modernStyles.statLabel}>Platform Fee</span>
-                  <span style={modernStyles.statValue}>{(STRIPE_CONFIG.platformFeePercentage * 100)}%</span>
+                  <span style={modernStyles.statLabel}>Fees Per Sale</span>
+                  <span style={modernStyles.statValue}>{(STRIPE_CONFIG.platformFeePercentage * 100)}% + Stripe</span>
+                  <span style={{fontSize: '0.75rem', color: COLORS.text.muted, marginTop: '2px'}}>
+                    Plus Stripe's 2.9% + $0.30
+                  </span>
                 </div>
               </div>
               <div style={modernStyles.statCard}>
