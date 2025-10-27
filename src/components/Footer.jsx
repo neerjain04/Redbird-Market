@@ -54,8 +54,8 @@ const Footer = () => {
               <h4 style={styles.columnTitle}>Community</h4>
               <ul style={styles.linkList}>
                 <li><a href="https://illinoisstate.edu" target="_blank" rel="noopener noreferrer" style={styles.link}>ISU Website</a></li>
-                <li><button onClick={() => navigate('/student-life')} style={styles.linkButton}>Student Life</button></li>
-                <li><button onClick={() => navigate('/campus-resources')} style={styles.linkButton}>Campus Resources</button></li>
+                <li><button onClick={() => navigate('/about-us')} style={styles.linkButton}>About Us</button></li>
+                <li><button onClick={() => navigate('/partnerships')} style={styles.linkButton}>Partnerships</button></li>
                 <li><button onClick={() => navigate('/social-media')} style={styles.linkButton}>Social Media</button></li>
               </ul>
             </div>
@@ -66,10 +66,10 @@ const Footer = () => {
         <div style={styles.bottomSection}>
           <div style={styles.bottomContent}>
             <p style={styles.copyright}>
-              © {currentYear} Redbird Markets. All rights reserved.
+              © {currentYear} Redbird Markets — Founded and developed by students of Illinois State University.
             </p>
             <p style={styles.disclaimer}>
-              Exclusively for Illinois State University community members
+              Redbird Markets is an independent student initiative. It is not an official ISU service.
             </p>
           </div>
         </div>

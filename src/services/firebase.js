@@ -1,5 +1,5 @@
 import { initializeApp } from "firebase/app";
-import { getAuth, connectAuthEmulator, setPersistence, browserLocalPersistence } from "firebase/auth";
+import { getAuth, connectAuthEmulator, setPersistence, browserSessionPersistence } from "firebase/auth";
 import { initializeFirestore, connectFirestoreEmulator } from "firebase/firestore";
 import { getStorage, connectStorageEmulator } from "firebase/storage";
 import { getFunctions, connectFunctionsEmulator } from "firebase/functions";
@@ -44,8 +44,8 @@ if (process.env.REACT_APP_USE_EMULATORS !== "true") {
 }
 
 const auth = getAuth(app);
-// Ensure session persists across reloads
-setPersistence(auth, browserLocalPersistence).catch(() => {});
+// Session persistence: sign out when browser closes
+setPersistence(auth, browserSessionPersistence).catch(() => {});
 // Force long-polling to mitigate networks / extensions blocking WebChannel (400 Bad Request issues)
 const db = initializeFirestore(app, {
   experimentalForceLongPolling: true,

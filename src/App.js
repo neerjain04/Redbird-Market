@@ -38,9 +38,9 @@ import HelpCenter from "./pages/InfoPages/HelpCenter";
 import ContactUs from "./pages/InfoPages/ContactUs";
 import ReportIssue from "./pages/InfoPages/ReportIssue";
 import Accessibility from "./pages/InfoPages/Accessibility";
-import StudentLife from "./pages/InfoPages/StudentLife";
-import CampusResources from "./pages/InfoPages/CampusResources";
 import SocialMedia from "./pages/InfoPages/SocialMedia";
+import AboutUs from "./pages/InfoPages/AboutUs";
+import Partnerships from "./pages/InfoPages/Partnerships";
 
 import { auth, analytics, logEvent } from "./services/firebase";
 import { onAuthStateChanged } from "firebase/auth";
@@ -157,9 +157,9 @@ function App() {
             <Route path="/contact-us" element={<ContactUs />} />
             <Route path="/report-issue" element={<ReportIssue />} />
             <Route path="/accessibility" element={<Accessibility />} />
-            <Route path="/student-life" element={<StudentLife />} />
-            <Route path="/campus-resources" element={<CampusResources />} />
             <Route path="/social-media" element={<SocialMedia />} />
+            <Route path="/about-us" element={<AboutUs />} />
+            <Route path="/partnerships" element={<Partnerships />} />
           </Routes>
         </main>
         
