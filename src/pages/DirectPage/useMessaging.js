@@ -86,10 +86,14 @@ export const useMessaging = (threadId, user) => {
         createdAt: serverTimestamp(),
       });
 
-      // Update parent doc with lastMessage + lastUpdated
+      // Update parent doc with lastMessage + lastUpdated + lastMessageSender
       await updateDoc(threadRef, {
         lastMessage: text,
+        lastMessageSender: user.uid, // Track who sent the last message
         lastUpdated: serverTimestamp(),
+        // Only the sender has read the message initially
+        // Other participants need to read it to be added to readBy
+        readBy: [user.uid], // Sender has read their own message
       });
 
       setText('');

@@ -53,12 +53,13 @@ const useMyListings = () => {
 
       try {
         setLoading(true);
-        // Fetch only listings created by the current user, with filters
+        // Fetch listings created by the current user (active and sold, but not archived)
         const listings = await fetchListings({
           userId: user.uid,
           category: filters.category || null,
           minPrice: filters.minPrice ? Number(filters.minPrice) : null,
           maxPrice: filters.maxPrice ? Number(filters.maxPrice) : null,
+          excludeArchived: true, // Don't show archived listings
           ...sortParams,
         });
         setMyListings(listings);
@@ -75,13 +76,24 @@ const useMyListings = () => {
     loadMyListings();
   }, [navigate, filters, sortParams]);
 
-  // Delete a listing by ID
+  // Delete a listing by ID (now uses archive for better data preservation)
   const handleDelete = async (id) => {
-    if (window.confirm("Are you sure you want to delete this listing? This action cannot be undone.")) {
+    const listing = allListings.find(l => l.id === id);
+    const isSold = listing?.status === 'sold';
+    
+    if (isSold) {
+      // For sold items, suggest archiving instead of deleting
+      if (window.confirm("This item has been sold. Would you like to archive it instead of deleting? Archiving preserves your sale history.")) {
+        return handleArchive(id);
+      }
+    }
+    
+    if (window.confirm("Are you sure you want to permanently delete this listing? This action cannot be undone and you'll lose all associated data.")) {
       try {
         await deleteDoc(doc(db, "listings", id));
         setMyListings((prev) => prev.filter((listing) => listing.id !== id));
         setAllListings((prev) => prev.filter((listing) => listing.id !== id));
+        alert("Listing deleted permanently.");
       } catch (error) {
         console.error('Failed to delete listing:', error);
         alert("Unable to delete listing. Please try again or contact support if the issue persists.");
@@ -96,21 +108,91 @@ const useMyListings = () => {
 
   // Mark listing as sold
   const handleMarkSold = async (id) => {
-    if (window.confirm("Mark this item as sold? This will remove it from the marketplace and add it to your sales history.")) {
+    if (window.confirm("Mark this item as sold? This will keep it visible in your sales history.")) {
       try {
         await updateDoc(doc(db, "listings", id), {
           status: "sold",
           soldAt: new Date()
         });
-        // Remove from current listings
-        setMyListings((prev) => prev.filter((listing) => listing.id !== id));
-        setAllListings((prev) => prev.filter((listing) => listing.id !== id));
-        alert("Item marked as sold successfully.");
+        // Update the listing status in state
+        const updateListing = (prev) => prev.map(listing => 
+          listing.id === id 
+            ? { ...listing, status: "sold", soldAt: new Date() }
+            : listing
+        );
+        setMyListings(updateListing);
+        setAllListings(updateListing);
+        alert("Item marked as sold successfully!");
       } catch (error) {
         console.error('Failed to mark listing as sold:', error);
         alert("Unable to mark listing as sold. Please try again.");
       }
     }
+  };
+
+  // View sale details for sold items
+  const handleViewDetails = (listingId) => {
+    navigate(`/sale-details/${listingId}`);
+  };
+
+  // Contact buyer for sold items
+  const handleContactBuyer = async (listingId) => {
+    const listing = allListings.find(l => l.id === listingId);
+    
+    if (!listing || listing.status !== 'sold') {
+      alert("This item hasn't been sold yet.");
+      return;
+    }
+
+    // Check if we have buyer ID stored in the listing
+    const buyerId = listing.soldTo;
+    
+    if (!buyerId) {
+      alert("Buyer contact information not available for this sale.");
+      return;
+    }
+
+    try {
+      // Import messaging utilities
+      const { startDirect } = await import('../../utils/messageUtils');
+      
+      // Create or get existing chat with the buyer
+      const chatId = await startDirect(auth.currentUser.uid, buyerId, listingId);
+      navigate(`/direct/${chatId}`);
+    } catch (error) {
+      console.error('Failed to start conversation with buyer:', error);
+      alert("Unable to start conversation. Please try again.");
+    }
+  };
+
+  // Archive listing (soft delete)
+  const handleArchive = async (id) => {
+    const listing = allListings.find(l => l.id === id);
+    const isSold = listing?.status === 'sold';
+    const confirmMessage = isSold 
+      ? "Archive this completed sale? It will be moved to your archived sales history."
+      : "Archive this listing? It will be removed from the marketplace but kept in your records.";
+    
+    if (window.confirm(confirmMessage)) {
+      try {
+        await updateDoc(doc(db, "listings", id), {
+          status: "archived",
+          archivedAt: new Date()
+        });
+        // Remove from current listings view
+        setMyListings((prev) => prev.filter((listing) => listing.id !== id));
+        setAllListings((prev) => prev.filter((listing) => listing.id !== id));
+        alert(isSold ? "Sale archived successfully." : "Listing archived successfully.");
+      } catch (error) {
+        console.error('Failed to archive listing:', error);
+        alert("Unable to archive listing. Please try again.");
+      }
+    }
+  };
+
+  // View archived items (optional feature)
+  const handleViewArchived = () => {
+    navigate('/my-listings/archived');
   };
 
   return {
@@ -124,7 +206,11 @@ const useMyListings = () => {
     setSort,
     handleDelete,
     handleEdit,
-    handleMarkSold
+    handleMarkSold,
+    handleViewDetails,
+    handleContactBuyer,
+    handleArchive,
+    handleViewArchived
   };
 };
 

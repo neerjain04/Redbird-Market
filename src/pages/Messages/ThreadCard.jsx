@@ -23,6 +23,16 @@ const ClockIcon = () => (
 const ThreadCard = ({ thread, userInfo, currentUserId, onThreadClick }) => {
   const [isHovered, setIsHovered] = useState(false);
   const info = userInfo || {};
+  
+  // Check if this thread has unread messages
+  const hasUnreadMessages = () => {
+    // If there's a last message and it wasn't sent by current user
+    if (thread.lastMessage && thread.lastMessageSender && thread.lastMessageSender !== currentUserId) {
+      // Check if current user has read it
+      return !thread.readBy || !thread.readBy.includes(currentUserId);
+    }
+    return false;
+  };
 
   const formatTimestamp = (timestamp) => {
     if (!timestamp?.toDate) return '';
@@ -51,7 +61,8 @@ const ThreadCard = ({ thread, userInfo, currentUserId, onThreadClick }) => {
       onClick={handleCardClick}
       style={{
         ...styles.threadCard,
-        ...(isHovered ? styles.threadCardHover : {})
+        ...(isHovered ? styles.threadCardHover : {}),
+        position: 'relative'
       }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -91,6 +102,23 @@ const ThreadCard = ({ thread, userInfo, currentUserId, onThreadClick }) => {
           <polyline points="9 18 15 12 9 6" />
         </svg>
       </div>
+      
+      {/* Notification dot for unread messages */}
+      {hasUnreadMessages() && (
+        <div style={{
+          position: 'absolute',
+          top: '12px',
+          right: '12px',
+          width: '10px',
+          height: '10px',
+          backgroundColor: '#22c55e', // Green color for message notifications
+          borderRadius: '50%',
+          border: '2px solid white',
+          boxShadow: '0 2px 4px rgba(0, 0, 0, 0.2)',
+          animation: 'pulse 2s infinite',
+          zIndex: 1,
+        }} />
+      )}
     </div>
   );
 };

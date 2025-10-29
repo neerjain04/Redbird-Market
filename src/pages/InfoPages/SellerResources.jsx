@@ -102,8 +102,62 @@ const SellerResources = () => {
           <ul style={styles.list}>
             <li style={styles.listItem}>Thank the buyer</li>
             <li style={styles.listItem}>Keep transaction records for your reference</li>
-            <li style={styles.listItem}>Remove or update your listing</li>
+            <li style={styles.listItem}>Mark item as sold when transaction completes</li>
+            <li style={styles.listItem}>Use "Contact Buyer" for any post-sale communication</li>
           </ul>
+
+          <h3 style={styles.subsectionTitle}>Managing Your Listing History</h3>
+          <div style={styles.highlight}>
+            <h4 style={styles.highlightTitle}>Archive System</h4>
+            <p style={styles.text}>
+              Keep your dashboard organized with our smart archive system:
+            </p>
+            <ul style={styles.list}>
+              <li style={styles.listItem}><strong>Archive completed sales:</strong> Hide sold items from your main dashboard while preserving transaction history</li>
+              <li style={styles.listItem}><strong>Automatic cleanup:</strong> Items archived for 90+ days are moved to deep storage automatically</li>
+              <li style={styles.listItem}><strong>Transaction preservation:</strong> Your sales records and buyer contact info are always kept safe</li>
+              <li style={styles.listItem}><strong>Easy access:</strong> View archived items anytime from your listings page</li>
+            </ul>
+          </div>
+        </div>
+
+        {/* Payment Information */}
+        <div style={styles.section}>
+          <h2 style={styles.sectionTitle}>How Payments Work</h2>
+          
+          <div style={styles.highlight}>
+            <h3 style={styles.highlightTitle}>Automatic Payments</h3>
+            <p style={styles.text}>
+              <strong>You don't need to withdraw money manually!</strong> When someone buys your item, 
+              Stripe automatically deposits the money directly into your bank account within 1-2 business days.
+            </p>
+          </div>
+
+          <h3 style={styles.subsectionTitle}>Payment Schedule</h3>
+          <ul style={styles.list}>
+            <li style={styles.listItem}><strong>Daily Deposits:</strong> Stripe processes payouts daily to your bank account</li>
+            <li style={styles.listItem}><strong>No Manual Action:</strong> Completely automatic - no need to log in and "withdraw"</li>
+            <li style={styles.listItem}><strong>Bank Direct:</strong> Money goes straight to the bank account you provide during setup</li>
+            <li style={styles.listItem}><strong>Fast Processing:</strong> Usually arrives within 1-2 business days</li>
+          </ul>
+
+          <h3 style={styles.subsectionTitle}>Seller Fees</h3>
+          <ul style={styles.list}>
+            <li style={styles.listItem}><strong>Platform Fee:</strong> 5% of sale price (supports the marketplace)</li>
+            <li style={styles.listItem}><strong>Processing Fee:</strong> Stripe charges 2.9% + $0.30 (industry standard)</li>
+            <li style={styles.listItem}><strong>Automatic Deduction:</strong> Fees are subtracted before deposit</li>
+            <li style={styles.listItem}><strong>No Hidden Costs:</strong> No monthly fees or surprise charges</li>
+          </ul>
+
+          <div style={styles.highlight}>
+            <h4 style={styles.highlightTitle}>Example: You sell a $100 textbook</h4>
+            <p style={styles.text}>
+              • Buyer pays: $100.00<br/>
+              • Platform fee: -$5.00 (5%)<br/>
+              • Stripe fee: -$3.20 (2.9% + $0.30)<br/>
+              • <strong>You receive: $91.80 deposited automatically</strong>
+            </p>
+          </div>
         </div>
 
         {/* Seller Dashboard */}
@@ -117,7 +171,7 @@ const SellerResources = () => {
           <ul style={styles.list}>
             <li style={styles.listItem}><strong>Active Listings:</strong> View and edit your current listings</li>
             <li style={styles.listItem}><strong>Sales History:</strong> Track completed transactions</li>
-            <li style={styles.listItem}><strong>Earnings:</strong> Monitor your total earnings</li>
+            <li style={styles.listItem}><strong>Earnings:</strong> Monitor your total earnings and automatic deposits</li>
             <li style={styles.listItem}><strong>Messages:</strong> Respond to buyer inquiries</li>
           </ul>
 

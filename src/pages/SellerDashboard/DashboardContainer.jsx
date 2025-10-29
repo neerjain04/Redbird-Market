@@ -20,7 +20,9 @@ const DashboardContainer = ({
     day: 'numeric' 
   });
 
-  const avgEarningsPerListing = activeListings > 0 ? (totalSales / activeListings).toFixed(2) : '0.00';
+  // Calculate average earnings per SOLD listing, not active listings
+  const soldItemsCount = recentSales ? recentSales.length : 0;
+  const avgEarningsPerListing = soldItemsCount > 0 ? (totalSales / soldItemsCount).toFixed(2) : '0.00';
   const accountCompleteness = Math.round(
     ((activeListings > 0 ? 1 : 0) + 
      (totalSales > 0 ? 1 : 0) + 

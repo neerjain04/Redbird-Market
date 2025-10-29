@@ -48,7 +48,7 @@ const SuccessState = () => {
         </div>
         <h1 style={sellerSuccessStyles.title}>Welcome to Redbird Markets!</h1>
         <p style={sellerSuccessStyles.description}>
-          🎉 Congratulations! Your seller account is now active and ready to start earning money 
+          Congratulations! Your seller account is now active and ready to start earning money 
           on ISU's premier student marketplace.
         </p>
       </div>
@@ -78,7 +78,9 @@ const SuccessState = () => {
         </button>
         
         <div style={sellerSuccessStyles.redirectNotice}>
-          <span style={sellerSuccessStyles.redirectIcon}>🚀</span>
+          <svg style={sellerSuccessStyles.redirectIcon} width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M13.13 22.19l5.91-5.91c.78-.78.78-2.05 0-2.83L12.2 6.6l-1.41 1.41 6.25 6.25c.39.39.39 1.02 0 1.41L12.2 20.5l-6.25-6.25c-.39-.39-.39-1.02 0-1.41L12.2 6.6 10.79 5.19c-.78.78-.78 2.05 0 2.83l5.91 5.91-5.91 5.91c-.78.78-.78 2.05 0 2.83z"/>
+          </svg>
           <span>{hasListings ? 'Keep the momentum going! Create more listings.' : 'Ready to start selling? Create your first listing now!'}</span>
         </div>
       </div>

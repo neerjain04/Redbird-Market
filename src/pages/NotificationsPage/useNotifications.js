@@ -25,14 +25,21 @@ export const useNotifications = (user) => {
       return;
     }
 
+    setLoading(true);
+
     const q = query(
       collection(db, 'notifications'),
       where('recipientId', '==', user.uid),
       orderBy('createdAt', 'desc')
     );
 
-    const unsubscribe = onSnapshot(q, (snap) => {
-      setNotifications(snap.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+    const unsubscribe = onSnapshot(q, async (snapshot) => {
+      const notificationsData = snapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      }));
+      
+      setNotifications(notificationsData);
       setLoading(false);
     });
 

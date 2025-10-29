@@ -1,7 +1,8 @@
 // src/pages/DirectPage/DirectPage.jsx
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { auth } from '../../services/firebase';
+import { auth, db } from '../../services/firebase';
+import { doc, getDoc, updateDoc, arrayUnion } from 'firebase/firestore';
 import { getUserById } from '../../utils/userUtils';
 import { directPageStyles } from './styles';
 import { useMessaging } from './useMessaging';
@@ -50,6 +51,37 @@ const DirectPage = () => {
     };
     fetchCurrentUser();
   }, [user]);
+
+  // Mark this direct thread as read when user visits
+  useEffect(() => {
+    if (!user || !threadId) return;
+
+    const markThreadAsRead = async () => {
+      try {
+        // Update localStorage to track this specific thread visit
+        localStorage.setItem(`lastDirectVisit_${user.uid}_${threadId}`, new Date().toISOString());
+        
+        // Mark the thread as read in Firestore
+        const threadRef = doc(db, 'messages', threadId);
+        const threadSnap = await getDoc(threadRef);
+        
+        if (threadSnap.exists()) {
+          const data = threadSnap.data();
+          // Only update if current user hasn't read it yet
+          if (!data.readBy || !data.readBy.includes(user.uid)) {
+            await updateDoc(threadRef, {
+              readBy: arrayUnion(user.uid)
+            });
+            console.log('📨 Marked message thread as read:', threadId);
+          }
+        }
+      } catch (error) {
+        console.error('Error marking thread as read:', error);
+      }
+    };
+
+    markThreadAsRead();
+  }, [user, threadId]);
 
   // Show loading spinner while fetching user data
   if (loading) {

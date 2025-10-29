@@ -104,6 +104,28 @@ const TermsOfService = () => {
         </div>
 
         <div style={styles.section}>
+          <h2 style={styles.sectionTitle}>5.5. Listing Management and Archive System</h2>
+          <p style={styles.text}>
+            Users have full control over their listings through our management system:
+          </p>
+          <ul style={styles.list}>
+            <li style={styles.listItem}><strong>Active Listings:</strong> Visible in marketplace until sold or archived</li>
+            <li style={styles.listItem}><strong>Sold Status:</strong> Listings automatically marked as sold after successful payment</li>
+            <li style={styles.listItem}><strong>Archive Option:</strong> Users may archive listings to hide them from marketplace while preserving transaction history</li>
+            <li style={styles.listItem}><strong>Automatic Cleanup:</strong> Archived listings older than 90 days are moved to deep storage but never deleted</li>
+            <li style={styles.listItem}><strong>Transaction Integrity:</strong> All listing data is permanently preserved to maintain payment records and buyer-seller communication history</li>
+            <li style={styles.listItem}><strong>Contact Preservation:</strong> Buyers and sellers retain ability to contact each other for completed transactions regardless of archive status</li>
+          </ul>
+          <div style={styles.highlight}>
+            <p style={styles.text}>
+              <strong>Important:</strong> Listings involved in completed transactions are never permanently deleted, even when archived. 
+              This ensures transaction records, payment history, and buyer-seller communication remain accessible for legal and 
+              operational purposes.
+            </p>
+          </div>
+        </div>
+
+        <div style={styles.section}>
           <h2 style={styles.sectionTitle}>6. Transactions, Payments, and Stripe Processing</h2>
           <div style={styles.highlight}>
             <h3 style={styles.subsectionTitle}>No Platform Liability - Not a Party to Sales</h3>

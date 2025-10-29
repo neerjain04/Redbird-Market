@@ -133,6 +133,14 @@ const HowItWorks = () => {
             <li style={styles.listItem}>Arrange safe meeting locations and times</li>
             <li style={styles.listItem}>Update or delete listings as needed from "My Items"</li>
           </ul>
+
+          <h3 style={styles.subsectionTitle}>After Your Item Sells</h3>
+          <ul style={styles.list}>
+            <li style={styles.listItem}>Your listing will automatically be marked as "sold"</li>
+            <li style={styles.listItem}>Use "Contact Buyer" to communicate post-sale</li>
+            <li style={styles.listItem}>Archive completed sales to keep your dashboard organized</li>
+            <li style={styles.listItem}>Your sales history and transaction records are always preserved</li>
+          </ul>
         </div>
 
         {/* Payment & Security */}
@@ -146,6 +154,14 @@ const HowItWorks = () => {
               is encrypted and never shared with sellers.
             </p>
           </div>
+
+          <h3 style={styles.subsectionTitle}>How Seller Payments Work</h3>
+          <ul style={styles.list}>
+            <li style={styles.listItem}><strong>Automatic Deposits:</strong> When something sells, Stripe deposits money directly to your bank account within 1-2 business days</li>
+            <li style={styles.listItem}><strong>No Manual Withdrawals:</strong> You don't need to "withdraw" anything - payments are completely automatic</li>
+            <li style={styles.listItem}><strong>Transparent Fees:</strong> 5% platform fee + Stripe processing (2.9% + $0.30) are deducted before deposit</li>
+            <li style={styles.listItem}><strong>Daily Payouts:</strong> Stripe processes payouts daily, so you get paid fast</li>
+          </ul>
 
           <h3 style={styles.subsectionTitle}>Safety Tips</h3>
           <ul style={styles.list}>

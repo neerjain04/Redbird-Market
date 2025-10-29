@@ -14,6 +14,7 @@ const Navbar = React.memo(({ user, needsVerify }) => {
   const [unreadNotificationsCount, setUnreadNotificationsCount] = useState(0);
   const [todayEventsCount, setTodayEventsCount] = useState(0);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [notificationListenersLoaded, setNotificationListenersLoaded] = useState(false);
   const isWelcomePage = location.pathname === '/' || location.pathname === '/welcome';
 
   // Scroll detection for welcome page
@@ -55,21 +56,45 @@ const Navbar = React.memo(({ user, needsVerify }) => {
       let count = 0;
       snapshot.docs.forEach(doc => {
         const data = doc.data();
+        console.log('📨 Message thread data:', {
+          id: doc.id,
+          lastMessage: data.lastMessage,
+          lastMessageSender: data.lastMessageSender,
+          readBy: data.readBy,
+          participants: data.participants,
+          currentUser: user.uid
+        });
+        
         // If there's a lastMessage and it wasn't sent by current user
         if (data.lastMessage && data.lastMessageSender && data.lastMessageSender !== user.uid) {
           // Check if current user has read it
-          if (!data.readBy || !data.readBy.includes(user.uid)) {
+          const hasRead = data.readBy && data.readBy.includes(user.uid);
+          console.log('📨 Checking thread:', doc.id, 'hasRead:', hasRead, 'readBy:', data.readBy);
+          if (!hasRead) {
             count++;
+            console.log('📨 ✅ COUNTING unread message thread:', doc.id);
+          } else {
+            console.log('📨 ❌ Thread already read by user:', doc.id);
           }
+        } else if (data.lastMessage && !data.lastMessageSender) {
+          console.log('📨 ⚠️ Found message thread without lastMessageSender:', doc.id, 'lastMessage:', data.lastMessage);
+        } else if (!data.lastMessage) {
+          console.log('📨 📭 Empty message thread:', doc.id);
+        } else if (data.lastMessageSender === user.uid) {
+          console.log('📨 👤 Thread where current user sent last message:', doc.id);
         }
       });
       setUnreadMessagesCount(count);
+      console.log('🔔 Messages notification count:', count, 'from', snapshot.docs.length, 'threads');
+      
+      // Mark messages listener as loaded after first snapshot
+      setNotificationListenersLoaded(prev => prev || true);
     }, (error) => {
       console.error('Error listening to messages:', error);
     });
 
     return () => unsubscribe();
-  }, [user]);
+  }, [user, location.pathname]); // Re-run when location changes
 
   // Listen for unread notifications
   useEffect(() => {
@@ -78,41 +103,47 @@ const Navbar = React.memo(({ user, needsVerify }) => {
       return;
     }
 
+    // Get last notifications visit timestamp from localStorage
+    const lastVisit = localStorage.getItem(`lastNotificationsVisit_${user.uid}`);
+    const lastVisitTime = lastVisit ? new Date(lastVisit).getTime() : 0;
+
     const notificationsQuery = query(
       collection(db, 'notifications'),
       where('recipientId', '==', user.uid)
     );
 
     const unsubscribe = onSnapshot(notificationsQuery, (snapshot) => {
-      // Count notifications with status 'unread' or 'pending'
+      // Count notifications that are unread/pending AND created after last visit
       let count = 0;
       snapshot.docs.forEach(doc => {
         const data = doc.data();
-        if (data.status === 'unread' || data.status === 'pending') {
+        const notificationCreatedAt = data.createdAt?.toMillis() || 0;
+        
+        // Count if: (unread OR pending) AND created after last visit
+        if ((data.status === 'unread' || data.status === 'pending') && 
+            notificationCreatedAt > lastVisitTime) {
           count++;
+          console.log('🔔 New notification since last visit:', doc.id, 'status:', data.status, 'created:', new Date(notificationCreatedAt));
         }
       });
       setUnreadNotificationsCount(count);
+      console.log('🔔 Notifications count:', count, 'lastVisitTime:', new Date(lastVisitTime));
     }, (error) => {
       console.error('Error listening to notifications:', error);
     });
 
     return () => unsubscribe();
-  }, [user]);
+  }, [user, location.pathname]); // Re-run when location changes
 
-  // Listen for today's calendar events (only show badge for new events since last visit)
+  // Listen for calendar events (new events since last visit)
   useEffect(() => {
     if (!user) {
       setTodayEventsCount(0);
       return;
     }
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const todayStr = today.toISOString().split('T')[0]; // YYYY-MM-DD format
-
-    // Get last calendar visit timestamp from localStorage
-    const lastVisit = localStorage.getItem('lastCalendarVisit');
+    // Get last calendar visit timestamp from localStorage (re-read on location changes)
+    const lastVisit = localStorage.getItem(`lastCalendarVisit_${user.uid}`);
     const lastVisitTime = lastVisit ? new Date(lastVisit).getTime() : 0;
 
     const calendarQuery = query(
@@ -125,49 +156,72 @@ const Navbar = React.memo(({ user, needsVerify }) => {
       where('sellerId', '==', user.uid)
     );
 
-    let count = 0;
-    let unsubscribe1;
+    let totalCount = 0;
+    let unsubscribe1, unsubscribe2;
 
     const updateCount = () => {
-      setTodayEventsCount(count);
+      setTodayEventsCount(totalCount);
+      console.log('🔔 Calendar events count:', totalCount, 'lastVisitTime:', new Date(lastVisitTime));
     };
 
+    // Listen to buyer events
     unsubscribe1 = onSnapshot(calendarQuery, (snapshot) => {
-      count = 0;
+      let buyerCount = 0;
       snapshot.docs.forEach(doc => {
         const data = doc.data();
-        // Only count events for today that were created after last visit
-        if (data.date === todayStr) {
-          const eventCreatedAt = data.createdAt?.toMillis() || 0;
-          if (eventCreatedAt > lastVisitTime) {
-            count++;
-          }
+        // Count new events since last visit
+        const eventCreatedAt = data.createdAt?.toMillis() || 0;
+        if (eventCreatedAt > lastVisitTime) {
+          buyerCount++;
+          console.log('🔔 New buyer calendar event:', doc.id, 'created:', new Date(eventCreatedAt));
         }
       });
       
-      // Also check seller events
-      onSnapshot(calendarQuery2, (snapshot2) => {
+      // Listen to seller events
+      unsubscribe2 = onSnapshot(calendarQuery2, (snapshot2) => {
+        let sellerCount = 0;
         snapshot2.docs.forEach(doc => {
           const data = doc.data();
-          // Only count events for today that were created after last visit
-          if (data.date === todayStr) {
-            const eventCreatedAt = data.createdAt?.toMillis() || 0;
-            if (eventCreatedAt > lastVisitTime) {
-              count++;
-            }
+          // Count new events since last visit
+          const eventCreatedAt = data.createdAt?.toMillis() || 0;
+          if (eventCreatedAt > lastVisitTime) {
+            sellerCount++;
+            console.log('🔔 New seller calendar event:', doc.id, 'created:', new Date(eventCreatedAt));
           }
         });
+        
+        totalCount = buyerCount + sellerCount;
         updateCount();
       }, (error) => {
-        console.error('Error listening to calendar events:', error);
+        console.error('Error listening to seller calendar events:', error);
       });
     }, (error) => {
-      console.error('Error listening to calendar events:', error);
+      console.error('Error listening to buyer calendar events:', error);
     });
 
     return () => {
       if (unsubscribe1) unsubscribe1();
+      if (unsubscribe2) unsubscribe2();
     };
+  }, [user, location.pathname]); // Re-run when location changes
+
+  // Debug: Log all notification counts
+  useEffect(() => {
+    console.log('🔔 Current notification counts:', {
+      messages: unreadMessagesCount,
+      notifications: unreadNotificationsCount,
+      calendar: todayEventsCount
+    });
+  }, [unreadMessagesCount, unreadNotificationsCount, todayEventsCount]);
+
+  // TEMPORARY: Force test notifications to see if dots show
+  useEffect(() => {
+    if (user) {
+      // Uncomment to test notification dots:
+      // setUnreadMessagesCount(1);
+      // setUnreadNotificationsCount(1);  
+      // setTodayEventsCount(1);
+    }
   }, [user]);
 
   const handleLogout = useCallback(async () => {
@@ -467,12 +521,18 @@ const Navbar = React.memo(({ user, needsVerify }) => {
                 <Link 
                   to="/direct" 
                   style={getLinkStyles()}
-                  onClick={() => setIsMobileMenuOpen(false)}
+                  onClick={() => {
+                    setIsMobileMenuOpen(false);
+                    // Clear messages notification when visiting messages page
+                    if (user) {
+                      localStorage.setItem(`lastMessagesVisit_${user.uid}`, new Date().toISOString());
+                    }
+                  }}
                   {...getLinkHoverHandlers()}
                 >
                   Messages
                 </Link>
-                {unreadMessagesCount > 0 && (
+                {notificationListenersLoaded && unreadMessagesCount > 0 && (
                   <span style={getNotificationDotStyles()}></span>
                 )}
               </li>
@@ -485,7 +545,7 @@ const Navbar = React.memo(({ user, needsVerify }) => {
                 >
                   Notifications
                 </Link>
-                {unreadNotificationsCount > 0 && (
+                {notificationListenersLoaded && unreadNotificationsCount > 0 && (
                   <span style={getNotificationDotStyles()}></span>
                 )}
               </li>
@@ -493,12 +553,18 @@ const Navbar = React.memo(({ user, needsVerify }) => {
                 <Link 
                   to="/calendar" 
                   style={getLinkStyles()}
-                  onClick={() => setIsMobileMenuOpen(false)}
+                  onClick={() => {
+                    setIsMobileMenuOpen(false);
+                    // Clear calendar notification when visiting calendar page
+                    if (user) {
+                      localStorage.setItem(`lastCalendarVisit_${user.uid}`, new Date().toISOString());
+                    }
+                  }}
                   {...getLinkHoverHandlers()}
                 >
                   Calendar
                 </Link>
-                {todayEventsCount > 0 && (
+                {notificationListenersLoaded && todayEventsCount > 0 && (
                   <span style={getNotificationDotStyles()}></span>
                 )}
               </li>
@@ -570,10 +636,16 @@ const Navbar = React.memo(({ user, needsVerify }) => {
                 <Link 
                   to="/direct" 
                   style={getMobileLinkStyles()}
-                  onClick={() => setIsMobileMenuOpen(false)}
+                  onClick={() => {
+                    setIsMobileMenuOpen(false);
+                    // Clear messages notification when visiting messages page
+                    if (user) {
+                      localStorage.setItem(`lastMessagesVisit_${user.uid}`, new Date().toISOString());
+                    }
+                  }}
                 >
                   Messages
-                  {unreadMessagesCount > 0 && (
+                  {notificationListenersLoaded && unreadMessagesCount > 0 && (
                     <span style={{
                       ...styles.mobileBadge,
                       color: COLORS.white,
@@ -589,7 +661,7 @@ const Navbar = React.memo(({ user, needsVerify }) => {
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
                   Notifications
-                  {unreadNotificationsCount > 0 && (
+                  {notificationListenersLoaded && unreadNotificationsCount > 0 && (
                     <span style={{
                       ...styles.mobileBadge,
                       color: COLORS.white,
@@ -602,10 +674,16 @@ const Navbar = React.memo(({ user, needsVerify }) => {
                 <Link 
                   to="/calendar" 
                   style={getMobileLinkStyles()}
-                  onClick={() => setIsMobileMenuOpen(false)}
+                  onClick={() => {
+                    setIsMobileMenuOpen(false);
+                    // Clear calendar notification when visiting calendar page
+                    if (user) {
+                      localStorage.setItem(`lastCalendarVisit_${user.uid}`, new Date().toISOString());
+                    }
+                  }}
                 >
                   Calendar
-                  {todayEventsCount > 0 && (
+                  {notificationListenersLoaded && todayEventsCount > 0 && (
                     <span style={{
                       ...styles.mobileBadge,
                       color: COLORS.white,

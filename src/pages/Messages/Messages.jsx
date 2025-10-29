@@ -3,8 +3,6 @@
 
 import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { db } from '../../services/firebase';
-import { doc, updateDoc, arrayUnion } from 'firebase/firestore';
 import { styles } from './styles';
 import { useMessagesData } from './useMessagesData';
 import ThreadsList from './ThreadsList';
@@ -43,29 +41,16 @@ const Messages = () => {
   const navigate = useNavigate();
   const { threads, userInfos, loading, currentUser } = useMessagesData();
 
-  // Mark all threads as read when user visits Messages page
+  // Update localStorage when user visits Messages page (don't mark all as read globally)
   useEffect(() => {
-    if (!currentUser || loading || threads.length === 0) return;
+    if (!currentUser) return;
 
-    const markThreadsAsRead = async () => {
-      for (const thread of threads) {
-        if (thread.lastMessageSender && thread.lastMessageSender !== currentUser.uid) {
-          if (!thread.readBy || !thread.readBy.includes(currentUser.uid)) {
-            try {
-              const threadRef = doc(db, 'messages', thread.id);
-              await updateDoc(threadRef, {
-                readBy: arrayUnion(currentUser.uid)
-              });
-            } catch (error) {
-              console.error('Error marking thread as read:', error);
-            }
-          }
-        }
-      }
-    };
-
-    markThreadsAsRead();
-  }, [currentUser, loading, threads]);
+    // Update localStorage to track messages page visit
+    localStorage.setItem(`lastMessagesVisit_${currentUser.uid}`, new Date().toISOString());
+    
+    // Note: We don't mark all threads as read here - that should only happen when 
+    // user actually clicks and visits a specific thread in DirectPage
+  }, [currentUser]);
 
   const handleThreadClick = (threadId) => {
     navigate(`/direct/${threadId}`);

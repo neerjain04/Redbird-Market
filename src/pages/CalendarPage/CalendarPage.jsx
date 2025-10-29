@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { auth } from '../../services/firebase';
 import { useCalendarEvents } from './useCalendarEvents';
 import CalendarView from './CalendarView';
 import EventsList from './EventsList';
@@ -20,13 +21,19 @@ const CalendarPage = () => {
     setSelectedDate,
     dayEvents,
     loading,
-    dateStr
+    dateStr,
+    eventsByDate,
+    latestMeetingDate
   } = useCalendarEvents();
 
   // Update last calendar visit timestamp when user opens this page
   useEffect(() => {
     const now = new Date().toISOString();
-    localStorage.setItem('lastCalendarVisit', now);
+    // Make it user-specific
+    const currentUser = auth.currentUser;
+    if (currentUser) {
+      localStorage.setItem(`lastCalendarVisit_${currentUser.uid}`, now);
+    }
   }, []);
 
   const formattedDate = selectedDate.toLocaleDateString('en-US', {
@@ -57,6 +64,8 @@ const CalendarPage = () => {
           <CalendarView 
             selectedDate={selectedDate}
             onDateSelect={setSelectedDate}
+            eventsByDate={eventsByDate}
+            latestMeetingDate={latestMeetingDate}
           />
         </div>
         

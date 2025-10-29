@@ -229,6 +229,10 @@ exports.createCheckoutSession = functions.region('us-central1').https.onCall(asy
     console.log(`Total application fee: $${totalApplicationFee / 100}`);
     console.log(`Seller receives: $${(totalAmount - totalApplicationFee) / 100}`);
 
+    // Get buyer's email for receipt
+    const buyerDoc = await admin.firestore().collection('users').doc(buyerId).get();
+    const buyerEmail = buyerDoc.exists() ? buyerDoc.data().email : null;
+
     // Create Payment Intent with Connect Express for embedded checkout
     const paymentIntent = await stripe.paymentIntents.create({
       amount: totalAmount,
@@ -238,6 +242,7 @@ exports.createCheckoutSession = functions.region('us-central1').https.onCall(asy
       transfer_data: {
         destination: seller.stripeConnectAccountId,
       },
+      receipt_email: buyerEmail, // ✅ Enable automatic Stripe receipts!
       metadata: {
         listingId,
         sellerId,
@@ -453,27 +458,49 @@ async function handlePaymentFailure(paymentIntent) {
 async function sendTransactionNotifications(listingId, sellerId, buyerId, paymentIntent, listingTitle, quantity) {
   const quantityText = quantity > 1 ? ` (×${quantity})` : '';
   
-  // Notification for seller
-  await admin.firestore().collection('notifications').add({
-    userId: sellerId,
-    type: 'sale_completed',
-    title: 'Item Sold! 🎉',
-    message: `Your item "${listingTitle}"${quantityText} has been sold for $${(paymentIntent.amount / 100).toFixed(2)}`,
-    listingId,
-    createdAt: admin.firestore.FieldValue.serverTimestamp(),
-    read: false,
-  });
+  try {
+    // Get user details for email notifications
+    const [sellerDoc, buyerDoc] = await Promise.all([
+      admin.firestore().collection('users').doc(sellerId).get(),
+      admin.firestore().collection('users').doc(buyerId).get()
+    ]);
+    
+    const seller = sellerDoc.data();
+    const buyer = buyerDoc.data();
+    
+    // Notification for seller
+    await admin.firestore().collection('notifications').add({
+      recipientId: sellerId,
+      senderId: buyerId,
+      type: 'sale_completed',
+      title: 'Item Sold',
+      message: `Your item "${listingTitle}"${quantityText} has been sold for $${(paymentIntent.amount / 100).toFixed(2)}`,
+      listingId,
+      status: 'unread',
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      read: false,
+    });
 
-  // Notification for buyer
-  await admin.firestore().collection('notifications').add({
-    userId: buyerId,
-    type: 'purchase_completed',
-    title: 'Purchase Complete! ✅',
-    message: `You successfully purchased "${listingTitle}"${quantityText} for $${(paymentIntent.amount / 100).toFixed(2)}`,
-    listingId,
-    createdAt: admin.firestore.FieldValue.serverTimestamp(),
-    read: false,
-  });
+    // Notification for buyer
+    await admin.firestore().collection('notifications').add({
+      recipientId: buyerId,
+      senderId: sellerId,
+      type: 'purchase_completed',
+      title: 'Purchase Complete',
+      message: `You successfully purchased "${listingTitle}"${quantityText} for $${(paymentIntent.amount / 100).toFixed(2)}`,
+      listingId,
+      status: 'unread',
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      read: false,
+    });
+
+    // Stripe will automatically send payment receipts to buyers via email
+    console.log(`📧 Stripe receipt will be sent to buyer: ${buyer?.email}`);
+    
+  } catch (error) {
+    console.error('Error in sendTransactionNotifications:', error);
+    // Don't throw - we don't want to fail the transaction over notification issues
+  }
 }
 
 // Handle dispute created
@@ -590,7 +617,7 @@ async function handleDisputeClosed(dispute) {
     await admin.firestore().collection('notifications').add({
       userId: transaction.sellerId,
       type: 'dispute_closed',
-      title: outcome === 'won' ? '✅ Dispute Won' : '❌ Dispute Lost',
+      title: outcome === 'won' ? 'Dispute Won' : 'Dispute Lost',
       message,
       disputeId: dispute.id,
       createdAt: admin.firestore.FieldValue.serverTimestamp(),

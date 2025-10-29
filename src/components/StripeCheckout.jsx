@@ -1,10 +1,10 @@
 // src/components/StripeCheckout.jsx
 import React, { useState, useEffect } from 'react';
 import { Elements, CardElement, useStripe, useElements } from '@stripe/react-stripe-js';
-import stripePromise, { calculateFees, PAYMENT_STATUS } from '../services/stripe';
+import stripePromise, { calculateFees } from '../services/stripe';
 import { auth, db } from '../services/firebase';
 import { doc, addDoc, collection, updateDoc, serverTimestamp } from 'firebase/firestore';
-import { COLORS, PLATFORM, LAYOUT } from '../constants';
+import { COLORS, LAYOUT } from '../constants';
 
 // Stripe Card Element styling to match ISU theme
 const cardElementOptions = {
@@ -31,7 +31,7 @@ const cardElementOptions = {
 };
 
 // Main checkout form component
-function CheckoutForm({ listing, onSuccess, onCancel }) {
+function CheckoutForm({ listing, quantity = 1, onSuccess, onCancel }) {
   const stripe = useStripe();
   const elements = useElements();
   const [processing, setProcessing] = useState(false);
@@ -40,7 +40,8 @@ function CheckoutForm({ listing, onSuccess, onCancel }) {
   const [clientSecret, setClientSecret] = useState('');
   const user = auth.currentUser;
 
-  const fees = calculateFees(listing.price);
+  const totalPrice = listing.price * quantity;
+  const fees = calculateFees(totalPrice);
 
   useEffect(() => {
     const createPaymentIntent = async () => {
@@ -53,9 +54,9 @@ function CheckoutForm({ listing, onSuccess, onCancel }) {
         const result = await createCheckoutSession({
           listingId: listing.id,
           listingTitle: listing.title,
-          amount: Math.round(listing.price * 100),
+          amount: Math.round(totalPrice * 100),
           sellerId: listing.sellerId || listing.createdBy,
-          purchaseQuantity: listing.purchaseQuantity || 1, // Pass quantity
+          purchaseQuantity: quantity, // Pass the actual selected quantity
         });
         
         setClientSecret(result.data.clientSecret);
@@ -80,7 +81,7 @@ function CheckoutForm({ listing, onSuccess, onCancel }) {
     if (listing && user) {
       createPaymentIntent();
     }
-  }, [listing, user]);
+  }, [listing, user, quantity, totalPrice]);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -173,9 +174,10 @@ function CheckoutForm({ listing, onSuccess, onCancel }) {
               buyerId: user.uid,
               buyerEmail: user.email,
               sellerId: listing.sellerId || listing.createdBy,
-              amount: Math.round(listing.price * 100),
-              sellerAmount: Math.round(listing.price * 100 * 0.95),
-              platformFee: Math.round(listing.price * 100 * 0.05),
+              amount: Math.round(totalPrice * 100),
+              sellerAmount: Math.round(totalPrice * 100 * 0.95),
+              platformFee: Math.round(totalPrice * 100 * 0.05),
+              purchaseQuantity: quantity,
               status: 'completed',
               paymentMethodId: paymentMethod.id,
               createdAt: serverTimestamp(),
@@ -604,12 +606,13 @@ function CheckoutForm({ listing, onSuccess, onCancel }) {
 }
 
 // Main Stripe Checkout wrapper component
-function StripeCheckout({ listing, onSuccess, onCancel }) {
+function StripeCheckout({ listing, quantity = 1, onSuccess, onCancel }) {
   return (
     <div className="stripe-checkout-wrapper">
       <Elements stripe={stripePromise}>
         <CheckoutForm 
           listing={listing} 
+          quantity={quantity}
           onSuccess={onSuccess} 
           onCancel={onCancel} 
         />

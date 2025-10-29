@@ -19,7 +19,7 @@ const EarningsOverview = ({
         </svg>
       ),
       bgColor: COLORS.primary,
-      description: 'Ready to withdraw',
+      description: 'Auto-deposited daily',
     },
     {
       label: 'Pending Balance',

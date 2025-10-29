@@ -37,20 +37,28 @@ const NotificationsPage = () => {
     setResponse
   } = useNotifications(user);
 
-  // Mark all unread notifications as read ONCE when user first visits page
-  // Note: We only mark 'unread' as 'read', NOT 'pending' - pending means awaiting response
+  // Track notification page visit and mark unread notifications as read
   useEffect(() => {
-    if (!user || loading || notifications.length === 0 || hasMarkedAsRead.current) return;
+    if (!user) return;
+
+    // Always update localStorage when user visits notifications page
+    localStorage.setItem(`lastNotificationsVisit_${user.uid}`, new Date().toISOString());
+    console.log('🔔 Updated lastNotificationsVisit for user:', user.uid);
+
+    // Mark unread notifications as read (one-time operation)
+    if (loading || notifications.length === 0 || hasMarkedAsRead.current) return;
 
     const markNotificationsAsRead = async () => {
       for (const notification of notifications) {
-        // Only mark 'unread' as 'read', leave 'pending' alone (it's awaiting action)
+        // Only mark 'unread' as 'read', leave 'pending' as 'pending' (still awaiting action)
+        // But we'll track localStorage visit to clear notification dot
         if (notification.status === 'unread') {
           try {
             const notifRef = doc(db, 'notifications', notification.id);
             await updateDoc(notifRef, {
               status: 'read'
             });
+            console.log('🔔 Marked unread notification as read:', notification.id);
           } catch (error) {
             console.error('Error marking notification as read:', error);
           }

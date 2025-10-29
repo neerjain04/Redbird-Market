@@ -61,8 +61,28 @@ const FAQ = () => {
           a: 'In your "My Items" section, click on the listing and select "Mark as Sold". This will remove it from the marketplace and add it to your sales history.'
         },
         {
+          q: 'What happens to my listing after it sells?',
+          a: 'When an item is sold through our platform, it\'s automatically marked as sold and removed from the marketplace. You can still contact the buyer and view sale details from your "My Items" page.'
+        },
+        {
+          q: 'Can I archive old listings?',
+          a: 'Yes! You can archive completed sales to keep your dashboard organized. Archived items are hidden from your main view but your transaction history is always preserved. Listings archived for 90+ days are automatically moved to deep storage.'
+        },
+        {
           q: 'What items can I sell?',
           a: 'You can sell most items including textbooks, furniture, electronics, clothing, and more. Check our Community Guidelines for prohibited items.'
+        },
+        {
+          q: 'How do I get paid when something sells?',
+          a: 'Payments are handled automatically by Stripe. When someone buys your item, Stripe deposits the money directly into your bank account within 1-2 business days. No manual withdrawal needed - it\'s completely automatic!'
+        },
+        {
+          q: 'Do I need to withdraw my earnings manually?',
+          a: 'No! Stripe automatically deposits your earnings directly to your bank account daily. You don\'t need to withdraw anything - just add your bank details during seller setup and payments arrive automatically.'
+        },
+        {
+          q: 'What fees do I pay as a seller?',
+          a: 'Sellers pay a 5% platform fee plus Stripe\'s processing fees (2.9% + $0.30). These are automatically deducted from your earnings before deposit. No monthly fees or hidden charges.'
         }
       ]
     },
@@ -84,6 +104,10 @@ const FAQ = () => {
         {
           q: 'Are my personal details safe?',
           a: 'Yes. We never share your personal information publicly. Keep communications within the platform and don\'t share sensitive details in messages.'
+        },
+        {
+          q: 'How long do you keep my transaction history?',
+          a: 'Your transaction records are preserved indefinitely to maintain payment history and buyer-seller communication access. Even if you archive or delete listings, the transaction data remains safe for legal and operational purposes.'
         }
       ]
     },

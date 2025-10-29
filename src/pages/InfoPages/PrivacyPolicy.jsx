@@ -202,6 +202,20 @@ const PrivacyPolicy = () => {
             <li style={styles.listItem}><strong>Payment Data:</strong> Never stored by us - managed by Stripe per their retention policy</li>
             <li style={styles.listItem}><strong>Legal Holds:</strong> Data subject to legal proceedings retained until resolved</li>
           </ul>
+
+          <h3 style={styles.subsectionTitle}>Listing Archive System</h3>
+          <div style={styles.highlight}>
+            <p style={styles.text}>
+              <strong>Smart Data Management:</strong> To maintain transaction integrity while keeping the platform organized, 
+              we use a two-tier archive system for listings:
+            </p>
+            <ul style={styles.list}>
+              <li style={styles.listItem}><strong>User Archive:</strong> When you archive a listing, it's hidden from the marketplace but preserved for transaction history</li>
+              <li style={styles.listItem}><strong>Automatic Deep Archive:</strong> Listings archived for 90+ days are automatically moved to deep storage (still preserved but fully hidden)</li>
+              <li style={styles.listItem}><strong>Transaction Protection:</strong> Archived listings are never deleted to maintain payment records and buyer-seller communication history</li>
+              <li style={styles.listItem}><strong>Data Integrity:</strong> Your transaction history remains accessible regardless of listing archive status</li>
+            </ul>
+          </div>
           <p style={styles.text}>
             Some data may be retained longer for:
           </p>

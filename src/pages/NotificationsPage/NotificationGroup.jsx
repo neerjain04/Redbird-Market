@@ -86,7 +86,7 @@ const NotificationGroup = ({
       date: note.date,
       time: note.time,
       location: note.location,
-      status: 'rejected',  // Mark as rejected so no action buttons show
+      status: 'unread',  // Mark as unread so it shows in notification count
       buyerId: note.buyerId,    // Preserve original buyer - NEVER changes
       sellerId: note.sellerId,  // Preserve original seller - NEVER changes
       listingId: note.listingId,

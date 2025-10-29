@@ -3,6 +3,26 @@
 
 import { COLORS, LAYOUT, TYPOGRAPHY } from '../../constants';
 
+// Add CSS animation styles to document head if not already added
+if (typeof document !== 'undefined' && !document.getElementById('messages-animations')) {
+  const style = document.createElement('style');
+  style.id = 'messages-animations';
+  style.textContent = `
+    @keyframes pulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+      }
+      70% {
+        box-shadow: 0 0 0 6px rgba(34, 197, 94, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+      }
+    }
+  `;
+  document.head.appendChild(style);
+}
+
 export const styles = {
   // Page Container
   pageContainer: {

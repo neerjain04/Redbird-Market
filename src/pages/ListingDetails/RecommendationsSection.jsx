@@ -31,31 +31,40 @@ const useRecommendations = (currentListing) => {
       if (!currentListing) return;
 
       try {
-        // Fetch similar items based on category
+        // Fetch similar items based on category (no status filter in query)
         const similarQuery = query(
           collection(db, 'listings'),
           where('category', '==', currentListing.category),
-          where('status', '!=', 'sold'),
-          limit(6)
+          limit(10) // Get more to filter out unwanted ones
         );
 
         const similarSnapshot = await getDocs(similarQuery);
         const similarItems = similarSnapshot.docs
           .map(doc => ({ id: doc.id, ...doc.data() }))
-          .filter(item => item.id !== currentListing.id)
+          .filter(item => 
+            item.id !== currentListing.id && 
+            item.status !== "sold" && 
+            item.status !== "archived" && 
+            item.status !== "deep_archived"
+          )
           .slice(0, 3);
 
-        // Fetch recent items from other categories  
+        // Fetch recent items from other categories (no status filter in query)
         const recentQuery = query(
           collection(db, 'listings'),
-          where('status', '!=', 'sold'),
-          limit(6)
+          limit(10) // Get more to filter out unwanted ones
         );
 
         const recentSnapshot = await getDocs(recentQuery);
         const recentItems = recentSnapshot.docs
           .map(doc => ({ id: doc.id, ...doc.data() }))
-          .filter(item => item.id !== currentListing.id && item.category !== currentListing.category)
+          .filter(item => 
+            item.id !== currentListing.id && 
+            item.category !== currentListing.category &&
+            item.status !== "sold" && 
+            item.status !== "archived" && 
+            item.status !== "deep_archived"
+          )
           .slice(0, 3);
 
         setRecommendations({

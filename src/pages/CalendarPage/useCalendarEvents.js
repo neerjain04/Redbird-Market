@@ -32,6 +32,29 @@ export const useCalendarEvents = () => {
   const dateStr = selectedDate.toISOString().slice(0, 10);
   const dayEvents = events.filter(e => e.date === dateStr && e.status === 'accepted');
 
+  // Create event counts by date for calendar visual indicators
+  const eventsByDate = events
+    .filter(e => e.status === 'accepted')
+    .reduce((acc, event) => {
+      const date = event.date;
+      if (!acc[date]) {
+        acc[date] = [];
+      }
+      acc[date].push(event);
+      return acc;
+    }, {});
+
+  // Find the most recently added meeting (latest createdAt)
+  const latestMeeting = events
+    .filter(e => e.status === 'accepted' && e.createdAt)
+    .sort((a, b) => {
+      const aTime = a.createdAt?.seconds || 0;
+      const bTime = b.createdAt?.seconds || 0;
+      return bTime - aTime;
+    })[0];
+
+  const latestMeetingDate = latestMeeting?.date || null;
+
   return {
     user,
     selectedDate,
@@ -39,6 +62,8 @@ export const useCalendarEvents = () => {
     events,
     dayEvents,
     loading,
-    dateStr
+    dateStr,
+    eventsByDate,
+    latestMeetingDate
   };
 };

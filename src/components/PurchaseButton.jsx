@@ -35,8 +35,17 @@ function PurchaseButton({ listing, className = '', compact = false }) {
 
   // Check if item has quantity tracking
   const hasQuantity = listing.quantityAvailable !== undefined;
-  const maxQuantity = hasQuantity ? Math.min(listing.quantityAvailable, 10) : 1; // Max 10 per purchase
   const isOutOfStock = hasQuantity && listing.quantityAvailable <= 0;
+  
+  // Determine quantity selection method based on available quantity
+  const getQuantitySelectionType = () => {
+    if (!hasQuantity || listing.quantityAvailable <= 1) return 'none';
+    if (listing.quantityAvailable <= 10) return 'dropdown';
+    if (listing.quantityAvailable <= 50) return 'smart-dropdown';
+    return 'input';
+  };
+  
+  const quantitySelectionType = getQuantitySelectionType();
 
   const totalPrice = listing.price * selectedQuantity;
   const fees = calculateFees(totalPrice);
@@ -82,7 +91,9 @@ function PurchaseButton({ listing, className = '', compact = false }) {
     setShowCheckout(false);
     
     setTimeout(() => {
-      alert(`Purchase successful! You've bought ${selectedQuantity} x "${listing.title}" for $${fees.total}. Check your email for receipt details.`);
+      const totalPrice = listing.price * selectedQuantity;
+      const totalFees = calculateFees(totalPrice);
+      alert(`Purchase successful! You've bought ${selectedQuantity} x "${listing.title}" for $${totalFees.total}. Check your email for receipt details.`);
       window.location.reload();
     }, 500);
   };
@@ -100,26 +111,101 @@ function PurchaseButton({ listing, className = '', compact = false }) {
     );
   }
 
+  // Helper function to generate quantity options for smart dropdown
+  const generateSmartQuantityOptions = () => {
+    const options = [];
+    const available = listing.quantityAvailable;
+    
+    // Always include 1-10 if available
+    for (let i = 1; i <= Math.min(10, available); i++) {
+      options.push(i);
+    }
+    
+    // Add increments of 5 beyond 10
+    if (available > 10) {
+      for (let i = 15; i <= available; i += 5) {
+        options.push(i);
+      }
+      // Always include the max if it's not already included
+      if (!options.includes(available) && available > options[options.length - 1]) {
+        options.push(available);
+      }
+    }
+    
+    return options;
+  };
+
+  // Helper function to validate quantity input
+  const handleQuantityInputChange = (value) => {
+    const num = parseInt(value, 10);
+    if (isNaN(num) || num < 1) {
+      setSelectedQuantity(1);
+    } else if (num > listing.quantityAvailable) {
+      setSelectedQuantity(listing.quantityAvailable);
+    } else {
+      setSelectedQuantity(num);
+    }
+  };
+
   return (
     <div style={buttonStyles.container}>
-      {hasQuantity && maxQuantity > 1 && !isOutOfStock && (
+      {quantitySelectionType !== 'none' && !isOutOfStock && (
         <div 
           style={buttonStyles.quantitySelector}
           onClick={(e) => e.stopPropagation()}
         >
-          <label style={buttonStyles.quantityLabel}>Quantity:</label>
-          <select 
-            value={selectedQuantity}
-            onChange={(e) => setSelectedQuantity(Number(e.target.value))}
-            onClick={(e) => e.stopPropagation()}
-            style={buttonStyles.quantitySelect}
-          >
-            {[...Array(maxQuantity)].map((_, i) => (
-              <option key={i + 1} value={i + 1}>
-                {i + 1} {i + 1 === 1 ? 'item' : 'items'} (${((i + 1) * listing.price).toFixed(2)})
-              </option>
-            ))}
-          </select>
+          <label style={buttonStyles.quantityLabel}>
+            Quantity: {listing.quantityAvailable} available
+          </label>
+          
+          {quantitySelectionType === 'dropdown' && (
+            <select 
+              value={selectedQuantity}
+              onChange={(e) => setSelectedQuantity(Number(e.target.value))}
+              onClick={(e) => e.stopPropagation()}
+              style={buttonStyles.quantitySelect}
+            >
+              {[...Array(listing.quantityAvailable)].map((_, i) => (
+                <option key={i + 1} value={i + 1}>
+                  {i + 1} {i + 1 === 1 ? 'item' : 'items'} (${((i + 1) * listing.price).toFixed(2)})
+                </option>
+              ))}
+            </select>
+          )}
+          
+          {quantitySelectionType === 'smart-dropdown' && (
+            <select 
+              value={selectedQuantity}
+              onChange={(e) => setSelectedQuantity(Number(e.target.value))}
+              onClick={(e) => e.stopPropagation()}
+              style={buttonStyles.quantitySelect}
+            >
+              {generateSmartQuantityOptions().map((quantity) => (
+                <option key={quantity} value={quantity}>
+                  {quantity} {quantity === 1 ? 'item' : 'items'} (${(quantity * listing.price).toFixed(2)})
+                </option>
+              ))}
+            </select>
+          )}
+          
+          {quantitySelectionType === 'input' && (
+            <div style={buttonStyles.quantityInputContainer}>
+              <input
+                type="number"
+                value={selectedQuantity}
+                onChange={(e) => handleQuantityInputChange(e.target.value)}
+                onClick={(e) => e.stopPropagation()}
+                onBlur={(e) => handleQuantityInputChange(e.target.value)}
+                min="1"
+                max={listing.quantityAvailable}
+                style={buttonStyles.quantityInput}
+                placeholder="Enter quantity"
+              />
+              <div style={buttonStyles.quantityInputHelper}>
+                Max: {listing.quantityAvailable} • Total: ${(selectedQuantity * listing.price).toFixed(2)}
+              </div>
+            </div>
+          )}
         </div>
       )}
       
@@ -164,11 +250,8 @@ function PurchaseButton({ listing, className = '', compact = false }) {
 
       {showCheckout && (
         <StripeCheckout 
-          listing={{
-            ...listing,
-            price: totalPrice,
-            purchaseQuantity: selectedQuantity
-          }}
+          listing={listing}
+          quantity={selectedQuantity}
           onSuccess={handlePurchaseSuccess}
           onCancel={handlePurchaseCancel}
         />
@@ -275,6 +358,31 @@ const buttonStyles = {
     backgroundSize: '16px',
     paddingRight: '32px',
     appearance: 'none',
+  },
+  quantityInputContainer: {
+    flex: 1,
+    display: 'flex',
+    flexDirection: 'column',
+    gap: LAYOUT.spacing.xs,
+  },
+  quantityInput: {
+    padding: `${LAYOUT.spacing.sm} ${LAYOUT.spacing.md}`,
+    fontSize: '0.875rem',
+    fontWeight: '500',
+    border: `2px solid ${COLORS.border}`,
+    borderRadius: LAYOUT.borderRadius.sm,
+    backgroundColor: COLORS.white,
+    color: COLORS.text.primary,
+    outline: 'none',
+    transition: 'border-color 0.2s ease',
+    ':focus': {
+      borderColor: COLORS.primary,
+    },
+  },
+  quantityInputHelper: {
+    fontSize: '0.75rem',
+    color: COLORS.text.secondary,
+    fontWeight: '500',
   },
 };
 
