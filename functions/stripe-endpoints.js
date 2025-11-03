@@ -1,4 +1,4 @@
-// Stripe Connect Express endpoints for RedBird Markets
+// Stripe Connect Standard endpoints for RedBird Markets
 
 const functions = require('firebase-functions/v1');
 const admin = require('firebase-admin');
@@ -14,10 +14,22 @@ if (process.env.NODE_ENV !== 'production') {
   require('dotenv').config();
 }
 
-const stripeSecretKey = process.env.STRIPE_SECRET_KEY || functions.config().stripe?.secret_key || 'sk_test_placeholder';
+// Environment detection first
+const isProduction = process.env.FIREBASE_CONFIG !== undefined; // Firebase Functions environment
+
+// Smart environment-based key selection
+// Production: prioritize Firebase Functions config over .env
+// Local development: use .env file
+const stripeSecretKey = isProduction 
+  ? (functions.config().stripe?.secret_key || process.env.STRIPE_SECRET_KEY || 'sk_test_placeholder')
+  : (process.env.STRIPE_SECRET_KEY || functions.config().stripe?.secret_key || 'sk_test_placeholder');
+
+const stripeWebhookSecret = isProduction
+  ? (functions.config().stripe?.webhook_secret || process.env.STRIPE_WEBHOOK_SECRET)
+  : (process.env.STRIPE_WEBHOOK_SECRET || functions.config().stripe?.webhook_secret);
 const stripe = require('stripe')(stripeSecretKey);
 
-// Stripe Connect Express configuration
+// Stripe Connect Standard configuration
 // NOTE: This must match PLATFORM.FEE_PERCENTAGE in src/constants/index.js
 // IMPORTANT: Sellers also pay Stripe's processing fees (2.9% + $0.30) on top of platform fee
 const CONNECT_CONFIG = {
@@ -33,6 +45,7 @@ const CONNECT_CONFIG = {
 
 
 
+
 // Create seller account
 exports.createSellerAccount = functions.region('us-central1').https.onCall(async (data, context) => {
   if (!context.auth) {
@@ -42,9 +55,8 @@ exports.createSellerAccount = functions.region('us-central1').https.onCall(async
   const { email, name } = data;
   const userId = context.auth.uid;
 
-  // Development mode: return mock data instead of calling Stripe
-  if (stripeSecretKey === 'sk_test_placeholder' || process.env.NODE_ENV !== 'production') {
-    console.log('Development mode: returning mock Stripe account data');
+  // Development mode: return mock data instead of calling Stripe only if no real key
+  if (stripeSecretKey === 'sk_test_placeholder' || !stripeSecretKey.startsWith('sk_')) {
     return {
       accountId: `acct_dev_${userId.slice(0, 8)}`,
       onboardingUrl: `https://localhost:3000/seller-success?mock=true`,
@@ -78,26 +90,14 @@ exports.createSellerAccount = functions.region('us-central1').https.onCall(async
       };
     }
 
-    // Create new Express account
+    // Create new Standard account (Stripe handles liability)
     const account = await stripe.accounts.create({
-      type: 'express',
+      type: 'standard',
       country: 'US',
       email: email,
-      capabilities: {
-        card_payments: { requested: true },
-        transfers: { requested: true },
-      },
-      business_profile: CONNECT_CONFIG.businessProfile,
-      settings: {
-        payouts: {
-          schedule: {
-            interval: 'daily', // Daily payouts for sellers
-          },
-        },
-      },
     });
 
-    // Create onboarding link
+    // Create account link (Standard accounts manage their own onboarding)
     const accountLink = await stripe.accountLinks.create({
       account: account.id,
       refresh_url: CONNECT_CONFIG.refreshUrl,
@@ -118,7 +118,18 @@ exports.createSellerAccount = functions.region('us-central1').https.onCall(async
       existing: false,
     };
   } catch (error) {
-    throw new functions.https.HttpsError('internal', 'Unable to create seller account');
+    // Return more specific error messages
+    if (error.type === 'StripeInvalidRequestError') {
+      throw new functions.https.HttpsError('invalid-argument', `Stripe error: ${error.message}`);
+    } else if (error.type === 'StripePermissionError') {
+      throw new functions.https.HttpsError('permission-denied', `Stripe permission error: ${error.message}`);
+    } else if (error.type === 'StripeRateLimitError') {
+      throw new functions.https.HttpsError('resource-exhausted', 'Too many requests to Stripe');
+    } else if (error.code === 'permission-denied' || error.code === 'not-found') {
+      throw error; // Re-throw Firebase errors as-is
+    } else {
+      throw new functions.https.HttpsError('internal', `Unable to create seller account: ${error.message}`);
+    }
   }
 });
 
@@ -166,8 +177,6 @@ exports.createCheckoutSession = functions.region('us-central1').https.onCall(asy
   const buyerId = context.auth.uid;
   const quantity = parseInt(purchaseQuantity) || 1;
 
-  console.log(`Creating checkout session: Listing ${listingId}, Buyer ${buyerId}, Quantity ${quantity}`);
-
   try {
     // Get listing details
     const listingRef = admin.firestore().doc(`listings/${listingId}`);
@@ -194,7 +203,6 @@ exports.createCheckoutSession = functions.region('us-central1').https.onCall(asy
     
     // Detailed seller account validation
     if (!seller.stripeConnectAccountId) {
-      console.error(`Seller ${sellerId} missing stripeConnectAccountId`);
       throw new functions.https.HttpsError(
         'failed-precondition', 
         'Seller has not completed Stripe onboarding. Please visit your profile to set up payments.'
@@ -202,7 +210,6 @@ exports.createCheckoutSession = functions.region('us-central1').https.onCall(asy
     }
     
     if (seller.sellerStatus !== 'active') {
-      console.error(`Seller ${sellerId} status is ${seller.sellerStatus}, not 'active'`);
       throw new functions.https.HttpsError(
         'failed-precondition', 
         `Seller account status is '${seller.sellerStatus}'. Please complete account verification.`
@@ -223,37 +230,51 @@ exports.createCheckoutSession = functions.region('us-central1').https.onCall(asy
     // This ensures YOU get your full 5%, and Stripe's fee comes from seller
     const totalApplicationFee = yourPlatformFee + stripeProcessingFee;
 
-    console.log(`Price calculation: $${listing.price} × ${quantity} = $${totalAmount / 100}`);
-    console.log(`Your platform fee (5%): $${yourPlatformFee / 100}`);
-    console.log(`Stripe processing fee (2.9%+$0.30): $${stripeProcessingFee / 100}`);
-    console.log(`Total application fee: $${totalApplicationFee / 100}`);
-    console.log(`Seller receives: $${(totalAmount - totalApplicationFee) / 100}`);
-
     // Get buyer's email for receipt
-    const buyerDoc = await admin.firestore().collection('users').doc(buyerId).get();
-    const buyerEmail = buyerDoc.exists() ? buyerDoc.data().email : null;
+    let buyerEmail = null;
+    try {
+      const buyerDoc = await admin.firestore().collection('users').doc(buyerId).get();
+      buyerEmail = buyerDoc.exists ? buyerDoc.data()?.email : null;
+    } catch (emailError) {
+      buyerEmail = null; // Continue without email
+    }
 
-    // Create Payment Intent with Connect Express for embedded checkout
-    const paymentIntent = await stripe.paymentIntents.create({
-      amount: totalAmount,
-      currency: 'usd',
-      payment_method_types: ['card'],
-      application_fee_amount: totalApplicationFee, // YOU + STRIPE fees (seller pays both)
-      transfer_data: {
+    // Create Payment Intent with Connect Standard for checkout
+    // For Standard Connect, we create the PaymentIntent on behalf of the connected account
+    let paymentIntent;
+    try {
+      const paymentIntentData = {
+        amount: totalAmount,
+        currency: 'usd',
+        payment_method_types: ['card'],
+        application_fee_amount: totalApplicationFee, // YOU + STRIPE fees (seller pays both)
+        metadata: {
+          listingId,
+          sellerId,
+          buyerId,
+          listingTitle: listing.title,
+          platformFee: yourPlatformFee.toString(), // Your actual 5%
+          stripeProcessingFee: stripeProcessingFee.toString(), // Stripe's processing fee
+          totalApplicationFee: totalApplicationFee.toString(), // Combined fee
+          purchaseQuantity: quantity.toString(),
+        },
+      };
+
+      // Only add receipt_email if we have a valid email
+      if (buyerEmail && buyerEmail.includes('@')) {
+        paymentIntentData.receipt_email = buyerEmail;
+      }
+
+      // For Standard Connect, create PaymentIntent on platform account with destination
+      paymentIntentData.transfer_data = {
         destination: seller.stripeConnectAccountId,
-      },
-      receipt_email: buyerEmail, // ✅ Enable automatic Stripe receipts!
-      metadata: {
-        listingId,
-        sellerId,
-        buyerId,
-        listingTitle: listing.title,
-        platformFee: yourPlatformFee.toString(), // Your actual 5%
-        stripeProcessingFee: stripeProcessingFee.toString(), // Stripe's processing fee
-        totalApplicationFee: totalApplicationFee.toString(), // Combined fee
-        purchaseQuantity: quantity.toString(),
-      },
-    });
+      };
+
+      paymentIntent = await stripe.paymentIntents.create(paymentIntentData);
+      
+    } catch (stripeError) {
+      throw new functions.https.HttpsError('internal', `Stripe error: ${stripeError.message}`);
+    }
 
     // Store payment intent info
     await admin.firestore().collection('paymentIntents').doc(paymentIntent.id).set({
@@ -269,7 +290,7 @@ exports.createCheckoutSession = functions.region('us-central1').https.onCall(asy
       status: 'created',
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
     });
-
+    
     return {
       clientSecret: paymentIntent.client_secret,
       paymentIntentId: paymentIntent.id,
@@ -283,24 +304,13 @@ exports.createCheckoutSession = functions.region('us-central1').https.onCall(asy
 // NOTE: Firebase Functions v1 automatically parses JSON bodies, making signature verification difficult
 // For now, we'll skip signature verification in test mode and rely on HTTPS + Stripe's origin
 exports.handleStripeWebhook = functions.region('us-central1').https.onRequest(async (req, res) => {
-  console.log(`🔔 Webhook request received`);
-  console.log(`Event type:`, req.body?.type);
-  console.log(`Event ID:`, req.body?.id);
-
   // Skip signature verification for Firebase Functions v1 compatibility
   // In production, consider upgrading to Functions v2 with proper raw body handling
   const event = req.body;
 
   if (!event || !event.type) {
-    console.error('❌ Invalid webhook payload - missing event type');
     return res.status(400).send('Invalid webhook payload');
   }
-
-  console.log(`✅ Webhook accepted: ${event.type}`);
-
-  // Handle the event
-  console.log(`Processing event: ${event.type}`);
-  console.log(`Event data:`, JSON.stringify(event.data.object, null, 2));
   
   switch (event.type) {
     case 'payment_intent.succeeded':
@@ -329,9 +339,14 @@ exports.handleStripeWebhook = functions.region('us-central1').https.onRequest(as
       await handleDisputeClosed(disputeClosed);
       break;
     
+    case 'account.updated':
+      const account = event.data.object;
+      await handleAccountUpdated(account);
+      break;
+    
     default:
       // Unhandled event type
-      console.log(`Unhandled event type: ${event.type}`);
+      break;
   }
 
   res.json({ received: true });
@@ -339,18 +354,13 @@ exports.handleStripeWebhook = functions.region('us-central1').https.onRequest(as
 
 // Handle successful payment
 async function handlePaymentSuccess(paymentIntent) {
-  console.log(`🔔 handlePaymentSuccess called for payment: ${paymentIntent.id}`);
-  console.log(`Metadata received:`, paymentIntent.metadata);
-  
   const { listingId, sellerId, buyerId, purchaseQuantity } = paymentIntent.metadata;
 
   if (!listingId || !sellerId || !buyerId) {
-    console.error(`❌ MISSING METADATA! listingId: ${listingId}, sellerId: ${sellerId}, buyerId: ${buyerId}`);
     throw new Error('Payment Intent missing required metadata');
   }
 
   const quantity = parseInt(purchaseQuantity) || 1;
-  console.log(`✅ Metadata valid - Listing: ${listingId}, Seller: ${sellerId}, Buyer: ${buyerId}, Quantity: ${quantity}`);
 
   try {
     // Get listing details first
@@ -425,15 +435,8 @@ async function handlePaymentSuccess(paymentIntent) {
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     });
 
-    console.log(`✅ Transaction created for payment ${paymentIntent.id}, listing ${listingId}`);
-    console.log(`Item: "${listing.title}", Quantity: ${quantity}, Seller: ${sellerId}, Buyer: ${buyerId}, Amount: $${paymentIntent.amount / 100}`);
-
     await sendTransactionNotifications(listingId, sellerId, buyerId, paymentIntent, listing.title, quantity);
   } catch (error) {
-    console.error('❌ Error in handlePaymentSuccess:', error);
-    console.error('PaymentIntent ID:', paymentIntent.id);
-    console.error('Listing ID:', listingId);
-    // Still rethrow to see in logs
     throw error;
   }
 }
@@ -495,10 +498,8 @@ async function sendTransactionNotifications(listingId, sellerId, buyerId, paymen
     });
 
     // Stripe will automatically send payment receipts to buyers via email
-    console.log(`📧 Stripe receipt will be sent to buyer: ${buyer?.email}`);
     
   } catch (error) {
-    console.error('Error in sendTransactionNotifications:', error);
     // Don't throw - we don't want to fail the transaction over notification issues
   }
 }
@@ -548,9 +549,8 @@ async function handleDisputeCreated(dispute) {
       priority: 'high',
     });
 
-    console.log(`Dispute created: ${dispute.id} for transaction ${transactionDoc.id}`);
   } catch (error) {
-    console.error('Error handling dispute created:', error);
+    // Error handling dispute created
   }
 }
 
@@ -571,9 +571,8 @@ async function handleDisputeUpdated(dispute) {
       });
     }
 
-    console.log(`Dispute updated: ${dispute.id} - Status: ${dispute.status}`);
   } catch (error) {
-    console.error('Error handling dispute updated:', error);
+    // Error handling dispute updated
   }
 }
 
@@ -625,9 +624,8 @@ async function handleDisputeClosed(dispute) {
       priority: 'high',
     });
 
-    console.log(`Dispute closed: ${dispute.id} - Outcome: ${outcome}`);
   } catch (error) {
-    console.error('Error handling dispute closed:', error);
+    // Error handling dispute closed
   }
 }
 
@@ -713,9 +711,8 @@ exports.getSellerStatus = functions.https.onCall(async (data, context) => {
       };
     }
 
-    // Development mode: return mock status
-    if (stripeSecretKey === 'sk_test_placeholder' || stripeSecretKey === 'sk_test_51234567890abcdef') {
-      console.log('Development mode: returning mock seller status');
+    // Mock mode: return mock status only if no valid key
+    if (stripeSecretKey === 'sk_test_placeholder' || !stripeSecretKey.startsWith('sk_')) {
       return {
         status: 'pending',
         accountId: userData.stripeConnectAccountId,
@@ -752,10 +749,49 @@ exports.getSellerStatus = functions.https.onCall(async (data, context) => {
       requirements: account.requirements || {}
     };
   } catch (error) {
-    console.error('Error checking seller status:', error);
     throw new functions.https.HttpsError('internal', 'Unable to check seller status');
   }
 });
+
+// Handle Stripe account updates (when seller completes onboarding)
+async function handleAccountUpdated(account) {
+  try {
+    // Find user with this Stripe Connect account ID
+    const usersRef = admin.firestore().collection('users');
+    const snapshot = await usersRef.where('stripeConnectAccountId', '==', account.id).get();
+
+    if (snapshot.empty) {
+      return;
+    }
+
+    const userDoc = snapshot.docs[0];
+    const userId = userDoc.id;
+    const userData = userDoc.data();
+
+    // Determine new seller status based on account state
+    let newStatus = 'pending';
+    
+    if (account.details_submitted && account.charges_enabled && account.payouts_enabled) {
+      newStatus = 'active';
+    } else if (account.details_submitted) {
+      newStatus = 'pending_verification';
+    } else {
+      newStatus = 'pending';
+    }
+
+    // Update user's seller status
+    await userDoc.ref.update({
+      sellerStatus: newStatus,
+      stripeAccountDetailsSubmitted: account.details_submitted,
+      stripeChargesEnabled: account.charges_enabled,
+      stripePayoutsEnabled: account.payouts_enabled,
+      lastStripeUpdate: admin.firestore.FieldValue.serverTimestamp(),
+    });
+
+  } catch (error) {
+    // Error handling account update
+  }
+}
 
 // Get or create Stripe customer
 exports.getOrCreateCustomer = functions.https.onCall(async (data, context) => {

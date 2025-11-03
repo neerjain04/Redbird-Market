@@ -106,6 +106,14 @@ const useLogin = () => {
       // Handle user profile
       await handleUserProfile(user);
 
+      // Check if user was redirected here from seller-success page
+      const redirectPath = sessionStorage.getItem('redirectAfterLogin');
+      if (redirectPath) {
+        sessionStorage.removeItem('redirectAfterLogin');
+        navigate(redirectPath);
+        return;
+      }
+
       // Fallback navigation if route guards don't redirect
       setTimeout(() => {
         if (window.location.pathname === '/login') {
@@ -133,7 +141,7 @@ const useLogin = () => {
 
     try {
       await sendEmailVerification(unverifiedUser);
-      alert('Verification email sent successfully. Please check your inbox and spam folder.');
+      alert('Verification email sent successfully. Please check your inbox and Junk/Spam folder - verification emails often end up there!');
       setCooldown(true);
       setTimeout(() => setCooldown(false), 60000);
     } catch (error) {

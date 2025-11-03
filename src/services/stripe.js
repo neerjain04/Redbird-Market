@@ -3,8 +3,8 @@ import { loadStripe } from '@stripe/stripe-js';
 import { PLATFORM } from '../constants';
 
 // Initialize Stripe with your publishable key
-// In production, this should be your live publishable key
-// For development, use your test publishable key
+// npm run dev uses .env.local (test keys)
+// npm run prod uses .env.production (live keys)
 const stripePromise = loadStripe(
   process.env.REACT_APP_STRIPE_PUBLISHABLE_KEY || 'pk_test_...',
   {
@@ -18,15 +18,15 @@ const stripePromise = loadStripe(
 
 export default stripePromise;
 
-// Stripe Connect Express configuration for Redbird Markets
+// Stripe Connect Standard configuration for Redbird Markets
 export const STRIPE_CONFIG = {
   currency: 'usd',
   country: 'US',
-  // Fee structure: Sellers pay platform fee + Stripe processing fees
+  // Fee structure: Sellers pay platform fee (Stripe handles all liability)
   platformFeePercentage: PLATFORM.FEE_PERCENTAGE, // Your 5% platform fee
-  // Stripe's processing fees (2.9% + $0.30) are deducted automatically by Stripe
+  // Stripe's processing fees (2.9% + $0.30) are handled by Standard Connect
   
-  // Connect Express URLs
+  // Connect Standard URLs  
   returnUrl: `${process.env.REACT_APP_APP_URL || 'http://localhost:3000'}/seller-success`,
   refreshUrl: `${process.env.REACT_APP_APP_URL || 'http://localhost:3000'}/seller-retry`,
   
@@ -66,7 +66,7 @@ export const calculateFees = (amount) => {
   return {
     subtotal: fees.itemPrice,
     serviceFee: 0, // NO buyer fees anymore!
-    stripeFee: 0, // Hidden in Connect Express
+    stripeFee: 0, // Hidden in Connect Standard
     total: fees.buyerPays, // Buyer pays exact listing price
     // New seller-focused fields
     sellerCommission: fees.platformFee,

@@ -34,7 +34,6 @@ export async function cleanupOldArchivedListings(daysOld = 90) {
     const snapshot = await getDocs(archivedQuery);
     
     if (snapshot.empty) {
-      console.log('No old archived listings found for cleanup');
       return { cleaned: 0, errors: 0 };
     }
 
@@ -57,7 +56,6 @@ export async function cleanupOldArchivedListings(daysOld = 90) {
         
         cleaned++;
       } catch (error) {
-        console.error(`Error preparing cleanup for listing ${docSnapshot.id}:`, error);
         errors++;
       }
     });
@@ -65,15 +63,9 @@ export async function cleanupOldArchivedListings(daysOld = 90) {
     // Commit the batch
     await batch.commit();
     
-    console.log(`✅ Cleaned up ${cleaned} old archived listings (moved to deep archive)`);
-    if (errors > 0) {
-      console.warn(`⚠️ ${errors} listings had cleanup errors`);
-    }
-
     return { cleaned, errors };
 
   } catch (error) {
-    console.error('Error during archive cleanup:', error);
     throw error;
   }
 }
@@ -95,7 +87,6 @@ export async function getArchiveStats() {
       total: archivedSnap.size + deepArchivedSnap.size
     };
   } catch (error) {
-    console.error('Error getting archive stats:', error);
     return { archived: 0, deepArchived: 0, total: 0 };
   }
 }

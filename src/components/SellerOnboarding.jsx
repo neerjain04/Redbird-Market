@@ -127,7 +127,7 @@ function SellerOnboarding({ user, onComplete }) {
     setError(null);
 
     try {
-      // Call Firebase Callable Function to create Connect Express account
+      // Call Firebase Callable Function to create Connect Standard account
       const { httpsCallable } = await import('firebase/functions');
       const { functions } = await import('../services/firebase');
       

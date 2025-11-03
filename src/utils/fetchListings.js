@@ -116,10 +116,8 @@ export default async function fetchListings(filters = {}) {
   } catch (error) {
     if (error.code === 'failed-precondition' && error.message.includes('index')) {
       // Index is still building, return empty array temporarily
-      console.log("Firestore index still building, returning empty results temporarily");
       return [];
     }
-    console.error("Error fetching listings:", error);
     throw error;
   }
 }

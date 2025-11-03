@@ -1,5 +1,5 @@
 // src/components/StripeCheckout.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Elements, CardElement, useStripe, useElements } from '@stripe/react-stripe-js';
 import stripePromise, { calculateFees } from '../services/stripe';
 import { auth, db } from '../services/firebase';
@@ -38,14 +38,20 @@ function CheckoutForm({ listing, quantity = 1, onSuccess, onCancel }) {
   const [error, setError] = useState(null);
   const [paymentSucceeded, setPaymentSucceeded] = useState(false);
   const [clientSecret, setClientSecret] = useState('');
+  const [isCreatingPayment, setIsCreatingPayment] = useState(false);
   const user = auth.currentUser;
 
   const totalPrice = listing.price * quantity;
   const fees = calculateFees(totalPrice);
 
-  useEffect(() => {
-    const createPaymentIntent = async () => {
+  const createPaymentIntent = useCallback(async () => {
+      if (isCreatingPayment) {
+        return;
+      }
+      
       try {
+        setIsCreatingPayment(true);
+        
         const { httpsCallable } = await import('firebase/functions');
         const { functions } = await import('../services/firebase');
         
@@ -54,15 +60,18 @@ function CheckoutForm({ listing, quantity = 1, onSuccess, onCancel }) {
         const result = await createCheckoutSession({
           listingId: listing.id,
           listingTitle: listing.title,
-          amount: Math.round(totalPrice * 100),
+          amount: Math.round(listing.price * quantity * 100), // Pass just item price, not total with fees
           sellerId: listing.sellerId || listing.createdBy,
           purchaseQuantity: quantity, // Pass the actual selected quantity
         });
         
+        // Validate that we received a proper clientSecret
+        if (!result.data.clientSecret || !result.data.clientSecret.startsWith('pi_')) {
+          throw new Error('Invalid clientSecret received from server');
+        }
+        
         setClientSecret(result.data.clientSecret);
       } catch (err) {
-        console.error('Payment initialization error:', err);
-        
         // More detailed error messages
         if (err.code === 'unauthenticated') {
           setError('Please sign in to complete your purchase.');
@@ -75,13 +84,20 @@ function CheckoutForm({ listing, quantity = 1, onSuccess, onCancel }) {
         } else {
           setError('Failed to initialize payment. Please try again or contact support.');
         }
+      } finally {
+        setIsCreatingPayment(false);
       }
-    };
+  }, [listing?.id, listing?.createdBy, listing?.sellerId, listing?.title, user?.uid, quantity, listing?.price, isCreatingPayment]);
 
+  useEffect(() => {
+    // Clear any existing state when dependencies change
+    setClientSecret('');
+    setError(null);
+    
     if (listing && user) {
       createPaymentIntent();
     }
-  }, [listing, user, quantity, totalPrice]);
+  }, [listing, user, createPaymentIntent]);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -92,6 +108,11 @@ function CheckoutForm({ listing, quantity = 1, onSuccess, onCancel }) {
 
     if (!clientSecret) {
       setError('Payment not initialized. Please refresh and try again.');
+      return;
+    }
+
+    if (isCreatingPayment) {
+      setError('Payment is still being initialized. Please wait a moment and try again.');
       return;
     }
 
@@ -115,10 +136,24 @@ function CheckoutForm({ listing, quantity = 1, onSuccess, onCancel }) {
         throw new Error(paymentMethodError.message);
       }
 
-      // Confirm payment with Stripe
-      const { error: confirmError, paymentIntent } = await stripe.confirmCardPayment(clientSecret, {
-        payment_method: paymentMethod.id
-      });
+    // Add a small delay to ensure PaymentIntent is fully processed
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    
+    // Try to retrieve the PaymentIntent first to verify it exists
+    try {
+      const retrieveResult = await stripe.retrievePaymentIntent(clientSecret);
+      
+      if (!retrieveResult.paymentIntent) {
+        throw new Error('PaymentIntent object is null or undefined');
+      }
+      
+    } catch (retrieveError) {
+      throw new Error(`PaymentIntent not found: ${retrieveError.message}`);
+    }
+    
+    const { error: confirmError, paymentIntent } = await stripe.confirmCardPayment(clientSecret, {
+      payment_method: paymentMethod.id
+    });
 
       if (confirmError) {
         throw new Error(confirmError.message);
@@ -164,8 +199,6 @@ function CheckoutForm({ listing, quantity = 1, onSuccess, onCancel }) {
             }
             
             // Webhook didn't process in time - create transaction ourselves as fallback
-            console.log('Webhook timeout - creating transaction in frontend as fallback');
-            
             const transactionData = {
               stripePaymentIntentId: paymentIntent.id,
               listingId: listing.id,
@@ -202,7 +235,6 @@ function CheckoutForm({ listing, quantity = 1, onSuccess, onCancel }) {
             }, 1500);
             
           } catch (error) {
-            console.error('Error checking/creating transaction:', error);
             // Still show success - payment went through
             setTimeout(() => {
               onSuccess({

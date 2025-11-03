@@ -30,7 +30,8 @@ const UnverifiedEmailSection = ({
       
       <p style={styles.unverifiedText}>
         Please check your email inbox and click the verification link to activate your account. 
-        The verification email may take a few minutes to arrive. Don't forget to check your spam folder.
+        <strong>Check your Junk/Spam folder - verification emails often end up there!</strong>
+        The verification email may take a few minutes to arrive.
       </p>
       
       <button 

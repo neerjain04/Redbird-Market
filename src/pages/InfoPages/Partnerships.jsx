@@ -1,6 +1,5 @@
 import React from 'react';
 import { infoPageStyles as styles } from './sharedStyles';
-import { COLORS, LAYOUT } from '../../constants';
 
 const Partnerships = () => {
   return (

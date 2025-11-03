@@ -117,7 +117,7 @@ export const useSignupForm = () => {
       });
 
       // Show success and redirect
-      alert('Account created successfully. Please check your email for a verification link before logging in.');
+      alert('Account created successfully! Please check your email (including Junk/Spam folder) for a verification link before logging in.');
       navigate('/login');
       
     } catch (error) {

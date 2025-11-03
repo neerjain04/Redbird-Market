@@ -1,20 +1,36 @@
 // src/pages/SellerSuccess/SellerSuccess.jsx
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { auth, db } from '../../services/firebase';
-import { doc, updateDoc } from 'firebase/firestore';
+import { useNavigate } from 'react-router-dom';
+import { auth } from '../../services/firebase';
 import { sellerSuccessStyles, sellerSuccessAnimations } from './styles';
 import StatusRenderer from './StatusRenderer';
 
 const SellerSuccess = () => {
   const [status, setStatus] = useState('verifying'); // verifying, success, error
   const [error, setError] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
   const navigate = useNavigate();
-  const user = auth.currentUser;
+  const [user, setUser] = useState(null);
 
   useEffect(() => {
-    if (!user) {
-      navigate('/login');
+    // Wait for Firebase Auth to initialize properly
+    const unsubscribe = auth.onAuthStateChanged((currentUser) => {
+      setUser(currentUser);
+      setAuthLoading(false);
+      
+      if (!currentUser) {
+        // Store the intended destination before redirecting to login
+        sessionStorage.setItem('redirectAfterLogin', '/seller-success');
+        navigate('/login');
+        return;
+      }
+    });
+
+    return () => unsubscribe();
+  }, [navigate]);
+
+  useEffect(() => {
+    if (authLoading || !user) {
       return;
     }
 

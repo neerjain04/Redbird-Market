@@ -4,7 +4,6 @@ import { useProfileEdit } from './useProfileEdit';
 import ProfileForm from './ProfileForm';
 import LoadingState from './LoadingState';
 import { styles } from './styles';
-import { COLORS } from '../../constants';
 
 const EditProfile = () => {
   const navigate = useNavigate();

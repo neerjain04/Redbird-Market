@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { auth } from "../services/firebase";
-import { COLORS, LAYOUT, TYPOGRAPHY, CARD_STYLES } from "../constants";
+import { COLORS, LAYOUT, CARD_STYLES } from "../constants";
 import PurchaseButton from "./PurchaseButton";
 
 // Modern SVG Icons

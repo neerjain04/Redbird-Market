@@ -1,6 +1,6 @@
 import React from 'react';
 import { infoPageStyles as styles } from './sharedStyles';
-import { COLORS, LAYOUT } from '../../constants';
+import { COLORS } from '../../constants';
 
 const SafetyGuidelines = () => {
   return (

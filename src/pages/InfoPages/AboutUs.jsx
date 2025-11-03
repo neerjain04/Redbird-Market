@@ -1,6 +1,6 @@
 import React from 'react';
 import { infoPageStyles as styles } from './sharedStyles';
-import { COLORS, TYPOGRAPHY } from '../../constants';
+import { COLORS } from '../../constants';
 import aboutUsImage1 from '../../assets/About_us_Image_1.jpg';
 import aboutUsImage2 from '../../assets/About_us_Image_2.jpg';
 

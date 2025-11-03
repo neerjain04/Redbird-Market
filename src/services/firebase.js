@@ -28,18 +28,14 @@ if (process.env.REACT_APP_USE_EMULATORS !== "true") {
         provider: new ReCaptchaV3Provider(process.env.REACT_APP_RECAPTCHA_SITE_KEY),
         isTokenAutoRefreshEnabled: true
       });
-      console.log('App Check initialized with reCAPTCHA v3');
     } catch (error) {
-      console.warn('App Check initialization failed:', error);
+      // App Check initialization failed - continue without it
     }
-  } else {
-    console.warn('App Check not initialized: Missing REACT_APP_RECAPTCHA_SITE_KEY');
   }
 } else {
   // Development: Use debug token
   if (typeof window !== 'undefined') {
     window.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
-    console.log('App Check: Debug mode enabled for emulators');
   }
 }
 

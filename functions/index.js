@@ -75,7 +75,7 @@ exports.diagnosticsPing = functions.region(REGION).https.onRequest(async (req, r
   res.json(result);
 });
 
-// Stripe Connect Express endpoints
+// Stripe Connect Standard endpoints
 const stripeEndpoints = require('./stripe-endpoints');
 exports.createSellerAccount = stripeEndpoints.createSellerAccount;
 exports.getSellerStatus = stripeEndpoints.getSellerStatus;

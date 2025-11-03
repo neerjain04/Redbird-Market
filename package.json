@@ -29,7 +29,7 @@
     "dev:emulators": "firebase emulators:start --import=./firebase-export-1759991850999DfD6Ns --export-on-exit",
     "dev:clean": "concurrently --kill-others --names \"🔥Emulators,⚛️React\" --prefix-colors \"yellow,cyan\" \"firebase emulators:start\" \"npm run dev:app\"",
     "prod": "npm run prod:deploy",
-    "prod:build": "cross-env REACT_APP_USE_EMULATORS=false npm run build",
+    "prod:build": "cross-env NODE_ENV=production REACT_APP_USE_EMULATORS=false npm run build",
     "prod:deploy": "npm run prod:build && firebase deploy",
     "prod:hosting-only": "npm run prod:build && firebase deploy --only hosting",
     "prod:functions-only": "firebase deploy --only functions",
