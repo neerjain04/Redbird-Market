@@ -52,7 +52,7 @@ const ImageGallery = ({ images, imgIndex, onPrevious, onNext, onSelectImage }) =
           <div style={modernStyles.imageWrapper}>
             <img
               src={images[imgIndex]}
-              alt={`Product image ${imgIndex + 1} of ${images.length}`}
+              alt={`${imgIndex + 1} of ${images.length}`}
               style={modernStyles.mainImage}
             />
             

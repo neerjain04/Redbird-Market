@@ -43,7 +43,6 @@ const NotificationsPage = () => {
 
     // Always update localStorage when user visits notifications page
     localStorage.setItem(`lastNotificationsVisit_${user.uid}`, new Date().toISOString());
-    console.log('🔔 Updated lastNotificationsVisit for user:', user.uid);
 
     // Mark unread notifications as read (one-time operation)
     if (loading || notifications.length === 0 || hasMarkedAsRead.current) return;
@@ -58,7 +57,6 @@ const NotificationsPage = () => {
             await updateDoc(notifRef, {
               status: 'read'
             });
-            console.log('🔔 Marked unread notification as read:', notification.id);
           } catch (error) {
             console.error('Error marking notification as read:', error);
           }

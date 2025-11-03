@@ -1,4 +1,4 @@
-// functions/index.js
+// functions/index.js - STABLE V1 FUNCTIONS FOR PRODUCTION SAFETY
 const admin = require("firebase-admin");
 const functions = require("firebase-functions/v1");
 const auth = require("firebase-functions/v1/auth");
@@ -8,7 +8,7 @@ const REGION = 'us-central1';
 
 admin.initializeApp();
 
-// Validate ISU email on user creation
+// Validate ISU email on user creation - V1 FOR PRODUCTION STABILITY
 exports.validateISUEmail = auth.user().onCreate(async (user) => {
   const email = user.email || "";
 
@@ -18,7 +18,7 @@ exports.validateISUEmail = auth.user().onCreate(async (user) => {
   }
 });
 
-// Delete unverified ISU accounts older than 24 hours
+// Delete unverified ISU accounts older than 24 hours - V1 FOR PRODUCTION STABILITY
 exports.deleteUnverifiedUsers = functions.region(REGION).pubsub
   .schedule("every 24 hours")
   .onRun(async () => {
@@ -38,7 +38,7 @@ exports.deleteUnverifiedUsers = functions.region(REGION).pubsub
     return null;
   });
 
-// Diagnostics endpoint for Firebase connectivity
+// Diagnostics endpoint for Firebase connectivity - V1 FOR PRODUCTION STABILITY
 exports.diagnosticsPing = functions.region(REGION).https.onRequest(async (req, res) => {
   res.set('Access-Control-Allow-Origin', '*');
   if (req.method === 'OPTIONS') {

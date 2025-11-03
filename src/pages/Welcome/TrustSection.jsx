@@ -143,20 +143,6 @@ const TrustSection = () => {
     margin: '0 auto',
   };
 
-  const trustBadgeStyle = {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: LAYOUT.spacing.sm,
-    backgroundColor: COLORS.primary + '10',
-    color: COLORS.primary,
-    padding: `${LAYOUT.spacing.sm} ${LAYOUT.spacing.lg}`,
-    borderRadius: LAYOUT.borderRadius.full,
-    fontSize: '14px',
-    fontWeight: '600',
-    border: `1px solid ${COLORS.primary}30`,
-    margin: `${LAYOUT.spacing.xl} auto 0 auto`,
-  };
-
   return (
     <section style={sectionStyle}>
       <div style={containerStyle}>

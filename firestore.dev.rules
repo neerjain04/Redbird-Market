@@ -1,0 +1,60 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // DEVELOPMENT RULES - RELAXED FOR TESTING
+    // DO NOT USE IN PRODUCTION
+    
+    // Helper functions for development
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    
+    // All collections - relaxed permissions for development testing
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isOwner(userId);
+    }
+    
+    match /listings/{listingId} {
+      allow read: if true; // Anyone can browse listings
+      allow create, update, delete: if isSignedIn();
+    }
+    
+    match /messages/{threadId} {
+      allow read, write: if isSignedIn();
+      
+      match /direct/{messageId} {
+        allow read, write: if isSignedIn();
+      }
+    }
+    
+    match /notifications/{notificationId} {
+      allow read, write: if isSignedIn();
+    }
+    
+    match /transactions/{transactionId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update, delete: if false; // Transactions immutable
+    }
+    
+    match /calendarEvents/{eventId} {
+      allow read, write: if isSignedIn();
+    }
+    
+    match /sellerProfiles/{userId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isOwner(userId);
+    }
+    
+    // Deny all other collections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

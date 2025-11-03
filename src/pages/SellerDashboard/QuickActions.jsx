@@ -1,7 +1,7 @@
 // Professional Quick Actions Component
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { COLORS, LAYOUT, TYPOGRAPHY } from '../../constants';
+import { COLORS, LAYOUT } from '../../constants';
 
 const QuickActions = () => {
   const quickActions = [

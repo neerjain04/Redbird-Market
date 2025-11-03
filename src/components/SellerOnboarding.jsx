@@ -92,18 +92,23 @@ function SellerOnboarding({ user, onComplete }) {
         
         // If they have a Stripe account, get live status
         if (userData.stripeConnectAccountId) {
-          try {
-            const { httpsCallable } = await import('firebase/functions');
-            const { functions } = await import('../services/firebase');
-            
-            const getSellerStatus = httpsCallable(functions, 'getSellerStatus');
-            const result = await getSellerStatus();
-            
-            if (result.success && result.data) {
-              setSellerStatus(result.data.status);
+          if (process.env.REACT_APP_USE_EMULATORS === "true") {
+            console.log('🧪 DEVELOPMENT MODE: Using cached seller status (no live Stripe check)');
+            // In development, just use the cached status from Firestore
+          } else {
+            try {
+              const { httpsCallable } = await import('firebase/functions');
+              const { functions } = await import('../services/firebase');
+              
+              const getSellerStatus = httpsCallable(functions, 'getSellerStatus');
+              const result = await getSellerStatus();
+              
+              if (result.success && result.data) {
+                setSellerStatus(result.data.status);
+              }
+            } catch (statusError) {
+              console.warn('Could not get live seller status, using cached:', statusError);
             }
-          } catch (statusError) {
-            console.warn('Could not get live seller status, using cached:', statusError);
           }
         }
       } else {
@@ -127,16 +132,37 @@ function SellerOnboarding({ user, onComplete }) {
     setError(null);
 
     try {
-      // Call Firebase Callable Function to create Connect Standard account
-      const { httpsCallable } = await import('firebase/functions');
-      const { functions } = await import('../services/firebase');
+      let result;
       
-      const createSellerAccount = httpsCallable(functions, 'createSellerAccount');
-      
-      const result = await createSellerAccount({
-        email: user.email,
-        name: user.displayName || user.email.split('@')[0],
-      });
+      // Development mode: Mock Stripe Connect account creation
+      if (process.env.REACT_APP_USE_EMULATORS === "true") {
+        console.log('🧪 DEVELOPMENT MODE: Mocking Stripe Connect account creation');
+        
+        // Simulate API delay
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        
+        // Mock successful account creation
+        result = {
+          data: {
+            accountId: `acct_dev_${user.uid.slice(0, 8)}`,
+            onboardingUrl: `${window.location.origin}/seller-success?mock=true&account=${user.uid.slice(0, 8)}`,
+            success: true
+          }
+        };
+        
+        console.log('✅ Mock seller account created:', result.data.accountId);
+      } else {
+        // Production mode: Call actual Firebase Function
+        const { httpsCallable } = await import('firebase/functions');
+        const { functions } = await import('../services/firebase');
+        
+        const createSellerAccount = httpsCallable(functions, 'createSellerAccount');
+        
+        result = await createSellerAccount({
+          email: user.email,
+          name: user.displayName || user.email.split('@')[0],
+        });
+      }
       
       // Store the account link for user to complete onboarding
       setAccountLink(result.data.onboardingUrl);
@@ -164,18 +190,36 @@ function SellerOnboarding({ user, onComplete }) {
     setError(null);
 
     try {
-      // Get fresh onboarding link for existing account
-
-      // Call the same function - it will return a new onboarding link for existing accounts
-      const { httpsCallable } = await import('firebase/functions');
-      const { functions } = await import('../services/firebase');
+      let result;
       
-      const createSellerAccount = httpsCallable(functions, 'createSellerAccount');
-      
-      const result = await createSellerAccount({
-        email: user.email,
-        name: user.displayName || user.email.split('@')[0],
-      });
+      // Development mode: Mock refresh onboarding link
+      if (process.env.REACT_APP_USE_EMULATORS === "true") {
+        console.log('🧪 DEVELOPMENT MODE: Mocking onboarding link refresh');
+        
+        // Simulate API delay
+        await new Promise(resolve => setTimeout(resolve, 500));
+        
+        // Mock fresh onboarding link
+        result = {
+          data: {
+            onboardingUrl: `${window.location.origin}/seller-success?mock=true&refresh=${Date.now()}&account=${user.uid.slice(0, 8)}`,
+            success: true
+          }
+        };
+        
+        console.log('✅ Mock onboarding link refreshed');
+      } else {
+        // Production mode: Call actual Firebase Function
+        const { httpsCallable } = await import('firebase/functions');
+        const { functions } = await import('../services/firebase');
+        
+        const createSellerAccount = httpsCallable(functions, 'createSellerAccount');
+        
+        result = await createSellerAccount({
+          email: user.email,
+          name: user.displayName || user.email.split('@')[0],
+        });
+      }
 
       setAccountLink(result.data.onboardingUrl);
       
@@ -357,7 +401,7 @@ function SellerOnboarding({ user, onComplete }) {
               {accountLink ? (
                 <a 
                   href={accountLink} 
-                  target="_blank" 
+                  target={process.env.REACT_APP_USE_EMULATORS === "true" ? "_self" : "_blank"}
                   rel="noopener noreferrer"
                   style={modernStyles.primaryButton}
                 >

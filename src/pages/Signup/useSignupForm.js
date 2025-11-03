@@ -7,6 +7,7 @@ import { auth, db } from '../../services/firebase';
 import { createUserWithEmailAndPassword, sendEmailVerification, updateProfile } from 'firebase/auth';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { formatAuthError, formatValidationError } from '../../utils/errorMessages';
+import { FEATURES } from '../../utils/environment';
 
 export const useSignupForm = () => {
   const [formData, setFormData] = useState({
@@ -110,15 +111,22 @@ export const useSignupForm = () => {
         profilePic: ''
       });
 
-      // Send verification email
-      await sendEmailVerification(user, {
-        url: window.location.origin + '/verify-email',
-        handleCodeInApp: false
-      });
+      if (FEATURES.SKIP_EMAIL_VERIFICATION) {
+        // Development mode: Skip email verification, user is automatically logged in
+        console.log('🧪 DEVELOPMENT MODE: Skipping email verification, user logged in automatically');
+        alert('Account created successfully! You are now logged in. (Development mode - no email verification required)');
+        navigate('/market');
+      } else {
+        // Production mode: Send verification email
+        await sendEmailVerification(user, {
+          url: window.location.origin + '/verify-email',
+          handleCodeInApp: false
+        });
 
-      // Show success and redirect
-      alert('Account created successfully! Please check your email (including Junk/Spam folder) for a verification link before logging in.');
-      navigate('/login');
+        // Show success and redirect to login
+        alert('Account created successfully! Please check your email (including Junk/Spam folder) for a verification link before logging in.');
+        navigate('/login');
+      }
       
     } catch (error) {
       console.error('Signup error:', error);

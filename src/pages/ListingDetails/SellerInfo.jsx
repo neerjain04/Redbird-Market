@@ -2,7 +2,7 @@
 // Component for displaying seller information - Modernized
 
 import React from 'react';
-import { COLORS, LAYOUT, CARD_STYLES } from '../../constants';
+import { COLORS, LAYOUT } from '../../constants';
 
 // Modern SVG Icons
 const UserIcon = () => (

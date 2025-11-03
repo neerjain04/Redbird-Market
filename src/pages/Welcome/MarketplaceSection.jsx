@@ -5,7 +5,6 @@ import ListingFilters from '../../components/ListingFilters';
 import LoadingState from './LoadingState';
 import EmptyState from './EmptyState';
 import ListingsGrid from './ListingsGrid';
-import { SearchIcon } from '../../components/Icons';
 
 const MarketplaceSection = ({
   loading,

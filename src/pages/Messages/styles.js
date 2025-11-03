@@ -1,7 +1,7 @@
 // Messages/styles.js
 // Centralized styles for Messages page components using design system
 
-import { COLORS, LAYOUT, TYPOGRAPHY } from '../../constants';
+import { COLORS, LAYOUT } from '../../constants';
 
 // Add CSS animation styles to document head if not already added
 if (typeof document !== 'undefined' && !document.getElementById('messages-animations')) {

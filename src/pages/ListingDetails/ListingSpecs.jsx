@@ -2,7 +2,7 @@
 // Component for displaying detailed listing specifications and features
 
 import React from 'react';
-import { COLORS, LAYOUT, TYPOGRAPHY } from '../../constants';
+import { COLORS, LAYOUT } from '../../constants';
 
 // Modern SVG Icons
 const CheckIcon = () => (

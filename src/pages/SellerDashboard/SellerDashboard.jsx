@@ -35,20 +35,16 @@ const SellerDashboard = () => {
             stripeAccountStatus: userData.stripeAccountStatus,
             stripeConnectAccountId: userData.stripeConnectAccountId
           };
-          console.log('Seller status data:', sellerStatusData); // Debug log
         } else {
           sellerStatusData = { sellerStatus: 'not_started' };
-          console.log('No user document found, defaulting to not_started'); // Debug log
         }
 
         // Get seller profile if exists
         const sellerDoc = await getDoc(doc(db, 'sellerProfiles', user.uid));
         if (sellerDoc.exists()) {
           const finalSellerData = { ...sellerDoc.data(), ...sellerStatusData };
-          console.log('Final seller data (with profile):', finalSellerData); // Debug log
           setSellerData(finalSellerData);
         } else {
-          console.log('Final seller data (no profile):', sellerStatusData); // Debug log
           setSellerData(sellerStatusData);
         }
 

@@ -1,6 +1,5 @@
 import React from 'react';
 import ProfileImage from './ProfileImage';
-import ProfileInfo from './ProfileInfo';
 import { COLORS, LAYOUT } from '../../constants';
 
 // Edit Icon

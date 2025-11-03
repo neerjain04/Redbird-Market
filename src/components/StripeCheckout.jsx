@@ -52,12 +52,37 @@ function CheckoutForm({ listing, quantity = 1, onSuccess, onCancel }) {
       try {
         setIsCreatingPayment(true);
         
+        let result;
+        
+        // Development mode: Mock Stripe Checkout session
+        if (process.env.REACT_APP_USE_EMULATORS === "true") {
+          console.log('🧪 DEVELOPMENT MODE: Mocking Stripe Checkout session');
+          
+          // Simulate API delay
+          await new Promise(resolve => setTimeout(resolve, 1000));
+          
+          // Mock checkout session - redirect to success page
+          alert(`🧪 DEVELOPMENT MODE\n\nMock payment would process:\n• Item: ${listing.title}\n• Quantity: ${quantity}\n• Amount: $${(listing.price * quantity).toFixed(2)}\n\nIn production, this would redirect to Stripe Checkout.`);
+          
+          // Mock successful completion
+          if (onSuccess) {
+            onSuccess({
+              paymentIntentId: `pi_mock_${Date.now()}`,
+              amount: listing.price * quantity,
+              quantity: quantity
+            });
+          }
+          
+          return;
+        }
+        
+        // Production mode: Create actual Stripe Checkout session
         const { httpsCallable } = await import('firebase/functions');
         const { functions } = await import('../services/firebase');
         
         const createCheckoutSession = httpsCallable(functions, 'createCheckoutSession');
         
-        const result = await createCheckoutSession({
+        result = await createCheckoutSession({
           listingId: listing.id,
           listingTitle: listing.title,
           amount: Math.round(listing.price * quantity * 100), // Pass just item price, not total with fees
@@ -87,7 +112,7 @@ function CheckoutForm({ listing, quantity = 1, onSuccess, onCancel }) {
       } finally {
         setIsCreatingPayment(false);
       }
-  }, [listing?.id, listing?.createdBy, listing?.sellerId, listing?.title, user?.uid, quantity, listing?.price, isCreatingPayment]);
+  }, [listing?.id, listing?.createdBy, listing?.sellerId, listing?.title, quantity, listing?.price, isCreatingPayment, onSuccess]);
 
   useEffect(() => {
     // Clear any existing state when dependencies change

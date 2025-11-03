@@ -126,7 +126,6 @@ const NotificationsList = ({
           const notification = item.notification;
           // Determine notification type and colors
           const isSale = notification.type === 'sale_completed' || notification.title?.includes('Sold');
-          const isPurchase = notification.type === 'purchase_completed' || notification.title?.includes('Purchase');
           
           return (
             <div key={notification.id} style={{

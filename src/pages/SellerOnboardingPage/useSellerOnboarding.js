@@ -45,7 +45,9 @@ export const useSellerOnboarding = () => {
   };
 
   // Determine redirect conditions
-  const shouldRedirectToLogin = (!user || !user.emailVerified) && !authLoading && !loading;
+  // In development mode, allow access without email verification
+  const shouldRedirectToLogin = !user && !authLoading && !loading || 
+    (user && !user.emailVerified && process.env.REACT_APP_USE_EMULATORS !== "true" && !authLoading && !loading);
   // Only redirect to dashboard if seller has completed onboarding AND has active status
   const shouldRedirectToDashboard = sellerStatus === 'active' && !loading;
 

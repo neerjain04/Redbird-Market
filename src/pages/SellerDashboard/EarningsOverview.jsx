@@ -1,6 +1,6 @@
 // Professional Earnings Overview Component
 import React from 'react';
-import { COLORS, LAYOUT, TYPOGRAPHY } from '../../constants';
+import { COLORS, LAYOUT } from '../../constants';
 
 const EarningsOverview = ({ 
   availableBalance = 0, 

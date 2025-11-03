@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { FEATURES } from "./utils/environment";
 import Welcome from "./pages/Welcome";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
@@ -69,10 +70,18 @@ function App() {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      const verified = !!(currentUser && currentUser.emailVerified);
+      // Environment-based email verification bypass
+      const verified = currentUser && (
+        currentUser.emailVerified || 
+        FEATURES.SKIP_EMAIL_VERIFICATION
+      );
       setUser(currentUser);
-      setIsVerified(verified);
+      setIsVerified(!!verified);
       setAuthChecked(true);
+      
+      if (process.env.REACT_APP_USE_EMULATORS === "true" && currentUser) {
+        console.log('🧪 DEVELOPMENT MODE: Email verification bypassed for testing');
+      }
     });
     return () => unsubscribe();
   }, []);
@@ -119,7 +128,7 @@ function App() {
         flexDirection: 'column',
         backgroundColor: COLORS.grayLight,
       }}>
-        <Navbar user={isVerified ? user : null} needsVerify={user && !user.emailVerified} />
+        <Navbar user={isVerified ? user : null} needsVerify={user && !user.emailVerified && !FEATURES.SKIP_EMAIL_VERIFICATION} />
         
         <main style={{ flex: 1 }}>
           <Routes>

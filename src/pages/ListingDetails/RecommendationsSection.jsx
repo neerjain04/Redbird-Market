@@ -5,7 +5,7 @@ import React, { useState, useEffect } from 'react';
 import { collection, query, where, limit, getDocs } from 'firebase/firestore';
 import { db } from '../../services/firebase';
 import { useNavigate } from 'react-router-dom';
-import { COLORS, LAYOUT, TYPOGRAPHY, CARD_STYLES } from '../../constants';
+import { COLORS, LAYOUT, TYPOGRAPHY } from '../../constants';
 import ListingCard from '../../components/ListingCard';
 
 // Modern SVG Icons

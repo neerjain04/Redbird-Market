@@ -37,18 +37,55 @@ const SellerSuccess = () => {
     // Verify the seller account setup was completed
     const verifySellerSetup = async () => {
       try {
-        // Call Firebase Function to verify the Connect account status with Stripe
-        const { httpsCallable } = await import('firebase/functions');
-        const { functions } = await import('../../services/firebase');
+        let result;
         
-        const getSellerStatus = httpsCallable(functions, 'getSellerStatus');
-        const result = await getSellerStatus();
-
-        console.log('Seller verification result:', result.data);
+        // Development mode: Mock seller status verification
+        if (process.env.REACT_APP_USE_EMULATORS === "true") {
+          console.log('🧪 DEVELOPMENT MODE: Mocking seller status verification');
+          
+          // Simulate API delay
+          await new Promise(resolve => setTimeout(resolve, 1000));
+          
+          // Mock successful seller verification
+          result = {
+            data: {
+              status: 'active',
+              accountId: `acct_mock_${Date.now()}`
+            }
+          };
+          
+          console.log('✅ Mock seller account verified as active');
+        } else {
+          // Production mode: Call actual Firebase Function
+          const { httpsCallable } = await import('firebase/functions');
+          const { functions } = await import('../../services/firebase');
+          
+          const getSellerStatus = httpsCallable(functions, 'getSellerStatus');
+          result = await getSellerStatus();
+        }
 
         // Check if seller account is active
         if (result.data.status === 'active') {
           setStatus('success');
+          
+          // Update user status in Firestore (for development mode)
+          if (process.env.REACT_APP_USE_EMULATORS === "true") {
+            try {
+              const { doc, updateDoc } = await import('firebase/firestore');
+              const { db } = await import('../../services/firebase');
+              
+              const userRef = doc(db, 'users', user.uid);
+              await updateDoc(userRef, {
+                sellerStatus: 'active',
+                stripeConnectAccountId: result.data.accountId,
+                sellerOnboardingCompleted: new Date(),
+              });
+              
+              console.log('✅ Mock seller status updated in Firestore');
+            } catch (dbError) {
+              console.error('Failed to update seller status:', dbError);
+            }
+          }
           
           // Redirect to add listing page after showing success
           setTimeout(() => {
@@ -71,7 +108,7 @@ const SellerSuccess = () => {
     };
 
     verifySellerSetup();
-  }, [user, navigate]);
+  }, [user, navigate, authLoading]);
 
   return (
     <div style={sellerSuccessStyles.page}>

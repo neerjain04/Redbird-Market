@@ -47,7 +47,8 @@ export async function checkSellerStatus(sellerId) {
  * Debug function to log seller status - call this from browser console
  * Example: window.checkSeller('USER_ID_HERE')
  */
-if (typeof window !== 'undefined') {
+// Development-only debug utility
+if (typeof window !== 'undefined' && process.env.NODE_ENV === 'development') {
   window.checkSeller = async (sellerId) => {
     const result = await checkSellerStatus(sellerId);
     console.log('=== SELLER STATUS CHECK ===');

@@ -1,4 +1,4 @@
-// Stripe Connect Standard endpoints for RedBird Markets
+// Stripe Connect Standard endpoints for RedBird Markets - V1 FOR PRODUCTION STABILITY
 
 const functions = require('firebase-functions/v1');
 const admin = require('firebase-admin');
@@ -46,7 +46,7 @@ const CONNECT_CONFIG = {
 
 
 
-// Create seller account
+// Create seller account - V1 FOR PRODUCTION STABILITY
 exports.createSellerAccount = functions.region('us-central1').https.onCall(async (data, context) => {
   if (!context.auth) {
     throw new functions.https.HttpsError('unauthenticated', 'User must be authenticated');
@@ -315,7 +315,6 @@ exports.handleStripeWebhook = functions.region('us-central1').https.onRequest(as
   switch (event.type) {
     case 'payment_intent.succeeded':
       const paymentIntent = event.data.object;
-      console.log(`Payment Intent metadata:`, paymentIntent.metadata);
       await handlePaymentSuccess(paymentIntent);
       break;
     
@@ -387,14 +386,12 @@ async function handlePaymentSuccess(paymentIntent) {
           soldTo: buyerId,
           paymentIntentId: paymentIntent.id,
         });
-        console.log(`📦 Listing sold out - marked as sold`);
       } else {
         // Just decrement quantity
         await listingRef.update({
           quantityAvailable: newQuantity,
           updatedAt: admin.firestore.FieldValue.serverTimestamp(),
         });
-        console.log(`📦 Quantity decremented: ${listing.quantityAvailable} -> ${newQuantity}`);
       }
     } else {
       // No quantity tracking - mark as sold
@@ -404,7 +401,6 @@ async function handlePaymentSuccess(paymentIntent) {
         soldTo: buyerId,
         paymentIntentId: paymentIntent.id,
       });
-      console.log(`📦 Single-item listing marked as sold`);
     }
 
     // Extract fee details from metadata
@@ -414,8 +410,6 @@ async function handlePaymentSuccess(paymentIntent) {
     
     // Seller receives: total - totalApplicationFee
     const sellerAmount = paymentIntent.amount - totalApplicationFee;
-    
-    console.log(`💰 Fee breakdown - Total: $${(paymentIntent.amount/100).toFixed(2)}, Platform: $${(platformFee/100).toFixed(2)}, Stripe: $${(stripeProcessingFee/100).toFixed(2)}, Seller: $${(sellerAmount/100).toFixed(2)}`);
     
     // Create transaction record with listing title, quantity, and fee breakdown
     await admin.firestore().collection('transactions').add({

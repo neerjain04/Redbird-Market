@@ -64,6 +64,7 @@ export const useMessagesData = () => {
     });
 
     return () => unsubscribe();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]); // REMOVED userInfos from dependencies to prevent infinite loop
 
   return {

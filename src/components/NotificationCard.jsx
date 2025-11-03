@@ -38,8 +38,6 @@ const UserIcon = () => (
 );
 
 const NotificationCard = ({ note, senders, user, respondingId, setRespondingId, response, setResponse, handleAccept, handleReject, handleSuggest, canRespond }) => {
-  const isInvite = note.type === 'invite';
-  const isInviteResponse = note.type === 'invite-response';
   const mapCenter = { lat: 40.51076, lng: -88.99346 };
   
   return (

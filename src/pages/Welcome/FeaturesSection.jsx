@@ -2,7 +2,6 @@
 import React from 'react';
 import { welcomeStyles } from './styles';
 import { SearchIcon, BrowseIcon, SchoolIcon } from '../../components/Icons';
-import { COLORS } from '../../constants';
 
 const FeaturesSection = () => {
   return (

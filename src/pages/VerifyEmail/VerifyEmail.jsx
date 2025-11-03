@@ -6,7 +6,6 @@ import { styles } from './styles';
 import useEmailVerification from './useEmailVerification';
 import VerificationStatus from './VerificationStatus';
 import ErrorActions from './ErrorActions';
-import { CheckCircleIcon } from '../../components/Icons';
 
 const VerifyEmail = () => {
   const {

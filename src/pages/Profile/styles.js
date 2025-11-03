@@ -1,4 +1,4 @@
-import { COLORS, LAYOUT, TYPOGRAPHY, BUTTON_STYLES, PAGE_STYLES, LOADING_STYLES } from '../../constants';
+import { COLORS, LAYOUT, TYPOGRAPHY, LOADING_STYLES } from '../../constants';
 
 export const styles = {
   // Page container with gradient background

@@ -2,7 +2,7 @@
 // Main component for displaying listing details - Modernized UI
 
 import React from 'react';
-import { COLORS, LAYOUT, TYPOGRAPHY, CARD_STYLES } from '../../constants';
+import { COLORS, LAYOUT } from '../../constants';
 import useListingDetails from './useListingDetails';
 import LoadingState from './LoadingState';
 import NotFoundState from './NotFoundState';
