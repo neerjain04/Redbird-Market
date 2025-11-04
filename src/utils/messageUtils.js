@@ -1,7 +1,13 @@
 // src/utils/messageUtils.js (Development-safe version)
 import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
-import { db } from "../services/firebase";
+import { db, auth } from "../services/firebase";
 import { devLog } from "./environment";
+
+// Temporary debug function that works in both dev and production
+const debugLog = (message, data) => {
+  console.log(`🔧 DEBUG: ${message}`, data);
+  devLog.info(message, data);
+};
 
 /**
  * Start or return an existing chat between two users for a listing
@@ -12,11 +18,20 @@ import { devLog } from "./environment";
  * @returns {Promise<string>} chatId of the conversation
  */
 export async function startDirect(user1Uid, user2Uid, listingId) {
-  devLog.info("startDirect called with:", { user1Uid, user2Uid, listingId });
+  debugLog("startDirect called with:", { user1Uid, user2Uid, listingId });
+  
+  // Check current user auth state
+  const currentUser = auth.currentUser;
+  debugLog("Current user auth state:", {
+    uid: currentUser?.uid,
+    email: currentUser?.email,
+    emailVerified: currentUser?.emailVerified,
+    isAnonymous: currentUser?.isAnonymous
+  });
   
   // Validate inputs
   if (!user1Uid || !user2Uid || !listingId) {
-    devLog.error("Missing required parameters:", { user1Uid, user2Uid, listingId });
+    debugLog("Missing required parameters:", { user1Uid, user2Uid, listingId });
     throw new Error("Missing required parameters for message thread");
   }
 
@@ -26,11 +41,13 @@ export async function startDirect(user1Uid, user2Uid, listingId) {
   const chatId = `${firstUid}_${secondUid}_${listingId}`;
   const chatRef = doc(db, "messages", chatId);
   
-  devLog.info("Generated chatId:", chatId);
+  debugLog("Generated chatId:", chatId);
+  debugLog("Firebase db instance:", db?.app?.name);
 
   try {
-    devLog.info("Checking if chat exists...");
+    debugLog("Checking if chat exists...", { chatId });
     const chatSnap = await getDoc(chatRef);
+    debugLog("Chat document query result:", { exists: chatSnap.exists(), data: chatSnap.data() });
     
     // Check for potential duplicate threads (legacy format)
     const legacyId1 = `${user1Uid}_${user2Uid}_${listingId}`;
@@ -47,7 +64,7 @@ export async function startDirect(user1Uid, user2Uid, listingId) {
     }
     
     if (!chatSnap.exists()) {
-      devLog.info("Chat doesn't exist, creating new one...");
+      debugLog("Chat doesn't exist, creating new one...", { chatId });
       const chatData = {
         participants: [firstUid, secondUid], // Use sorted order for consistency
         listingId: listingId,
@@ -55,10 +72,23 @@ export async function startDirect(user1Uid, user2Uid, listingId) {
         lastUpdated: serverTimestamp(),
         createdAt: serverTimestamp(),
       };
-      devLog.info("Chat data to create:", chatData);
+      debugLog("Chat data to create:", chatData);
+      debugLog("Current user should be in participants:", { 
+        currentUserId: currentUser?.uid, 
+        isInParticipants: chatData.participants.includes(currentUser?.uid) 
+      });
       
-      await setDoc(chatRef, chatData);
-      devLog.info("Chat document created, waiting for verification...");
+      try {
+        await setDoc(chatRef, chatData);
+        debugLog("Chat document created successfully, waiting for verification...", { chatId });
+      } catch (setDocError) {
+        debugLog("ERROR creating chat document:", { 
+          error: setDocError.message, 
+          code: setDocError.code,
+          details: setDocError
+        });
+        throw setDocError;
+      }
 
       // Wait a moment and verify creation
       await new Promise(resolve => setTimeout(resolve, 500));
