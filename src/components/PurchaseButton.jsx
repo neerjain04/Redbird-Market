@@ -249,8 +249,18 @@ function PurchaseButton({ listing, className = '', compact = false }) {
 
       {showCheckout && (
         <>
-          {
-}
+          <StripeCheckout
+            key={`${listing.id}-${selectedQuantity}-${Date.now()}`}
+            listing={listing}
+            quantity={selectedQuantity}
+            onSuccess={handlePurchaseSuccess}
+            onCancel={handlePurchaseCancel}
+          />
+        </>
+      )}
+    </div>
+  );
+};
 
 const buttonStyles = {
   container: {
