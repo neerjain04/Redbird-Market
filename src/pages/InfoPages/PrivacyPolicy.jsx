@@ -6,7 +6,7 @@ const PrivacyPolicy = () => {
     <div style={styles.pageContainer}>
       <div style={styles.header}>
         <h1 style={styles.headerTitle}>Privacy Policy</h1>
-        <p style={styles.headerSubtitle}>Last updated: October 17, 2025</p>
+        <p style={styles.headerSubtitle}>Last updated: November 5, 2025</p>
       </div>
 
       <div style={styles.contentContainer}>
