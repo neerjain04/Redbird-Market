@@ -16,13 +16,15 @@ import { getUserById } from '../../utils/userUtils';
 
 export const useMessaging = (threadId, user) => {
   const [directs, setDirects] = useState([]);
-  const [seller, setSeller] = useState(null);
+  const [otherUser, setOtherUser] = useState(null);
   const [text, setText] = useState('');
   const [loading, setLoading] = useState(true);
 
-  // Fetch seller info
+  // Fetch other user info (could be buyer or seller)
   useEffect(() => {
-    const fetchSeller = async () => {
+    let isMounted = true;
+    
+    const fetchOtherUser = async () => {
       setLoading(true);
       try {
         const threadRef = doc(db, 'messages', threadId);
@@ -30,23 +32,32 @@ export const useMessaging = (threadId, user) => {
         
         if (threadSnap.exists()) {
           const data = threadSnap.data();
-          const sellerUid = (data.participants || []).find(uid => uid !== user.uid);
+          const otherUserUid = (data.participants || []).find(uid => uid !== user.uid);
           
-          if (sellerUid) {
-            const sellerObj = await getUserById(sellerUid);
-            setSeller(sellerObj);
+          if (otherUserUid && isMounted) {
+            const otherUserObj = await getUserById(otherUserUid);
+            
+            if (isMounted) {
+              setOtherUser(otherUserObj);
+            }
           }
         }
       } catch (error) {
-        console.error('Error fetching seller:', error);
+        console.error('Error fetching other user:', error);
       } finally {
-        setLoading(false);
+        if (isMounted) {
+          setLoading(false);
+        }
       }
     };
 
     if (user && threadId) {
-      fetchSeller();
+      fetchOtherUser();
     }
+    
+    return () => {
+      isMounted = false;
+    };
   }, [user, threadId]);
 
   // Listen for messages
@@ -105,7 +116,7 @@ export const useMessaging = (threadId, user) => {
 
   return {
     directs,
-    seller,
+    seller: otherUser, // Keep backward compatibility while using new variable name
     text,
     setText,
     handleSend,

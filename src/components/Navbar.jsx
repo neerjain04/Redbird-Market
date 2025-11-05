@@ -119,15 +119,16 @@ const Navbar = React.memo(({ user, needsVerify }) => {
         const data = doc.data();
         const notificationCreatedAt = data.createdAt?.toMillis() || 0;
         
-        // Count if: (unread OR pending) AND created after last visit
-        if ((data.status === 'unread' || data.status === 'pending') && 
+        // Count if: (unread OR pending OR rejected) AND created after last visit AND not archived
+        if ((data.status === 'unread' || data.status === 'pending' || data.status === 'rejected') && 
+            data.status !== 'archived' &&
             notificationCreatedAt > lastVisitTime) {
           count++;
           console.log('🔔 New notification since last visit:', doc.id, 'status:', data.status, 'created:', new Date(notificationCreatedAt));
         }
       });
       setUnreadNotificationsCount(count);
-      console.log('🔔 Notifications count:', count, 'lastVisitTime:', new Date(lastVisitTime));
+      console.log('🔔 Notifications count (unread/pending/rejected):', count, 'lastVisitTime:', new Date(lastVisitTime));
     }, (error) => {
       console.error('Error listening to notifications:', error);
     });

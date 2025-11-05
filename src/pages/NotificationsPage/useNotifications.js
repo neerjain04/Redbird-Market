@@ -34,10 +34,12 @@ export const useNotifications = (user) => {
     );
 
     const unsubscribe = onSnapshot(q, async (snapshot) => {
-      const notificationsData = snapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      }));
+      const notificationsData = snapshot.docs
+        .map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        }))
+        .filter(notification => notification.status !== 'archived'); // Filter archived on client-side
       
       setNotifications(notificationsData);
       setLoading(false);

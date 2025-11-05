@@ -152,16 +152,22 @@ const useMyListings = () => {
       return;
     }
 
+    if (buyerId === auth.currentUser.uid) {
+      alert("You cannot message yourself.");
+      return;
+    }
+
     try {
       // Import messaging utilities
       const { startDirect } = await import('../../utils/messageUtils');
       
       // Create or get existing chat with the buyer
-      const chatId = await startDirect(auth.currentUser.uid, buyerId, listingId);
+      const chatId = await startDirect(buyerId, auth.currentUser.uid, listingId);
+      
       navigate(`/direct/${chatId}`);
     } catch (error) {
       console.error('Failed to start conversation with buyer:', error);
-      alert("Unable to start conversation. Please try again.");
+      alert(`Unable to start conversation: ${error.message}`);
     }
   };
 

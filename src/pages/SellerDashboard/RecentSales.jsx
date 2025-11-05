@@ -2,13 +2,36 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { doc, getDoc } from 'firebase/firestore';
-import { db } from '../../services/firebase';
+import { db, auth } from '../../services/firebase';
+import { startDirect } from '../../utils/messageUtils';
 import { COLORS, LAYOUT, TYPOGRAPHY } from '../../constants';
 
 const RecentSales = ({ sales = [] }) => {
   const navigate = useNavigate();
   const [buyerNames, setBuyerNames] = useState({});
   const [hoveredButton, setHoveredButton] = useState(null);
+
+  // Handle contacting buyer
+  const handleContactBuyer = async (sale) => {
+    if (!sale.buyerId) {
+      alert('Buyer information not available for this sale.');
+      return;
+    }
+
+    if (sale.buyerId === auth.currentUser?.uid) {
+      alert('You cannot message yourself.');
+      return;
+    }
+
+    try {
+      // Create or get existing chat thread
+      const chatId = await startDirect(sale.buyerId, auth.currentUser.uid, sale.listingId);
+      navigate(`/direct/${chatId}`);
+    } catch (error) {
+      console.error('Failed to start conversation:', error);
+      alert('Unable to start conversation. Please try again.');
+    }
+  };
 
   // Fetch buyer names for all sales
   useEffect(() => {
@@ -176,7 +199,7 @@ const RecentSales = ({ sales = [] }) => {
                   }}
                   onMouseEnter={() => setHoveredButton(`contact-${sale.id}`)}
                   onMouseLeave={() => setHoveredButton(null)}
-                  onClick={() => navigate(`/direct/${sale.buyerId}`)}
+                  onClick={() => handleContactBuyer(sale)}
                 >
                   Contact Buyer
                 </button>

@@ -3,6 +3,13 @@ import { collection, addDoc, query, where, orderBy, getDocs, serverTimestamp } f
 
 // Add a calendar event to Firestore
 export async function addCalendarEvent({ listingId, buyerId, sellerId, date, time, location, title }) {
+  const { auth } = await import('../services/firebase');
+  const currentUser = auth.currentUser;
+  
+  if (!currentUser) {
+    throw new Error('User must be authenticated to create calendar events');
+  }
+  
   const ref = await addDoc(collection(db, "calendarEvents"), {
     listingId,
     buyerId,
@@ -12,6 +19,8 @@ export async function addCalendarEvent({ listingId, buyerId, sellerId, date, tim
     location,
     title,
     status: "accepted",
+    createdBy: currentUser.uid, // Required by Firestore rules
+    participants: [buyerId, sellerId], // Add participants array for update permissions
     createdAt: serverTimestamp(),
   });
   return ref.id;

@@ -27,23 +27,36 @@ const NotificationGroup = ({
 }) => {
 
   const handleAccept = async (note) => {
-    // Step 1: Update current notification to 'accepted' with lastActionBy
-    await updateInviteStatus(note.id, 'accepted', '', '', '');
-    
-    // Step 2: Add calendar event for both users
-    // IMPORTANT: Keep original buyer/seller roles - they NEVER switch
-    const { addCalendarEvent } = await import('../../utils/calendarUtils');
-    await addCalendarEvent({
-      listingId: note.listingId || '',
-      buyerId: note.buyerId,   // Use original buyerId - NEVER changes
-      sellerId: note.sellerId, // Use original sellerId - NEVER changes
-      date: note.date,
-      time: note.time,
-      location: note.location || '',
-      title: note.title || 'Meetup'
-    });
-    
-    // Step 3: Notify the OTHER party that their invite was accepted
+    try {
+      console.log('🔧 HandleAccept Debug - Starting accept process:', {
+        noteId: note.id,
+        buyerId: note.buyerId,
+        sellerId: note.sellerId,
+        listingId: note.listingId,
+        date: note.date,
+        time: note.time,
+        location: note.location
+      });
+
+      // Step 1: Update current notification to 'accepted' with lastActionBy
+      await updateInviteStatus(note.id, 'accepted', '', '', '');
+      console.log('✅ Step 1 complete: Updated notification status');
+      
+      // Step 2: Add calendar event for both users
+      // IMPORTANT: Keep original buyer/seller roles - they NEVER switch
+      const { addCalendarEvent } = await import('../../utils/calendarUtils');
+      const calendarEventId = await addCalendarEvent({
+        listingId: note.listingId || '',
+        buyerId: note.buyerId,   // Use original buyerId - NEVER changes
+        sellerId: note.sellerId, // Use original sellerId - NEVER changes
+        date: note.date,
+        time: note.time,
+        location: note.location || '',
+        title: note.title || 'Meetup'
+      });
+      console.log('✅ Step 2 complete: Created calendar event:', calendarEventId);
+      
+      // Step 3: Notify the OTHER party that their invite was accepted
     // IMPORTANT: Always preserve original buyer/seller IDs
     await sendNotification({
       recipientId: note.senderId,
@@ -61,14 +74,19 @@ const NotificationGroup = ({
       lastActionBy: user.uid  // Set lastActionBy to prevent further actions
     });
     
-    // Step 4: Update local state
-    handleNotificationAction({ 
-      setNotifications, 
-      setRespondingId, 
-      setJustSuggestedId, 
-      setResponse, 
-      note 
-    }, 'accepted');
+      // Step 4: Update local state
+      handleNotificationAction({ 
+        setNotifications, 
+        setRespondingId, 
+        setJustSuggestedId, 
+        setResponse, 
+        note 
+      }, 'accepted');
+      console.log('✅ HandleAccept Complete: Meeting accepted and calendar event created');
+    } catch (error) {
+      console.error('❌ HandleAccept Error:', error);
+      alert(`Failed to accept meeting: ${error.message}`);
+    }
   };
 
   const handleReject = async (note) => {
@@ -86,7 +104,7 @@ const NotificationGroup = ({
       date: note.date,
       time: note.time,
       location: note.location,
-      status: 'unread',  // Mark as unread so it shows in notification count
+      status: 'rejected',  // Mark as rejected so no action buttons show
       buyerId: note.buyerId,    // Preserve original buyer - NEVER changes
       sellerId: note.sellerId,  // Preserve original seller - NEVER changes
       listingId: note.listingId,
