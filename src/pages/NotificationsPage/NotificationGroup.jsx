@@ -28,20 +28,8 @@ const NotificationGroup = ({
 
   const handleAccept = async (note) => {
     try {
-      console.log('🔧 HandleAccept Debug - Starting accept process:', {
-        noteId: note.id,
-        buyerId: note.buyerId,
-        sellerId: note.sellerId,
-        listingId: note.listingId,
-        date: note.date,
-        time: note.time,
-        location: note.location
-      });
-
       // Step 1: Update current notification to 'accepted' with lastActionBy
       await updateInviteStatus(note.id, 'accepted', '', '', '');
-      console.log('✅ Step 1 complete: Updated notification status');
-      
       // Step 2: Add calendar event for both users
       // IMPORTANT: Keep original buyer/seller roles - they NEVER switch
       const { addCalendarEvent } = await import('../../utils/calendarUtils');
@@ -54,8 +42,6 @@ const NotificationGroup = ({
         location: note.location || '',
         title: note.title || 'Meetup'
       });
-      console.log('✅ Step 2 complete: Created calendar event:', calendarEventId);
-      
       // Step 3: Notify the OTHER party that their invite was accepted
     // IMPORTANT: Always preserve original buyer/seller IDs
     await sendNotification({
@@ -82,9 +68,7 @@ const NotificationGroup = ({
         setResponse, 
         note 
       }, 'accepted');
-      console.log('✅ HandleAccept Complete: Meeting accepted and calendar event created');
     } catch (error) {
-      console.error('❌ HandleAccept Error:', error);
       alert(`Failed to accept meeting: ${error.message}`);
     }
   };

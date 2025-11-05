@@ -28,7 +28,6 @@ const SellerSetup = () => {
           }
         }
       } catch (error) {
-        console.error('Error checking seller status:', error);
       }
     };
 

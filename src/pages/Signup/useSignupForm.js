@@ -113,7 +113,6 @@ export const useSignupForm = () => {
 
       if (FEATURES.SKIP_EMAIL_VERIFICATION) {
         // Development mode: Skip email verification, user is automatically logged in
-        console.log('🧪 DEVELOPMENT MODE: Skipping email verification, user logged in automatically');
         alert('Account created successfully! You are now logged in. (Development mode - no email verification required)');
         navigate('/market');
       } else {
@@ -129,7 +128,6 @@ export const useSignupForm = () => {
       }
       
     } catch (error) {
-      console.error('Signup error:', error);
       setValidationErrors({
         general: formatAuthError(error)
       });

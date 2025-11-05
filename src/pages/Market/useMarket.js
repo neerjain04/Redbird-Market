@@ -43,16 +43,18 @@ const useMarket = () => {
     const loadListings = async () => {
       setLoading(true);
       try {
-        const data = await fetchListings({
+        const filterParams = {
           category: filters.category || null,
-          minPrice: filters.minPrice ? Number(filters.minPrice) : null,
-          maxPrice: filters.maxPrice ? Number(filters.maxPrice) : null,
+          minPrice: filters.minPrice && filters.minPrice !== "" ? Number(filters.minPrice) : null,
+          maxPrice: filters.maxPrice && filters.maxPrice !== "" ? Number(filters.maxPrice) : null,
           ...sortParams,
-        });
+        };
+        
+        const data = await fetchListings(filterParams);
+        
         setListings(data);
         setAllListings(data); // Save unfiltered for search
       } catch (error) {
-        console.error('Failed to fetch listings:', error);
         setListings([]);
         setAllListings([]);
       } finally {

@@ -323,14 +323,13 @@ const TermsOfService = () => {
           <ul style={styles.list}>
             <li style={styles.listItem}>Violation of these Terms of Service or Community Guidelines</li>
             <li style={styles.listItem}>Suspicious, fraudulent, or abusive activity</li>
-            <li style={styles.listItem}>Multiple user complaints or negative feedback</li>
+            <li style={styles.listItem}>Multiple user complaints</li>
             <li style={styles.listItem}>Inactive accounts or loss of ISU affiliation</li>
             <li style={styles.listItem}>At our sole discretion without explanation</li>
           </ul>
           <p style={styles.text}>
             We will attempt to notify users of terminations where practical, but reserve the right to act immediately in cases of 
-            fraud, safety risks, or legal violations. Account termination does not entitle users to refunds of fees paid. Users 
-            may voluntarily close accounts at any time through account settings.
+            fraud, safety risks, or legal violations. Account termination does not entitle users to refunds of fees paid.
           </p>
         </div>
 

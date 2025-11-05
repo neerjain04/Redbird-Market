@@ -91,7 +91,7 @@ const FAQ = () => {
       questions: [
         {
           q: 'Is RedBird Markets safe?',
-          a: 'Yes! We\'ve implemented multiple safety features including ISU email verification, secure messaging, user ratings, and payment protection. Always follow our safety guidelines.'
+          a: 'Yes! We\'ve implemented multiple safety features including ISU email verification, secure messaging, and payment protection through Stripe. Always follow our safety guidelines.'
         },
         {
           q: 'Where should I meet for transactions?',
@@ -121,10 +121,6 @@ const FAQ = () => {
         {
           q: 'I forgot my password. What should I do?',
           a: 'Click "Forgot Password" on the login page and follow the instructions sent to your ISU email.'
-        },
-        {
-          q: 'How do I enable notifications?',
-          a: 'Go to your Profile > Settings > Notifications to customize your notification preferences for messages, sales, and updates.'
         }
       ]
     },

@@ -72,12 +72,10 @@ const DirectPage = () => {
             await updateDoc(threadRef, {
               readBy: arrayUnion(user.uid)
             });
-            console.log('📨 Marked message thread as read:', threadId);
-          }
+            }
         }
       } catch (error) {
-        console.error('Error marking thread as read:', error);
-      }
+        }
     };
 
     markThreadAsRead();

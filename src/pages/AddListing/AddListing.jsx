@@ -45,7 +45,6 @@ function AddListing() {
           setSellerStatus('not_created');
         }
       } catch (error) {
-        console.error('Error checking seller status:', error);
         setSellerStatus('error');
       } finally {
         setCheckingStatus(false);
@@ -140,8 +139,6 @@ function AddListing() {
       // Navigate to the new listing
       navigate(`/listing/${docRef.id}`);
     } catch (err) {
-      console.error("Error adding listing:", err);
-      
       // Format error message based on error type
       let errorMessage;
       if (err.code?.startsWith('storage/')) {

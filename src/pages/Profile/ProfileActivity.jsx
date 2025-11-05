@@ -108,7 +108,6 @@ const ProfileActivity = ({ userData }) => {
         recentActivities.sort((a, b) => b.time - a.time);
         setActivities(recentActivities.slice(0, 5));
       } catch (error) {
-        console.error('Error fetching activity:', error);
       } finally {
         setLoading(false);
       }

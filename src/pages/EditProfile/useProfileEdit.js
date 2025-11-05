@@ -46,7 +46,6 @@ export const useProfileEdit = () => {
           setBio('');
         }
       } catch (error) {
-        console.error('Error loading user profile:', error);
       } finally {
         setLoading(false);
       }
@@ -86,8 +85,6 @@ export const useProfileEdit = () => {
       alert('Profile updated successfully.');
       navigate('/profile');
     } catch (err) {
-      console.error('Profile update error:', err);
-      
       // Format error message based on error type
       let errorMessage;
       if (err.code?.startsWith('storage/')) {

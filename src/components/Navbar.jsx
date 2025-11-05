@@ -56,42 +56,24 @@ const Navbar = React.memo(({ user, needsVerify }) => {
       let count = 0;
       snapshot.docs.forEach(doc => {
         const data = doc.data();
-        console.log('📨 Message thread data:', {
-          id: doc.id,
-          lastMessage: data.lastMessage,
-          lastMessageSender: data.lastMessageSender,
-          readBy: data.readBy,
-          participants: data.participants,
-          currentUser: user.uid
-        });
-        
         // If there's a lastMessage and it wasn't sent by current user
         if (data.lastMessage && data.lastMessageSender && data.lastMessageSender !== user.uid) {
           // Check if current user has read it
           const hasRead = data.readBy && data.readBy.includes(user.uid);
-          console.log('📨 Checking thread:', doc.id, 'hasRead:', hasRead, 'readBy:', data.readBy);
           if (!hasRead) {
             count++;
-            console.log('📨 ✅ COUNTING unread message thread:', doc.id);
-          } else {
-            console.log('📨 ❌ Thread already read by user:', doc.id);
-          }
+            } else {
+            }
         } else if (data.lastMessage && !data.lastMessageSender) {
-          console.log('📨 ⚠️ Found message thread without lastMessageSender:', doc.id, 'lastMessage:', data.lastMessage);
-        } else if (!data.lastMessage) {
-          console.log('📨 📭 Empty message thread:', doc.id);
-        } else if (data.lastMessageSender === user.uid) {
-          console.log('📨 👤 Thread where current user sent last message:', doc.id);
-        }
+          } else if (!data.lastMessage) {
+          } else if (data.lastMessageSender === user.uid) {
+          }
       });
       setUnreadMessagesCount(count);
-      console.log('🔔 Messages notification count:', count, 'from', snapshot.docs.length, 'threads');
-      
       // Mark messages listener as loaded after first snapshot
       setNotificationListenersLoaded(prev => prev || true);
     }, (error) => {
-      console.error('Error listening to messages:', error);
-    });
+      });
 
     return () => unsubscribe();
   }, [user, location.pathname]); // Re-run when location changes
@@ -124,13 +106,10 @@ const Navbar = React.memo(({ user, needsVerify }) => {
             data.status !== 'archived' &&
             notificationCreatedAt > lastVisitTime) {
           count++;
-          console.log('🔔 New notification since last visit:', doc.id, 'status:', data.status, 'created:', new Date(notificationCreatedAt));
         }
       });
       setUnreadNotificationsCount(count);
-      console.log('🔔 Notifications count (unread/pending/rejected):', count, 'lastVisitTime:', new Date(lastVisitTime));
     }, (error) => {
-      console.error('Error listening to notifications:', error);
     });
 
     return () => unsubscribe();
@@ -162,7 +141,6 @@ const Navbar = React.memo(({ user, needsVerify }) => {
 
     const updateCount = () => {
       setTodayEventsCount(totalCount);
-      console.log('🔔 Calendar events count:', totalCount, 'lastVisitTime:', new Date(lastVisitTime));
     };
 
     // Listen to buyer events
@@ -174,7 +152,6 @@ const Navbar = React.memo(({ user, needsVerify }) => {
         const eventCreatedAt = data.createdAt?.toMillis() || 0;
         if (eventCreatedAt > lastVisitTime) {
           buyerCount++;
-          console.log('🔔 New buyer calendar event:', doc.id, 'created:', new Date(eventCreatedAt));
         }
       });
       
@@ -187,17 +164,14 @@ const Navbar = React.memo(({ user, needsVerify }) => {
           const eventCreatedAt = data.createdAt?.toMillis() || 0;
           if (eventCreatedAt > lastVisitTime) {
             sellerCount++;
-            console.log('🔔 New seller calendar event:', doc.id, 'created:', new Date(eventCreatedAt));
           }
         });
         
         totalCount = buyerCount + sellerCount;
         updateCount();
       }, (error) => {
-        console.error('Error listening to seller calendar events:', error);
       });
     }, (error) => {
-      console.error('Error listening to buyer calendar events:', error);
     });
 
     return () => {
@@ -208,12 +182,7 @@ const Navbar = React.memo(({ user, needsVerify }) => {
 
   // Debug: Log all notification counts
   useEffect(() => {
-    console.log('🔔 Current notification counts:', {
-      messages: unreadMessagesCount,
-      notifications: unreadNotificationsCount,
-      calendar: todayEventsCount
-    });
-  }, [unreadMessagesCount, unreadNotificationsCount, todayEventsCount]);
+    }, [unreadMessagesCount, unreadNotificationsCount, todayEventsCount]);
 
   // TEMPORARY: Force test notifications to see if dots show
   useEffect(() => {

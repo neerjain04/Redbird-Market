@@ -41,8 +41,6 @@ const SellerSuccess = () => {
         
         // Development mode: Mock seller status verification
         if (process.env.REACT_APP_USE_EMULATORS === "true") {
-          console.log('🧪 DEVELOPMENT MODE: Mocking seller status verification');
-          
           // Simulate API delay
           await new Promise(resolve => setTimeout(resolve, 1000));
           
@@ -53,8 +51,6 @@ const SellerSuccess = () => {
               accountId: `acct_mock_${Date.now()}`
             }
           };
-          
-          console.log('✅ Mock seller account verified as active');
         } else {
           // Production mode: Call actual Firebase Function
           const { httpsCallable } = await import('firebase/functions');
@@ -80,10 +76,7 @@ const SellerSuccess = () => {
                 stripeConnectAccountId: result.data.accountId,
                 sellerOnboardingCompleted: new Date(),
               });
-              
-              console.log('✅ Mock seller status updated in Firestore');
             } catch (dbError) {
-              console.error('Failed to update seller status:', dbError);
             }
           }
           
@@ -101,7 +94,6 @@ const SellerSuccess = () => {
         }
 
       } catch (err) {
-        console.error('Error verifying seller setup:', err);
         setError(err.message || 'Failed to verify seller setup');
         setStatus('error');
       }

@@ -33,7 +33,6 @@ const useEditListing = () => {
           navigate("/my-listings");
         }
       } catch (error) {
-        console.error("Error fetching listing:", error);
         alert("Unable to load listing. Please try again.");
       } finally {
         setLoading(false);
@@ -71,7 +70,6 @@ const useEditListing = () => {
         const path = decodeURIComponent(url.split("/o/")[1].split("?")[0]);
         await deleteObject(ref(storage, path));
       } catch (error) {
-        console.error("Error deleting image:", error);
       }
     }
   };
@@ -128,7 +126,6 @@ const useEditListing = () => {
       alert("Listing updated successfully.");
       navigate("/my-listings");
     } catch (error) {
-      console.error("Error updating listing:", error);
       alert("Unable to update listing. Please try again.");
     } finally {
       setUpdating(false);

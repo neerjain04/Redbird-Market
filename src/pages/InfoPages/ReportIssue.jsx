@@ -1,29 +1,49 @@
 import React, { useState } from 'react';
+import { httpsCallable } from 'firebase/functions';
+import { functions, auth } from '../../services/firebase';
 import { infoPageStyles as styles } from './sharedStyles';
 import { COLORS } from '../../constants';
 
 const ReportIssue = () => {
   const [formData, setFormData] = useState({ category: '', description: '', urgency: 'medium' });
   const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setLoading(true);
+    setError('');
     
-    // Create mailto link with report data
-    const mailtoLink = `mailto:redbirdmarket.isu@gmail.com?subject=${encodeURIComponent(
-      `[REPORT] ${formData.category.toUpperCase()} - ${formData.urgency.toUpperCase()} Priority`
-    )}&body=${encodeURIComponent(
-      `ISSUE REPORT\n\nCategory: ${formData.category}\nUrgency: ${formData.urgency}\n\nDescription:\n${formData.description}`
-    )}`;
-    
-    // Open user's email client
-    window.location.href = mailtoLink;
-    
-    setSubmitted(true);
-    setTimeout(() => {
-      setSubmitted(false);
-      setFormData({ category: '', description: '', urgency: 'medium' });
-    }, 5000);
+    try {
+      // Check if user is logged in
+      if (!auth.currentUser) {
+        setError('You must be logged in to submit a report.');
+        setLoading(false);
+        return;
+      }
+
+      // Call Firebase Function to send report directly
+      const submitIssueReport = httpsCallable(functions, 'submitIssueReport');
+      const result = await submitIssueReport({
+        category: formData.category,
+        description: formData.description,
+        urgency: formData.urgency,
+      });
+      
+      if (result.data.success) {
+        setSubmitted(true);
+        setFormData({ category: '', description: '', urgency: 'medium' });
+        
+        setTimeout(() => {
+          setSubmitted(false);
+        }, 5000);
+      }
+    } catch (err) {
+      setError(err.message || 'Failed to submit report. Please try again or email us directly at redbirdmarket.isu@gmail.com');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -52,7 +72,15 @@ const ReportIssue = () => {
           {submitted && (
             <div style={{...styles.highlight, background: '#4CAF5015', borderColor: '#4CAF50'}}>
               <p style={{...styles.text, color: '#4CAF50', margin: 0}}>
-                ✓ Your email client should open now. If it doesn't, please email your report to redbirdmarket.isu@gmail.com
+                ✓ Your report has been submitted successfully! We'll review it promptly and take appropriate action.
+              </p>
+            </div>
+          )}
+          
+          {error && (
+            <div style={{...styles.highlight, background: '#f4433615', borderColor: '#f44336'}}>
+              <p style={{...styles.text, color: '#f44336', margin: 0}}>
+                {error}
               </p>
             </div>
           )}
@@ -64,13 +92,15 @@ const ReportIssue = () => {
                 required
                 value={formData.category}
                 onChange={(e) => setFormData({...formData, category: e.target.value})}
+                disabled={loading}
                 style={{
                   width: '100%',
                   padding: '12px',
                   border: `2px solid ${COLORS.lightGray}`,
                   borderRadius: '8px',
                   fontSize: '16px',
-                  boxSizing: 'border-box'
+                  boxSizing: 'border-box',
+                  opacity: loading ? 0.6 : 1,
                 }}
               >
                 <option value="">Select a category</option>
@@ -90,13 +120,15 @@ const ReportIssue = () => {
                 required
                 value={formData.urgency}
                 onChange={(e) => setFormData({...formData, urgency: e.target.value})}
+                disabled={loading}
                 style={{
                   width: '100%',
                   padding: '12px',
                   border: `2px solid ${COLORS.lightGray}`,
                   borderRadius: '8px',
                   fontSize: '16px',
-                  boxSizing: 'border-box'
+                  boxSizing: 'border-box',
+                  opacity: loading ? 0.6 : 1,
                 }}
               >
                 <option value="low">Low - General concern</option>
@@ -114,6 +146,7 @@ const ReportIssue = () => {
                 onChange={(e) => setFormData({...formData, description: e.target.value})}
                 placeholder="Please provide detailed information about the issue, including user IDs, listing IDs, or screenshots if applicable..."
                 rows={8}
+                disabled={loading}
                 style={{
                   width: '100%',
                   padding: '12px',
@@ -122,24 +155,34 @@ const ReportIssue = () => {
                   fontSize: '16px',
                   fontFamily: 'inherit',
                   resize: 'vertical',
-                  boxSizing: 'border-box'
+                  boxSizing: 'border-box',
+                  opacity: loading ? 0.6 : 1,
                 }}
               />
             </div>
 
             <button
               type="submit"
-              style={styles.button}
+              disabled={loading}
+              style={{
+                ...styles.button,
+                opacity: loading ? 0.6 : 1,
+                cursor: loading ? 'not-allowed' : 'pointer',
+              }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.transform = 'translateY(-2px)';
-                e.currentTarget.style.boxShadow = `0 6px 20px ${COLORS.primary}40`;
+                if (!loading) {
+                  e.currentTarget.style.transform = 'translateY(-2px)';
+                  e.currentTarget.style.boxShadow = `0 6px 20px ${COLORS.primary}40`;
+                }
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.transform = 'translateY(0)';
-                e.currentTarget.style.boxShadow = `0 4px 12px ${COLORS.primary}30`;
+                if (!loading) {
+                  e.currentTarget.style.transform = 'translateY(0)';
+                  e.currentTarget.style.boxShadow = `0 4px 12px ${COLORS.primary}30`;
+                }
               }}
             >
-              Submit Report
+              {loading ? 'Submitting...' : 'Submit Report'}
             </button>
           </form>
         </div>

@@ -26,7 +26,7 @@ const PrivacyPolicy = () => {
           <ul style={styles.list}>
             <li style={styles.listItem}>Name and ISU email address</li>
             <li style={styles.listItem}>Profile photo (optional)</li>
-            <li style={styles.listItem}>Account preferences and settings</li>
+            <li style={styles.listItem}>Bio and profile information</li>
           </ul>
 
           <h3 style={styles.subsectionTitle}>Listing and Transaction Data</h3>
@@ -34,7 +34,7 @@ const PrivacyPolicy = () => {
             <li style={styles.listItem}>Items you list for sale</li>
             <li style={styles.listItem}>Purchase history</li>
             <li style={styles.listItem}>Messages with other users</li>
-            <li style={styles.listItem}>Transaction details and payment information</li>
+            <li style={styles.listItem}>Transaction details (amounts, dates, status) - NOT credit card or payment method data</li>
           </ul>
 
           <h3 style={styles.subsectionTitle}>Usage Data</h3>
@@ -70,9 +70,9 @@ const PrivacyPolicy = () => {
               Level 1 certified payment processor.
             </p>
           </div>
-          <p style={styles.text}>How payment data is handled:</p>
+          <p style={styles.text}>How transaction data is handled:</p>
           <ul style={styles.list}>
-            <li style={styles.listItem}><strong>Card data never touches our servers</strong> - Payment information goes directly to Stripe</li>
+            <li style={styles.listItem}><strong>Card data never touches our servers</strong> - Credit card information goes directly to Stripe</li>
             <li style={styles.listItem}><strong>Stripe manages all PCI compliance</strong> - We do not handle sensitive payment data</li>
             <li style={styles.listItem}><strong>We only receive transaction IDs</strong> - Used to track purchases and payouts</li>
             <li style={styles.listItem}>We store: transaction amounts, dates, buyer/seller IDs, and payment status only</li>
@@ -122,7 +122,7 @@ const PrivacyPolicy = () => {
           </p>
           <ul style={styles.list}>
             <li style={styles.listItem}>Encrypted data transmission (HTTPS/TLS)</li>
-            <li style={styles.listItem}>Secure password storage with bcrypt hashing</li>
+            <li style={styles.listItem}>Secure password storage through Firebase Authentication (passwords are hashed and salted)</li>
             <li style={styles.listItem}>Regular security audits and updates</li>
             <li style={styles.listItem}>Limited employee/operator access to personal data</li>
             <li style={styles.listItem}>Firebase security rules protecting database access</li>
@@ -151,15 +151,13 @@ const PrivacyPolicy = () => {
         <div style={styles.section}>
           <h2 style={styles.sectionTitle}>7. Your Rights and Choices</h2>
           <ul style={styles.list}>
-            <li style={styles.listItem}><strong>Access:</strong> View your personal information in your profile settings</li>
-            <li style={styles.listItem}><strong>Update:</strong> Edit your profile information, preferences, and settings at any time</li>
-            <li style={styles.listItem}><strong>Delete:</strong> Request account deletion (some data retained for legal/operational purposes)</li>
-            <li style={styles.listItem}><strong>Opt-Out:</strong> Manage email and notification preferences in settings</li>
-            <li style={styles.listItem}><strong>Export:</strong> Request a copy of your data in portable format</li>
-            <li style={styles.listItem}><strong>Object:</strong> Object to processing of your data for certain purposes</li>
+            <li style={styles.listItem}><strong>Access:</strong> View your personal information in your profile page</li>
+            <li style={styles.listItem}><strong>Update:</strong> Edit your profile information (name, photo, bio) through the Edit Profile page</li>
+            <li style={styles.listItem}><strong>Delete:</strong> <a href="/contact-us" style={styles.link}>Contact us</a> to request account deletion (some data retained for legal/operational purposes)</li>
+            <li style={styles.listItem}><strong>Export:</strong> <a href="/contact-us" style={styles.link}>Contact us</a> to request a copy of your data in portable format</li>
           </ul>
           <p style={styles.text}>
-            To exercise these rights, visit your account settings or <a href="/contact-us" style={styles.link}>contact us</a>.
+            To exercise these rights, <a href="/contact-us" style={styles.link}>contact us</a> for assistance.
           </p>
         </div>
 
@@ -170,7 +168,7 @@ const PrivacyPolicy = () => {
           </p>
           <ul style={styles.list}>
             <li style={styles.listItem}>Keep you logged in (authentication cookies)</li>
-            <li style={styles.listItem}>Remember your preferences and settings</li>
+            <li style={styles.listItem}>Track notification visit timestamps to show unread counts</li>
             <li style={styles.listItem}>Analyze site usage and performance (if analytics enabled)</li>
             <li style={styles.listItem}>Improve user experience and platform functionality</li>
             <li style={styles.listItem}>Detect and prevent fraud or security issues</li>
@@ -184,7 +182,7 @@ const PrivacyPolicy = () => {
           </p>
           <ul style={styles.list}>
             <li style={styles.listItem}><strong>Essential:</strong> Required for authentication and core functionality</li>
-            <li style={styles.listItem}><strong>Functional:</strong> Remember preferences and settings</li>
+            <li style={styles.listItem}><strong>Functional:</strong> Track notification timestamps and UI state</li>
             <li style={styles.listItem}><strong>Analytics:</strong> Track usage patterns (Google Analytics, if enabled)</li>
           </ul>
         </div>
@@ -223,7 +221,7 @@ const PrivacyPolicy = () => {
             <li style={styles.listItem}>Compliance with legal obligations (taxes, audits, subpoenas)</li>
             <li style={styles.listItem}>Fraud prevention and security purposes</li>
             <li style={styles.listItem}>Dispute resolution (transaction metadata)</li>
-            <li style={styles.listItem}>Backups (purged within 90 days)</li>
+            <li style={styles.listItem}>Backups (purged within 30 days)</li>
           </ul>
         </div>
 
@@ -309,13 +307,15 @@ const PrivacyPolicy = () => {
           <ul style={styles.list}>
             <li style={styles.listItem}>Visit our <a href="/contact-us" style={styles.link}>Contact Us</a> page</li>
             <li style={styles.listItem}>Use our <a href="/help-center" style={styles.link}>Help Center</a></li>
-            <li style={styles.listItem}>Submit a data request through your account settings</li>
           </ul>
           <p style={styles.text}>
             <strong>For payment data inquiries:</strong> Contact Stripe directly at <a href="https://stripe.com/privacy" target="_blank" rel="noopener noreferrer" style={styles.link}>https://stripe.com/privacy</a>
           </p>
           <p style={styles.text}>
             <strong>Response Time:</strong> We aim to respond to privacy requests within 30 days.
+          </p>
+          <p style={styles.text}>
+            <strong>Data Requests:</strong> For account deletion or data export requests, please <a href="/contact-us" style={styles.link}>contact us</a> directly.
           </p>
         </div>
       </div>

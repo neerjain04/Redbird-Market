@@ -18,7 +18,6 @@ export const useCalendarEvents = () => {
         const userEvents = await fetchUserCalendarEvents(user.uid);
         setEvents(userEvents);
       } catch (error) {
-        console.error('Error loading calendar events:', error);
         setEvents([]);
       } finally {
         setLoading(false);

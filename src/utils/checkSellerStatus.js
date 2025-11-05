@@ -34,7 +34,6 @@ export async function checkSellerStatus(sellerId) {
       }
     };
   } catch (error) {
-    console.error('Error checking seller status:', error);
     return {
       isSetup: false,
       error: error.message,
@@ -51,16 +50,10 @@ export async function checkSellerStatus(sellerId) {
 if (typeof window !== 'undefined' && process.env.NODE_ENV === 'development') {
   window.checkSeller = async (sellerId) => {
     const result = await checkSellerStatus(sellerId);
-    console.log('=== SELLER STATUS CHECK ===');
-    console.log('Seller ID:', sellerId);
-    console.log('Is Setup:', result.isSetup);
     if (result.error) {
-      console.log('❌ Error:', result.error);
-    }
+      }
     if (result.details) {
-      console.log('Details:', result.details);
-    }
-    console.log('========================');
+      }
     return result;
   };
 }

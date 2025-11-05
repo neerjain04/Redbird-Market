@@ -28,7 +28,6 @@ const RecentSales = ({ sales = [] }) => {
       const chatId = await startDirect(sale.buyerId, auth.currentUser.uid, sale.listingId);
       navigate(`/direct/${chatId}`);
     } catch (error) {
-      console.error('Failed to start conversation:', error);
       alert('Unable to start conversation. Please try again.');
     }
   };
@@ -49,7 +48,6 @@ const RecentSales = ({ sales = [] }) => {
               names[sale.id] = 'Anonymous Buyer';
             }
           } catch (error) {
-            console.error('Error fetching buyer name:', error);
             names[sale.id] = 'Anonymous Buyer';
           }
         } else {

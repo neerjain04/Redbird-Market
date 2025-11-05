@@ -30,21 +30,12 @@ exports.scheduledFirestoreBackup = functions
     const backupFolder = `${bucket}/${timestamp}`;
     
     try {
-      console.log('Starting Firestore backup...');
-      console.log(`Database: ${databaseName}`);
-      console.log(`Destination: ${backupFolder}`);
-      
       // Start export operation
       const [operation] = await client.exportDocuments({
         name: databaseName,
         outputUriPrefix: backupFolder,
         collectionIds: [], // Empty = backup ALL collections
       });
-
-      console.log(`✅ Backup started successfully!`);
-      console.log(`Operation name: ${operation.name}`);
-      console.log(`Backup location: ${backupFolder}`);
-      
       // Clean up old backups (keep last 30 days)
       await cleanOldBackups(projectId);
       
@@ -55,11 +46,7 @@ exports.scheduledFirestoreBackup = functions
         timestamp: timestamp
       };
     } catch (error) {
-      console.error('❌ Backup failed:', error);
-      
       // Send error notification (you can add email/SMS alerts here)
-      console.error('Please check Firebase Console for details');
-      
       throw error; // Re-throw so Firebase logs the error
     }
   });
@@ -71,9 +58,6 @@ async function cleanOldBackups(projectId) {
   try {
     const bucketName = `${projectId}-firestore-backups`;
     const bucket = storage.bucket(bucketName);
-    
-    console.log('Checking for old backups to delete...');
-    
     // Calculate cutoff date (30 days ago)
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
@@ -90,20 +74,16 @@ async function cleanOldBackups(projectId) {
       // Delete if older than 30 days
       if (createdDate < thirtyDaysAgo) {
         await file.delete();
-        console.log(`🗑️  Deleted old backup: ${file.name}`);
         deletedCount++;
       }
     }
     
     if (deletedCount > 0) {
-      console.log(`✅ Cleaned up ${deletedCount} old backup(s)`);
     } else {
-      console.log('✅ No old backups to clean up');
     }
     
     return deletedCount;
   } catch (error) {
-    console.warn('⚠️  Cleanup failed (non-critical):', error.message);
     // Don't throw - cleanup failure shouldn't stop backup
     return 0;
   }
@@ -132,8 +112,6 @@ exports.manualFirestoreBackup = functions
     const backupFolder = `${bucket}/manual-${timestamp}`;
     
     try {
-      console.log('Manual backup triggered by:', context.auth.uid);
-      
       const [operation] = await client.exportDocuments({
         name: databaseName,
         outputUriPrefix: backupFolder,
@@ -147,7 +125,6 @@ exports.manualFirestoreBackup = functions
         location: backupFolder
       };
     } catch (error) {
-      console.error('Manual backup failed:', error);
       throw new functions.https.HttpsError(
         'internal',
         'Backup failed: ' + error.message

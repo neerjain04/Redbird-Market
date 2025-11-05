@@ -80,8 +80,7 @@ function App() {
       setAuthChecked(true);
       
       if (process.env.REACT_APP_USE_EMULATORS === "true" && currentUser) {
-        console.log('🧪 DEVELOPMENT MODE: Email verification bypassed for testing');
-      }
+        }
     });
     return () => unsubscribe();
   }, []);

@@ -58,7 +58,6 @@ const NotificationsPage = () => {
               status: 'read'
             });
           } catch (error) {
-            console.error('Error marking notification as read:', error);
           }
         }
       }

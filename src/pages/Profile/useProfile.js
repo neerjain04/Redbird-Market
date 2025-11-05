@@ -24,7 +24,6 @@ export const useProfile = () => {
           email: user.email 
         });
       } catch (error) {
-        console.error('Error loading user profile:', error);
         setUserData({ 
           name: user.displayName || 'New User', 
           email: user.email 

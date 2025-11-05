@@ -29,11 +29,12 @@ const stripeWebhookSecret = isProduction
   : (process.env.STRIPE_WEBHOOK_SECRET || functions.config().stripe?.webhook_secret);
 const stripe = require('stripe')(stripeSecretKey);
 
-// Stripe Connect Standard configuration
+// Stripe Connect Standard configuration - Direct Charges
 // NOTE: This must match PLATFORM.FEE_PERCENTAGE in src/constants/index.js
-// IMPORTANT: Sellers also pay Stripe's processing fees (2.9% + $0.30) on top of platform fee
+// Payment flow: Charge goes directly to seller's account, Stripe auto-deducts processing fees
+// Platform receives application_fee_amount (5%) automatically transferred by Stripe
 const CONNECT_CONFIG = {
-  platformFeePercentage: 0.05, // 5% platform fee for RedBird Markets (Stripe charges additional 2.9% + $0.30)
+  platformFeePercentage: 0.05, // 5% platform fee - Stripe automatically handles their processing fees (2.9% + $0.30)
   returnUrl: 'https://redbirdmarkets.com/seller-success',
   refreshUrl: 'https://redbirdmarkets.com/seller-retry',
   businessProfile: {
@@ -177,6 +178,14 @@ exports.createCheckoutSession = functions.region('us-central1').https.onCall(asy
   const buyerId = context.auth.uid;
   const quantity = parseInt(purchaseQuantity) || 1;
 
+  // Production safety check: Ensure we're not using test keys in production
+  if (isProduction && stripeSecretKey.startsWith('sk_test_')) {
+    throw new functions.https.HttpsError(
+      'failed-precondition',
+      'Production environment is using test Stripe keys. Payment processing is disabled for safety.'
+    );
+  }
+
   try {
     // Get listing details
     const listingRef = admin.firestore().doc(`listings/${listingId}`);
@@ -219,16 +228,9 @@ exports.createCheckoutSession = functions.region('us-central1').https.onCall(asy
     const itemPrice = Math.round(listing.price * 100); // Convert to cents per item
     const totalAmount = itemPrice * quantity; // Total for all items
     
-    // Calculate fees:
-    // 1. Your platform fee (5% of total)
+    // Calculate platform fee (5% of total)
+    // Stripe automatically deducts their processing fee (2.9% + $0.30) from seller
     const yourPlatformFee = Math.round(totalAmount * CONNECT_CONFIG.platformFeePercentage);
-    
-    // 2. Stripe's processing fee (2.9% + $0.30 per transaction)
-    const stripeProcessingFee = Math.round((totalAmount * 0.029) + 30);
-    
-    // 3. Total application fee = Your cut + Stripe's cut
-    // This ensures YOU get your full 5%, and Stripe's fee comes from seller
-    const totalApplicationFee = yourPlatformFee + stripeProcessingFee;
 
     // Get buyer's email for receipt
     let buyerEmail = null;
@@ -239,23 +241,21 @@ exports.createCheckoutSession = functions.region('us-central1').https.onCall(asy
       buyerEmail = null; // Continue without email
     }
 
-    // Create Payment Intent with Connect Standard for checkout
-    // For Standard Connect, we create the PaymentIntent on behalf of the connected account
+    // Create Payment Intent with Connect Standard - Direct Charge
+    // Payment lands on seller's account, Stripe manages liability and processing fees
     let paymentIntent;
     try {
       const paymentIntentData = {
         amount: totalAmount,
         currency: 'usd',
         payment_method_types: ['card'],
-        application_fee_amount: totalApplicationFee, // YOU + STRIPE fees (seller pays both)
+        application_fee_amount: yourPlatformFee, // Only your 5% platform fee
         metadata: {
           listingId,
           sellerId,
           buyerId,
           listingTitle: listing.title,
-          platformFee: yourPlatformFee.toString(), // Your actual 5%
-          stripeProcessingFee: stripeProcessingFee.toString(), // Stripe's processing fee
-          totalApplicationFee: totalApplicationFee.toString(), // Combined fee
+          platformFee: yourPlatformFee.toString(), // Your 5% platform fee
           purchaseQuantity: quantity.toString(),
         },
       };
@@ -265,12 +265,10 @@ exports.createCheckoutSession = functions.region('us-central1').https.onCall(asy
         paymentIntentData.receipt_email = buyerEmail;
       }
 
-      // For Standard Connect, create PaymentIntent on platform account with destination
-      paymentIntentData.transfer_data = {
-        destination: seller.stripeConnectAccountId,
-      };
-
-      paymentIntent = await stripe.paymentIntents.create(paymentIntentData);
+      // Direct charge on seller's connected account (Stripe manages risk)
+      paymentIntent = await stripe.paymentIntents.create(paymentIntentData, {
+        stripeAccount: seller.stripeConnectAccountId,
+      });
       
     } catch (stripeError) {
       throw new functions.https.HttpsError('internal', `Stripe error: ${stripeError.message}`);
@@ -284,10 +282,9 @@ exports.createCheckoutSession = functions.region('us-central1').https.onCall(asy
       buyerId,
       amount: totalAmount,
       platformFee: yourPlatformFee, // Your 5%
-      stripeProcessingFee: stripeProcessingFee, // Stripe's fee
-      totalApplicationFee: totalApplicationFee, // Combined
       purchaseQuantity: quantity,
       status: 'created',
+      chargeType: 'direct', // Direct charge on seller's account
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
     });
     
@@ -403,13 +400,15 @@ async function handlePaymentSuccess(paymentIntent) {
       });
     }
 
-    // Extract fee details from metadata
+    // Extract fee details from metadata (only platform fee with direct charges)
     const platformFee = parseInt(paymentIntent.metadata.platformFee) || Math.round(paymentIntent.amount * 0.05);
-    const stripeProcessingFee = parseInt(paymentIntent.metadata.stripeProcessingFee) || Math.round((paymentIntent.amount * 0.029) + 30);
-    const totalApplicationFee = parseInt(paymentIntent.metadata.totalApplicationFee) || (platformFee + stripeProcessingFee);
     
-    // Seller receives: total - totalApplicationFee
-    const sellerAmount = paymentIntent.amount - totalApplicationFee;
+    // With direct charges, Stripe automatically deducts their processing fee from seller
+    // Calculate for record-keeping (but Stripe handles it)
+    const stripeProcessingFee = Math.round((paymentIntent.amount * 0.029) + 30);
+    
+    // Seller receives: total - platformFee - stripeProcessingFee (both deducted by Stripe)
+    const sellerAmount = paymentIntent.amount - platformFee - stripeProcessingFee;
     
     // Create transaction record with listing title, quantity, and fee breakdown
     await admin.firestore().collection('transactions').add({
@@ -419,10 +418,10 @@ async function handlePaymentSuccess(paymentIntent) {
       sellerId,
       buyerId,
       amount: paymentIntent.amount, // Total in cents
-      sellerAmount: sellerAmount, // What seller receives
-      platformFee: platformFee, // Your 5%
-      stripeProcessingFee: stripeProcessingFee, // Stripe's fee
-      totalFees: totalApplicationFee, // Combined fees
+      sellerAmount: sellerAmount, // What seller receives (after both fees)
+      platformFee: platformFee, // Your 5% (automatically transferred to you)
+      stripeProcessingFee: stripeProcessingFee, // Stripe's fee (automatically deducted)
+      chargeType: 'direct', // Direct charge on seller's account
       purchaseQuantity: quantity,
       status: 'completed',
       createdAt: admin.firestore.FieldValue.serverTimestamp(),

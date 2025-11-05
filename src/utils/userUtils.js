@@ -11,23 +11,17 @@ import { doc, getDoc } from "firebase/firestore";
  */
 export async function getUserById(userId) {
   if (!userId) {
-    console.log('🔧 getUserById: No userId provided');
     return null;
   }
-  
-  console.log('🔧 getUserById: Looking up user:', userId);
   
   const userRef = doc(db, "users", userId);
   const userSnap = await getDoc(userRef);
   
   if (!userSnap.exists()) {
-    console.log('❌ getUserById: User document does not exist for:', userId);
     return null;
   }
   
   const userData = userSnap.data();
-  console.log('🔧 getUserById: Raw user data:', userData);
-  
   // Create a display name from available fields (fallback hierarchy)
   const displayName = userData.name || 
                      userData.displayName || 
@@ -36,15 +30,12 @@ export async function getUserById(userId) {
                      userData.email ||
                      'Unknown User';
   
-  console.log('🔧 getUserById: Final display name:', displayName);
-  
   const result = { 
     ...userData, 
     id: userSnap.id,
     name: displayName // Ensure name field is always present
   };
   
-  console.log('🔧 getUserById: Returning user object:', result);
   return result;
 }
 

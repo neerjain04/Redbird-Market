@@ -40,7 +40,6 @@ const CommunityGuidelines = () => {
             <li style={styles.listItem}>Honor your commitments and agreements</li>
             <li style={styles.listItem}>Meet in safe, public locations</li>
             <li style={styles.listItem}>Report suspicious or inappropriate behavior</li>
-            <li style={styles.listItem}>Leave honest reviews and feedback</li>
             <li style={styles.listItem}>Price items fairly</li>
             <li style={styles.listItem}>Update listings promptly when sold</li>
           </ul>
@@ -56,7 +55,6 @@ const CommunityGuidelines = () => {
             <li style={styles.listItem}>Use profane, offensive, or inappropriate language</li>
             <li style={styles.listItem}>Engage in spam or irrelevant communications</li>
             <li style={styles.listItem}>Create fake accounts or impersonate others</li>
-            <li style={styles.listItem}>Manipulate ratings or reviews</li>
             <li style={styles.listItem}>Attempt to circumvent platform fees</li>
           </ul>
         </div>
@@ -164,7 +162,6 @@ const CommunityGuidelines = () => {
             If you encounter behavior that violates these guidelines:
           </p>
           <ul style={styles.list}>
-            <li style={styles.listItem}>Use the "Report" button on listings or profiles</li>
             <li style={styles.listItem}>Provide detailed information about the violation</li>
             <li style={styles.listItem}>Include screenshots if applicable</li>
             <li style={styles.listItem}>Contact us through the <a href="/report-issue" style={styles.link}>Report Issue</a> page</li>

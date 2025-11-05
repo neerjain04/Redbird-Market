@@ -57,15 +57,14 @@ const useMyListings = () => {
         const listings = await fetchListings({
           userId: user.uid,
           category: filters.category || null,
-          minPrice: filters.minPrice ? Number(filters.minPrice) : null,
-          maxPrice: filters.maxPrice ? Number(filters.maxPrice) : null,
+          minPrice: filters.minPrice && filters.minPrice !== "" ? Number(filters.minPrice) : null,
+          maxPrice: filters.maxPrice && filters.maxPrice !== "" ? Number(filters.maxPrice) : null,
           excludeArchived: true, // Don't show archived listings
           ...sortParams,
         });
         setMyListings(listings);
         setAllListings(listings);
       } catch (error) {
-        console.error('Failed to fetch listings:', error);
         setMyListings([]);
         setAllListings([]);
       } finally {
@@ -95,7 +94,6 @@ const useMyListings = () => {
         setAllListings((prev) => prev.filter((listing) => listing.id !== id));
         alert("Listing deleted permanently.");
       } catch (error) {
-        console.error('Failed to delete listing:', error);
         alert("Unable to delete listing. Please try again or contact support if the issue persists.");
       }
     }
@@ -124,7 +122,6 @@ const useMyListings = () => {
         setAllListings(updateListing);
         alert("Item marked as sold successfully!");
       } catch (error) {
-        console.error('Failed to mark listing as sold:', error);
         alert("Unable to mark listing as sold. Please try again.");
       }
     }
@@ -166,7 +163,6 @@ const useMyListings = () => {
       
       navigate(`/direct/${chatId}`);
     } catch (error) {
-      console.error('Failed to start conversation with buyer:', error);
       alert(`Unable to start conversation: ${error.message}`);
     }
   };
@@ -190,7 +186,6 @@ const useMyListings = () => {
         setAllListings((prev) => prev.filter((listing) => listing.id !== id));
         alert(isSold ? "Sale archived successfully." : "Listing archived successfully.");
       } catch (error) {
-        console.error('Failed to archive listing:', error);
         alert("Unable to archive listing. Please try again.");
       }
     }

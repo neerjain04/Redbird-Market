@@ -91,10 +91,8 @@ const Transactions = () => {
 
         setTransactions(allTransactions);
       } catch (error) {
-        console.error('Error fetching transactions:', error);
         // If index is building, show empty state temporarily
         if (error.code === 'failed-precondition') {
-          console.log('Firestore index is building, please wait...');
         }
       } finally {
         setLoading(false);

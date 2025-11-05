@@ -89,3 +89,10 @@ exports.getOrCreateCustomer = stripeEndpoints.getOrCreateCustomer;
 const backupFirestore = require('./backupFirestore');
 exports.scheduledFirestoreBackup = backupFirestore.scheduledFirestoreBackup;
 exports.manualFirestoreBackup = backupFirestore.manualFirestoreBackup;
+
+// Contact form and issue reporting
+const contactEndpoints = require('./contact-endpoints');
+exports.submitContactForm = contactEndpoints.submitContactForm;
+exports.submitIssueReport = contactEndpoints.submitIssueReport;
+exports.getUserContactMessages = contactEndpoints.getUserContactMessages;
+exports.getUserIssueReports = contactEndpoints.getUserIssueReports;

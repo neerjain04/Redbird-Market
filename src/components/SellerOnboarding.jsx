@@ -92,8 +92,7 @@ function SellerOnboarding({ user, onComplete }) {
         
         // If they have a Stripe account, get live status
         if (userData.stripeConnectAccountId) {
-          if (process.env.REACT_APP_USE_EMULATORS === "true") {
-            console.log('🧪 DEVELOPMENT MODE: Using cached seller status (no live Stripe check)');
+          if (process.env.REACT_APP_USE_EMULATORS === "true") {');
             // In development, just use the cached status from Firestore
           } else {
             try {
@@ -107,15 +106,13 @@ function SellerOnboarding({ user, onComplete }) {
                 setSellerStatus(result.data.status);
               }
             } catch (statusError) {
-              console.warn('Could not get live seller status, using cached:', statusError);
-            }
+              }
           }
         }
       } else {
         setSellerStatus('not_started');
       }
     } catch (err) {
-      console.error('Error checking seller status:', err);
       setError('Failed to check seller status');
       setSellerStatus('not_started');
     } finally {
@@ -136,8 +133,6 @@ function SellerOnboarding({ user, onComplete }) {
       
       // Development mode: Mock Stripe Connect account creation
       if (process.env.REACT_APP_USE_EMULATORS === "true") {
-        console.log('🧪 DEVELOPMENT MODE: Mocking Stripe Connect account creation');
-        
         // Simulate API delay
         await new Promise(resolve => setTimeout(resolve, 1000));
         
@@ -150,8 +145,7 @@ function SellerOnboarding({ user, onComplete }) {
           }
         };
         
-        console.log('✅ Mock seller account created:', result.data.accountId);
-      } else {
+        } else {
         // Production mode: Call actual Firebase Function
         const { httpsCallable } = await import('firebase/functions');
         const { functions } = await import('../services/firebase');
@@ -178,7 +172,6 @@ function SellerOnboarding({ user, onComplete }) {
       setSellerStatus('pending');
       
     } catch (err) {
-      console.error('Error starting seller onboarding:', err);
       setError(err.message || 'Failed to start seller setup');
     } finally {
       setLoading(false);
@@ -194,8 +187,6 @@ function SellerOnboarding({ user, onComplete }) {
       
       // Development mode: Mock refresh onboarding link
       if (process.env.REACT_APP_USE_EMULATORS === "true") {
-        console.log('🧪 DEVELOPMENT MODE: Mocking onboarding link refresh');
-        
         // Simulate API delay
         await new Promise(resolve => setTimeout(resolve, 500));
         
@@ -207,8 +198,7 @@ function SellerOnboarding({ user, onComplete }) {
           }
         };
         
-        console.log('✅ Mock onboarding link refreshed');
-      } else {
+        } else {
         // Production mode: Call actual Firebase Function
         const { httpsCallable } = await import('firebase/functions');
         const { functions } = await import('../services/firebase');
@@ -224,7 +214,6 @@ function SellerOnboarding({ user, onComplete }) {
       setAccountLink(result.data.onboardingUrl);
       
     } catch (err) {
-      console.error('Error refreshing onboarding link:', err);
       setError(err.message || 'Failed to refresh onboarding');
     } finally {
       setLoading(false);

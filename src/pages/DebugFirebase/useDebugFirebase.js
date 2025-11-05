@@ -74,7 +74,6 @@ const useDebugFirebase = () => {
       );
       setListingSample(snap.docs.map(d => ({ id: d.id, ...d.data() })));
     } catch (e) {
-      console.error(e);
       let msg = e.message || 'Diagnostic failed';
       if (/Missing or insufficient permissions/i.test(msg)) {
         msg += ' -> Firestore rules blocked the test write to collection "diagnostics". You can temporarily allow it for debugging or remove the write test.';
@@ -116,7 +115,6 @@ const useDebugFirebase = () => {
         `Success: created and deleted listing ${tempRef.id}. If marketplace still empty, no user-created listings exist yet.`
       );
     } catch (e) {
-      console.error('Listing test failed', e);
       let msg = e.message || 'Listing test failed';
       if (/Missing or insufficient permissions/i.test(msg)) {
         msg += ' (Rule rejection — recheck listings create conditions: required keys & createdBy match)';
@@ -147,7 +145,6 @@ const useDebugFirebase = () => {
       await deleteObject(objRef);
       setStorageTest(`Success: uploaded & deleted object. URL was ${url.split('?')[0]}`);
     } catch (e) {
-      console.error('Storage test failed', e);
       setStorageTest((e.code ? e.code + ': ' : '') + (e.message || 'Storage test failed'));
     }
   };

@@ -43,8 +43,7 @@ export const useMessaging = (threadId, user) => {
           }
         }
       } catch (error) {
-        console.error('Error fetching other user:', error);
-      } finally {
+        } finally {
         if (isMounted) {
           setLoading(false);
         }
@@ -85,7 +84,6 @@ export const useMessaging = (threadId, user) => {
       const threadSnap = await getDoc(threadRef);
       
       if (!threadSnap.exists()) {
-        console.error('Thread document doesn\'t exist:', threadId);
         alert('Unable to send message. Please try refreshing the page.');
         return;
       }
@@ -109,7 +107,6 @@ export const useMessaging = (threadId, user) => {
 
       setText('');
     } catch (error) {
-      console.error('Error sending message:', error);
       alert('Unable to send message. Please check your connection and try again.');
     }
   };

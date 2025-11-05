@@ -14,6 +14,12 @@ export default async function fetchListings(filters = {}) {
   // Start with the 'listings' collection
   let q = collection(db, "listings");
   const conditions = [];
+  
+  // Store price filters for client-side filtering
+  const clientFilters = {
+    minPrice: null,
+    maxPrice: null
+  };
 
   // Filter by sellerId or createdBy (support both field names)
   if (filters.userId) {
@@ -30,15 +36,18 @@ export default async function fetchListings(filters = {}) {
   if (filters.category) {
     conditions.push(where("category", "==", filters.category));
   }
-  // Filter by minimum price if provided
-  if (filters.minPrice) {
-    conditions.push(where("price", ">=", filters.minPrice));
-  }
-  // Filter by maximum price if provided
-  if (filters.maxPrice) {
-    conditions.push(where("price", "<=", filters.maxPrice));
-  }
-
+  
+  // Store price filters for client-side filtering (more reliable than Firestore compound queries)
+  if (filters.minPrice !== null && filters.minPrice !== undefined && !isNaN(filters.minPrice) && filters.minPrice >= 0) {
+    clientFilters.minPrice = filters.minPrice;
+  } else {
+    }
+  
+  if (filters.maxPrice !== null && filters.maxPrice !== undefined && !isNaN(filters.maxPrice) && filters.maxPrice >= 0) {
+    clientFilters.maxPrice = filters.maxPrice;
+  } else {
+    }
+  
   // Order results (default: newest first)
   // Support both field and direction (e.g., { orderBy: 'price', orderDir: 'asc' })
   if (filters.orderBy) {
@@ -51,7 +60,18 @@ export default async function fetchListings(filters = {}) {
   // Fetch documents and map to array with IDs
   try {
     const snapshot = await getDocs(q);
-    let results = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+    let results = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })).map(r => ({ title: r.title, price: r.price }));
+    
+    // Apply client-side price filtering
+    if (clientFilters.minPrice !== null) {
+      const beforeCount = results.length;
+      results = results.filter(item => item.price >= clientFilters.minPrice);
+    }
+    
+    if (clientFilters.maxPrice !== null) {
+      const beforeCount = results.length;
+      results = results.filter(item => item.price <= clientFilters.maxPrice);
+    }
     
     // Apply status filtering after fetching to handle null/undefined status properly
     if (filters.userId && filters.excludeArchived) {
@@ -80,12 +100,8 @@ export default async function fetchListings(filters = {}) {
     if (filters.category) {
       legacyConditions.push(where("category", "==", filters.category));
     }
-    if (filters.minPrice) {
-      legacyConditions.push(where("price", ">=", filters.minPrice));
-    }
-    if (filters.maxPrice) {
-      legacyConditions.push(where("price", "<=", filters.maxPrice));
-    }
+    
+    // Don't add price conditions to Firestore query - will filter client-side
     
     let legacyQuery;
     if (filters.orderBy) {
@@ -97,6 +113,15 @@ export default async function fetchListings(filters = {}) {
     
     const legacySnapshot = await getDocs(legacyQuery);
     let legacyResults = legacySnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+    
+    // Apply client-side price filtering to legacy results
+    if (clientFilters.minPrice !== null) {
+      legacyResults = legacyResults.filter(item => item.price >= clientFilters.minPrice);
+    }
+    
+    if (clientFilters.maxPrice !== null) {
+      legacyResults = legacyResults.filter(item => item.price <= clientFilters.maxPrice);
+    }
     
     // Apply same status filtering for legacy results
     if (filters.userId && filters.excludeArchived) {

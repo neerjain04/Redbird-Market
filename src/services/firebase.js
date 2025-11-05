@@ -73,30 +73,22 @@ if (FEATURES.ENABLE_PERFORMANCE_MONITORING) {
 }
 
 // Connect to emulators in development mode
-console.log('🔧 DEBUGGING: FEATURES.USE_FIREBASE_EMULATORS =', FEATURES.USE_FIREBASE_EMULATORS);
-console.log('🔧 DEBUGGING: Environment =', FEATURES);
-
 if (FEATURES.USE_FIREBASE_EMULATORS) {
-  console.log('🔧 CRITICAL: Attempting to connect to Firebase Emulators...');
   devLog.info('DEVELOPMENT MODE: Connecting to Firebase Emulators');
   
   try {
     // Connect Auth emulator
     connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
-    console.log('✅ CRITICAL: Successfully connected to Auth Emulator');
     devLog.success('Connected to Auth Emulator (http://127.0.0.1:9099)');
   } catch (error) {
-    console.error('❌ CRITICAL: Failed to connect to Auth emulator:', error);
     devLog.warn('Auth emulator already connected or unavailable');
   }
   
   try {
     // Connect Firestore emulator
     connectFirestoreEmulator(db, "127.0.0.1", 8080);
-    console.log('✅ CRITICAL: Successfully connected to Firestore Emulator');
     devLog.success('Connected to Firestore Emulator (127.0.0.1:8080)');
   } catch (error) {
-    console.error('❌ CRITICAL: Failed to connect to Firestore emulator:', error);
     devLog.warn('Firestore emulator already connected or unavailable');
   }
   
@@ -108,10 +100,8 @@ if (FEATURES.USE_FIREBASE_EMULATORS) {
     devLog.warn('Storage emulator already connected or unavailable');
   }
   
-  console.log('🎯 CRITICAL: All emulator connections attempted - using LOCAL data only!');
   devLog.info('All emulator connections attempted - using LOCAL data only!');
 } else {
-  console.log('🌐 CRITICAL: PRODUCTION MODE - Using live Firebase services!');
   devLog.info('PRODUCTION MODE: Using live Firebase services');
 }
 

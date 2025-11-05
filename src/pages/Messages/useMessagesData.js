@@ -51,7 +51,6 @@ export const useMessagesData = () => {
               newInfos[uid] = snap.data();
             }
           } catch (error) {
-            console.error('Error fetching user info:', error);
             newInfos[uid] = { name: 'Unknown User', profilePic: '' };
           }
         }));

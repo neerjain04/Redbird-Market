@@ -13,8 +13,6 @@ class ErrorBoundary extends React.Component {
 
   componentDidCatch(error, errorInfo) {
     // Log error to console (in production, send to error tracking service)
-    console.error('Error caught by boundary:', error, errorInfo);
-    
     this.setState({
       error,
       errorInfo

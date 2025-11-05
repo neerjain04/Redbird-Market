@@ -96,7 +96,6 @@ const SellerDashboard = () => {
         });
         setRecentSales(salesData);
       } catch (error) {
-        console.error('Error fetching seller data:', error);
       } finally {
         setLoading(false);
       }

@@ -36,7 +36,6 @@ const useListingDetails = () => {
           setSeller(sellerObj);
         }
       } catch (error) {
-        console.error("Error fetching listing:", error);
       } finally {
         setLoading(false);
       }
@@ -68,7 +67,6 @@ const useListingDetails = () => {
     }
 
     if (!listing || !listing.id) {
-      console.error("Missing listing data:", listing);
       alert("Listing data not loaded. Please refresh the page.");
       return;
     }
@@ -78,7 +76,6 @@ const useListingDetails = () => {
     
     // Check if seller ID is valid (should be a Firebase UID)
     if (!sellerUserId || sellerUserId === "yes" || sellerUserId.length < 10) {
-      console.error("Invalid seller ID value:", sellerUserId);
       alert("This listing has invalid seller information. Please contact support or try another listing.");
       return;
     }
@@ -92,7 +89,6 @@ const useListingDetails = () => {
       const chatId = await startDirect(user.uid, sellerUserId, listing.id);
       navigate(`/direct/${chatId}`);
     } catch (error) {
-      console.error("Error starting conversation:", error);
       alert("Unable to start conversation. Please try again.");
     }
   };

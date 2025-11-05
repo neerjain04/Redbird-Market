@@ -123,8 +123,6 @@ function ListingFilters({
 
   return (
     <div style={containerStyle}>
-      <div style={backgroundPatternStyle}></div>
-      
       {showSearch && (
         <div style={searchContainerStyle}>
           <div style={searchIconStyle}>
@@ -205,6 +203,7 @@ function ListingFilters({
                 setFilters((f) => ({ ...f, minPrice: value }));
               }
             }}
+            onWheel={(e) => e.target.blur()} // Prevent scroll from changing value
             style={inputStyle}
             onFocus={(e) => {
               e.target.style.borderColor = COLORS.white;
@@ -235,6 +234,7 @@ function ListingFilters({
                 setFilters((f) => ({ ...f, maxPrice: value }));
               }
             }}
+            onWheel={(e) => e.target.blur()} // Prevent scroll from changing value
             style={inputStyle}
             onFocus={(e) => {
               e.target.style.borderColor = COLORS.white;

@@ -2,11 +2,23 @@
 import { loadStripe } from '@stripe/stripe-js';
 import { PLATFORM } from '../constants';
 
+// Production safety check: Prevent test keys in production builds
+const stripeKey = process.env.REACT_APP_STRIPE_PUBLISHABLE_KEY;
+const isProduction = process.env.REACT_APP_ENVIRONMENT === 'production';
+
+if (isProduction && stripeKey && stripeKey.startsWith('pk_test_')) {
+  throw new Error('Production environment cannot use test Stripe keys. Check your .env.production file.');
+}
+
+if (!stripeKey || stripeKey === 'pk_test_...') {
+  // Invalid Stripe key configuration
+}
+
 // Initialize Stripe with your publishable key
 // npm run dev uses .env.local (test keys)
 // npm run prod uses .env.production (live keys)
 const stripePromise = loadStripe(
-  process.env.REACT_APP_STRIPE_PUBLISHABLE_KEY || 'pk_test_...',
+  stripeKey || 'pk_test_...',
   {
     // Suppress HTTPS warning in development
     ...(process.env.NODE_ENV === 'development' && {
@@ -114,7 +126,6 @@ export const createPaymentIntent = async (amount, listingId, sellerId, buyerId) 
 
     return await response.json();
   } catch (error) {
-    console.error('Error creating payment intent:', error);
     throw error;
   }
 };
@@ -139,7 +150,6 @@ export const processRefund = async (paymentIntentId, amount = null) => {
 
     return await response.json();
   } catch (error) {
-    console.error('Error processing refund:', error);
     throw error;
   }
 };

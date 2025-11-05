@@ -72,7 +72,6 @@ const useRecommendations = (currentListing) => {
           recent: recentItems
         });
       } catch (error) {
-        console.error('Error fetching recommendations:', error);
         setRecommendations({ similar: [], recent: [] });
       } finally {
         setLoading(false);

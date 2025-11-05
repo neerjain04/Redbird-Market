@@ -26,7 +26,6 @@ export const useSellerOnboarding = () => {
           setSellerStatus('not_started');
         }
       } catch (error) {
-        console.error('Error checking seller status:', error);
       } finally {
         setLoading(false);
       }

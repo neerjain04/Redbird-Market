@@ -171,7 +171,6 @@ const useLogin = () => {
       alert('Password reset email sent successfully. Please check your ISU email inbox and follow the instructions to reset your password.');
     } catch (error) {
       alert(formatAuthError(error));
-      console.error('Password reset error:', error);
     }
   }, [email]);
 

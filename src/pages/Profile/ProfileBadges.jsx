@@ -151,7 +151,6 @@ const ProfileBadges = ({ userData }) => {
 
         setBadges(earnedBadges);
       } catch (error) {
-        console.error('Error calculating badges:', error);
       } finally {
         setLoading(false);
       }

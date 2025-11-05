@@ -56,8 +56,6 @@ function CheckoutForm({ listing, quantity = 1, onSuccess, onCancel }) {
         
         // Development mode: Mock Stripe Checkout session
         if (process.env.REACT_APP_USE_EMULATORS === "true") {
-          console.log('🧪 DEVELOPMENT MODE: Mocking Stripe Checkout session');
-          
           // Simulate API delay
           await new Promise(resolve => setTimeout(resolve, 1000));
           
@@ -158,6 +156,11 @@ function CheckoutForm({ listing, quantity = 1, onSuccess, onCancel }) {
       });
 
       if (paymentMethodError) {
+        // Check for test card in production
+        if (paymentMethodError.code === 'card_declined' && 
+            paymentMethodError.message?.includes('test')) {
+          throw new Error('Test cards cannot be used in production. Please use a real payment card.');
+        }
         throw new Error(paymentMethodError.message);
       }
 
@@ -181,6 +184,16 @@ function CheckoutForm({ listing, quantity = 1, onSuccess, onCancel }) {
     });
 
       if (confirmError) {
+        // Enhanced error handling for test cards and declined payments
+        if (confirmError.decline_code === 'test_mode_live_card' || 
+            confirmError.message?.toLowerCase().includes('test')) {
+          throw new Error('Test cards cannot be used in production. Please use a real payment card.');
+        }
+        
+        if (confirmError.code === 'card_declined') {
+          throw new Error(`Card declined: ${confirmError.message || 'Please check your card details and try again.'}`);
+        }
+        
         throw new Error(confirmError.message);
       }
 

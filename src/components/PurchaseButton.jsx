@@ -51,15 +51,11 @@ function PurchaseButton({ listing, className = '', compact = false }) {
   const fees = calculateFees(totalPrice);
 
   const handlePurchaseClick = async () => {
-    console.log('🔘 Purchase button clicked!');
-    console.log('📧 User email verified:', user?.emailVerified);
-    
     if (!user.emailVerified) {
       alert('Please verify your email before making a purchase.');
       return;
     }
     
-    console.log('✅ Email verified, checking seller setup...');
     // Check if seller is properly set up BEFORE showing checkout
     try {
       const sellerId = listing.sellerId || listing.createdBy;
@@ -83,11 +79,8 @@ function PurchaseButton({ listing, className = '', compact = false }) {
       }
       
       // All checks passed - show checkout
-      console.log('✅ All seller checks passed, showing checkout modal...');
       setShowCheckout(true);
-      console.log('📊 showCheckout state set to true');
-    } catch (error) {
-      console.error('Error checking seller status:', error);
+      } catch (error) {
       alert('Error validating seller account. Please try again or contact support.');
     }
   };
@@ -256,18 +249,7 @@ function PurchaseButton({ listing, className = '', compact = false }) {
 
       {showCheckout && (
         <>
-          {console.log('🎭 Rendering StripeCheckout modal with key:', `${listing.id}-${selectedQuantity}-${Date.now()}`)}
-          <StripeCheckout 
-            key={`${listing.id}-${selectedQuantity}-${Date.now()}`}
-            listing={listing}
-            quantity={selectedQuantity}
-            onSuccess={handlePurchaseSuccess}
-            onCancel={handlePurchaseCancel}
-          />
-        </>
-      )}
-    </div>
-  );
+          {
 }
 
 const buttonStyles = {

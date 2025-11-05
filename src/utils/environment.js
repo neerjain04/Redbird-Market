@@ -31,24 +31,10 @@ const detectEnvironment = () => {
 
 export const ENVIRONMENT = detectEnvironment();
 
-// Debug environment detection (always show for debugging)
-console.log('🔧 CRITICAL DEBUGGING - Environment Detection:', {
-  ENVIRONMENT,
-  'typeof process': typeof process,
-  'process.env.NODE_ENV': typeof process !== 'undefined' ? process.env.NODE_ENV : 'N/A',
-  'process.env.REACT_APP_USE_EMULATORS': typeof process !== 'undefined' ? process.env.REACT_APP_USE_EMULATORS : 'N/A',
-  'process.env.FIREBASE_CONFIG': typeof process !== 'undefined' ? !!process.env.FIREBASE_CONFIG : 'N/A',
-  'window.location.hostname': typeof window !== 'undefined' ? window.location?.hostname : 'N/A',
-  'All process.env keys': typeof process !== 'undefined' ? Object.keys(process.env).filter(k => k.startsWith('REACT_APP_')) : 'N/A'
-});
-
 // CRITICAL FIX: Force emulator mode for development
 // Since environment variable isn't being detected, force it for localhost development
 const IS_LOCALHOST = typeof window !== 'undefined' && window.location.hostname === 'localhost';
 const FORCE_EMULATOR_MODE = IS_LOCALHOST || (typeof process !== 'undefined' && process.env.REACT_APP_USE_EMULATORS === 'true');
-
-console.log('🔧 CRITICAL: IS_LOCALHOST =', IS_LOCALHOST);
-console.log('🔧 CRITICAL: FORCE_EMULATOR_MODE =', FORCE_EMULATOR_MODE);
 
 // Feature Flags - Safe defaults that don't break production
 export const FEATURES = {
@@ -74,24 +60,16 @@ export const FEATURES = {
 // Safe Console Logging - Only logs in development
 export const devLog = {
   info: (...args) => {
-    if (FEATURES.ENABLE_DEBUG_LOGS) {
-      console.log('🔵', ...args);
-    }
+    // Disabled in production for security
   },
   warn: (...args) => {
-    if (FEATURES.ENABLE_DEBUG_LOGS) {
-      console.warn('🟡', ...args);
-    }
+    // Disabled in production for security
   },
   error: (...args) => {
-    if (FEATURES.ENABLE_DEBUG_LOGS) {
-      console.error('🔴', ...args);
-    }
+    // Disabled in production for security
   },
   success: (...args) => {
-    if (FEATURES.ENABLE_DEBUG_LOGS) {
-      console.log('✅', ...args);
-    }
+    // Disabled in production for security
   }
 };
 

@@ -28,8 +28,8 @@ export const useWelcomeData = () => {
     const loadListings = async () => {
       const data = await fetchListings({
         category: filters.category || null,
-        minPrice: filters.minPrice ? Number(filters.minPrice) : null,
-        maxPrice: filters.maxPrice ? Number(filters.maxPrice) : null,
+        minPrice: filters.minPrice && filters.minPrice !== "" ? Number(filters.minPrice) : null,
+        maxPrice: filters.maxPrice && filters.maxPrice !== "" ? Number(filters.maxPrice) : null,
         ...sortParams,
       });
       setListings(data);

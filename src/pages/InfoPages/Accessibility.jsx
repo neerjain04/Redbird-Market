@@ -60,8 +60,7 @@ const Accessibility = () => {
           </p>
           <ul style={styles.list}>
             <li style={styles.listItem}>User-uploaded images may lack descriptive alt text</li>
-            <li style={styles.listItem}>Third-party payment interface may have separate accessibility features</li>
-            <li style={styles.listItem}>Some PDF documents may not be fully accessible</li>
+            <li style={styles.listItem}>Third-party payment interface (Stripe) may have separate accessibility features</li>
           </ul>
           <p style={styles.text}>
             We are actively working to address these limitations.
