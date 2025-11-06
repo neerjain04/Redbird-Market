@@ -54,6 +54,9 @@ hosting/.cache
 # Unecessary files
 extra.txt
 
+# Test data with sensitive user information
+test-users.json
+
 # Ignore all temporary files in assets directory
 src/assets/*
 firebase-export-*/

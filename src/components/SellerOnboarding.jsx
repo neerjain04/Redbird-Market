@@ -92,7 +92,7 @@ function SellerOnboarding({ user, onComplete }) {
         
         // If they have a Stripe account, get live status
         if (userData.stripeConnectAccountId) {
-          if (process.env.REACT_APP_USE_EMULATORS === "true") {');
+          if (process.env.REACT_APP_USE_EMULATORS === "true") {
             // In development, just use the cached status from Firestore
           } else {
             try {

@@ -1,9 +1,9 @@
 // useLogin.js
 // Custom hook for managing Login state and authentication logic
 
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { signInWithEmailAndPassword, signOut, sendEmailVerification, sendPasswordResetEmail } from 'firebase/auth';
+import { signInWithEmailAndPassword, signOut, sendEmailVerification } from 'firebase/auth';
 import { doc, getDoc, setDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from '../../services/firebase';
 import { formatAuthError, formatFirestoreError } from '../../utils/errorMessages';
@@ -86,20 +86,28 @@ const useLogin = () => {
     try {
       setLoggingIn(true);
       setErrorMsg('');
+      setUnverifiedUser(null); // Clear previous unverified user state
 
       if (!validateEmail(email)) {
+        setLoggingIn(false);
         return;
       }
 
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
 
-      // Check email verification
+      // CRITICAL: Reload user to get latest emailVerified status from server
+      await user.reload();
+      
+      // Check email verification with fresh data - MUST sign out BEFORE any state updates
       if (!user.emailVerified) {
+        // Sign out IMMEDIATELY before any state changes
+        await signOut(auth);
+        
+        // Now safe to update UI state
         setUnverifiedUser(user);
         setErrorMsg('Please verify your email before logging in.');
-        await signOut(auth);
-        navigate('/login');
+        setLoggingIn(false);
         return;
       }
 
@@ -130,7 +138,7 @@ const useLogin = () => {
         setErrorMsg(formattedMessage);
         lastErrorRef.current = now;
       }
-    } finally {
+      
       setLoggingIn(false);
     }
   };
@@ -154,34 +162,6 @@ const useLogin = () => {
     navigate('/signup');
   };
 
-  // Handle forgot password
-  const handleForgotPassword = useCallback(async () => {
-    if (!email) {
-      alert('Please enter your ISU email address in the email field, then click "Forgot Password".');
-      return;
-    }
-
-    if (!email.endsWith('@ilstu.edu')) {
-      alert('Please enter a valid ISU email address (@ilstu.edu).');
-      return;
-    }
-
-    try {
-      await sendPasswordResetEmail(auth, email);
-      alert('Password reset email sent successfully. Please check your ISU email inbox and follow the instructions to reset your password.');
-    } catch (error) {
-      alert(formatAuthError(error));
-    }
-  }, [email]);
-
-  // Expose handleForgotPassword to window for the button to access
-  useEffect(() => {
-    window.handleForgotPassword = handleForgotPassword;
-    return () => {
-      delete window.handleForgotPassword;
-    };
-  }, [handleForgotPassword]);
-
   return {
     email,
     setEmail,
@@ -193,8 +173,7 @@ const useLogin = () => {
     loggingIn,
     handleLogin,
     resendVerification,
-    navigateToSignup,
-    handleForgotPassword
+    navigateToSignup
   };
 };
 

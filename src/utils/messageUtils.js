@@ -1,6 +1,6 @@
 // src/utils/messageUtils.js
 import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
-import { db, auth } from "../services/firebase";
+import { db } from "../services/firebase";
 import { devLog } from "./environment";
 
 /**

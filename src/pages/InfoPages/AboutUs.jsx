@@ -70,7 +70,7 @@ const AboutUs = () => {
         <section style={portfolioStyles.section}>
           <h2 style={portfolioStyles.sectionTitle}>How It Started</h2>
           <p style={portfolioStyles.text}>
-            When I joined ISU, I became deeply involved in student life and leadership — serving as President of 
+            When I joined ISU, I became deeply involved in student life and leadership: serving as President of 
             ITSA (Information Technology Students of America), Student IT Representative for the CAST Council, and later as CAST Senator 
             within the Student Government Association (SGA).
           </p>

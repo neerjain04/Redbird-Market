@@ -4,7 +4,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { auth, db } from '../../services/firebase';
-import { createUserWithEmailAndPassword, sendEmailVerification, updateProfile } from 'firebase/auth';
+import { createUserWithEmailAndPassword, sendEmailVerification, updateProfile, signOut } from 'firebase/auth';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { formatAuthError, formatValidationError } from '../../utils/errorMessages';
 import { FEATURES } from '../../utils/environment';
@@ -111,16 +111,23 @@ export const useSignupForm = () => {
         profilePic: ''
       });
 
-      if (FEATURES.SKIP_EMAIL_VERIFICATION) {
-        // Development mode: Skip email verification, user is automatically logged in
+      // Production safety check - ALWAYS require verification unless on localhost
+      const isLocalhost = window.location.hostname === 'localhost';
+      const skipVerification = FEATURES.SKIP_EMAIL_VERIFICATION && isLocalhost;
+
+      if (skipVerification) {
+        // Development mode ONLY (localhost): Skip email verification
         alert('Account created successfully! You are now logged in. (Development mode - no email verification required)');
         navigate('/market');
       } else {
-        // Production mode: Send verification email
+        // Production mode OR non-localhost: ALWAYS send verification email
         await sendEmailVerification(user, {
           url: window.location.origin + '/verify-email',
           handleCodeInApp: false
         });
+
+        // Sign out the user immediately to force verification
+        await signOut(auth);
 
         // Show success and redirect to login
         alert('Account created successfully! Please check your email (including Junk/Spam folder) for a verification link before logging in.');

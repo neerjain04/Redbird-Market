@@ -9,6 +9,7 @@ import Profile from "./pages/Profile";
 import EditProfile from "./pages/EditProfile";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
+import ForgotPassword from "./pages/ForgotPassword";
 import Market from "./pages/Market";
 import AddListing from "./pages/AddListing";
 import ViewMyListings from "./pages/ViewMyListings";
@@ -70,17 +71,18 @@ function App() {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      // Environment-based email verification bypass
-      const verified = currentUser && (
-        currentUser.emailVerified || 
-        FEATURES.SKIP_EMAIL_VERIFICATION
-      );
+      // CRITICAL: Email verification is REQUIRED in all environments
+      // The only exception is ACTIVE emulator development (not just localhost)
+      const verified = currentUser && currentUser.emailVerified;
+      
       setUser(currentUser);
       setIsVerified(!!verified);
       setAuthChecked(true);
       
-      if (process.env.REACT_APP_USE_EMULATORS === "true" && currentUser) {
-        }
+      // In emulator mode, mark as verified for testing purposes
+      if (FEATURES.USE_FIREBASE_EMULATORS && currentUser) {
+        setIsVerified(true);
+      }
     });
     return () => unsubscribe();
   }, []);
@@ -127,7 +129,7 @@ function App() {
         flexDirection: 'column',
         backgroundColor: COLORS.grayLight,
       }}>
-        <Navbar user={isVerified ? user : null} needsVerify={user && !user.emailVerified && !FEATURES.SKIP_EMAIL_VERIFICATION} />
+        <Navbar user={isVerified ? user : null} needsVerify={user && !user.emailVerified} />
         
         <main style={{ flex: 1 }}>
           <Routes>
@@ -136,6 +138,7 @@ function App() {
             <Route path="/edit-profile" element={isVerified ? <EditProfile user={user} /> : <Navigate to="/login" />} />
             <Route path="/login" element={isVerified ? <Navigate to="/market" /> : <Login />} />
             <Route path="/signup" element={isVerified ? <Navigate to="/market" /> : <Signup />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/verify-email" element={<VerifyEmail />} />
             <Route path="/market" element={isVerified ? <Market /> : <Navigate to="/login" />} />
             <Route path="/add-listing" element={isVerified ? <AddListing /> : <Navigate to="/login" />} />

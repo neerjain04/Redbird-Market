@@ -41,13 +41,15 @@ if (process.env.REACT_APP_USE_EMULATORS !== "true") {
 }
 
 const auth = getAuth(app);
-// Environment-based authentication persistence
-if (FEATURES.SKIP_EMAIL_VERIFICATION) {
-  // Development: persist across tabs for easier testing
+// CRITICAL: Always use session persistence in production for security
+// Only use local persistence on localhost for development
+const isLocalhost = typeof window !== 'undefined' && window.location.hostname === 'localhost';
+if (FEATURES.SKIP_EMAIL_VERIFICATION && isLocalhost) {
+  // Development on localhost: persist across tabs for easier testing
   setPersistence(auth, browserLocalPersistence).catch(() => {});
   devLog.info('DEVELOPMENT MODE: Using localStorage persistence for cross-tab auth');
 } else {
-  // Production: session only (more secure)
+  // Production OR non-localhost: session only (more secure, auto-logout on close)
   setPersistence(auth, browserSessionPersistence).catch(() => {});
   devLog.info('PRODUCTION MODE: Using session persistence for security');
 }

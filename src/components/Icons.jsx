@@ -102,6 +102,19 @@ export const ArrowRightIcon = ({ size = 24, color = 'currentColor', ...props }) 
   </svg>
 );
 
+export const ArrowLeftIcon = ({ size = 24, color = 'currentColor', ...props }) => (
+  <svg 
+    width={size} 
+    height={size} 
+    viewBox="0 0 24 24" 
+    fill={color} 
+    style={{ ...iconStyle, width: size, height: size }} 
+    {...props}
+  >
+    <path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z"/>
+  </svg>
+);
+
 export const EmailIcon = ({ size = 24, color = 'currentColor', ...props }) => (
   <svg 
     width={size} 

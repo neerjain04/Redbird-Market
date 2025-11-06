@@ -5,7 +5,6 @@ import React from 'react';
 import { styles } from './styles';
 import useEmailVerification from './useEmailVerification';
 import VerificationStatus from './VerificationStatus';
-import ErrorActions from './ErrorActions';
 
 const VerifyEmail = () => {
   const {
@@ -49,23 +48,6 @@ const VerifyEmail = () => {
           onResend={resendEmail}
           onGoToLogin={goToLogin}
         />
-        
-        {status === 'error' && (
-          <ErrorActions
-            onRetry={retryVerification}
-            onResend={resendEmail}
-            onGoToLogin={goToLogin}
-          />
-        )}
-        
-        {shouldShowHelpText && (
-          <div style={styles.helpTextContainer}>
-            <p style={styles.helpText}>
-              💡 <strong>Tip:</strong> If this keeps happening, open the link in a private window or 
-              request a new verification email from the login page.
-            </p>
-          </div>
-        )}
       </div>
     </div>
   );

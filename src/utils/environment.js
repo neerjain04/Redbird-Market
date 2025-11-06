@@ -31,30 +31,31 @@ const detectEnvironment = () => {
 
 export const ENVIRONMENT = detectEnvironment();
 
-// CRITICAL FIX: Force emulator mode for development
-// Since environment variable isn't being detected, force it for localhost development
+// Production Safety Check - NEVER skip verification in production
+// Only use emulators if explicitly set to 'true' string AND we're on localhost
 const IS_LOCALHOST = typeof window !== 'undefined' && window.location.hostname === 'localhost';
-const FORCE_EMULATOR_MODE = IS_LOCALHOST || (typeof process !== 'undefined' && process.env.REACT_APP_USE_EMULATORS === 'true');
+const USE_EMULATORS_ENV = typeof process !== 'undefined' && process.env.REACT_APP_USE_EMULATORS === 'true';
+const FORCE_EMULATOR_MODE = IS_LOCALHOST && USE_EMULATORS_ENV;
 
 // Feature Flags - Safe defaults that don't break production
 export const FEATURES = {
-  // Authentication & Security - Use direct check as fallback
-  SKIP_EMAIL_VERIFICATION: ENVIRONMENT === 'emulator' || ENVIRONMENT === 'development' || FORCE_EMULATOR_MODE,
-  MOCK_STRIPE_INTEGRATION: ENVIRONMENT === 'emulator' || ENVIRONMENT === 'development' || FORCE_EMULATOR_MODE,
-  RELAXED_FIRESTORE_RULES: ENVIRONMENT === 'emulator' || FORCE_EMULATOR_MODE,
+  // Authentication & Security - CRITICAL: NEVER skip in production
+  SKIP_EMAIL_VERIFICATION: FORCE_EMULATOR_MODE,
+  MOCK_STRIPE_INTEGRATION: FORCE_EMULATOR_MODE,
+  RELAXED_FIRESTORE_RULES: FORCE_EMULATOR_MODE,
   
   // Development Tools
-  ENABLE_DEBUG_LOGS: ENVIRONMENT === 'development' || ENVIRONMENT === 'emulator' || FORCE_EMULATOR_MODE,
-  ENABLE_CONSOLE_HELPERS: ENVIRONMENT === 'development' || FORCE_EMULATOR_MODE,
-  SHOW_DEBUG_INFO: ENVIRONMENT === 'development' || FORCE_EMULATOR_MODE,
+  ENABLE_DEBUG_LOGS: FORCE_EMULATOR_MODE,
+  ENABLE_CONSOLE_HELPERS: FORCE_EMULATOR_MODE,
+  SHOW_DEBUG_INFO: FORCE_EMULATOR_MODE,
   
-  // Firebase - CRITICAL: Use direct check as fallback
-  USE_FIREBASE_EMULATORS: ENVIRONMENT === 'emulator' || FORCE_EMULATOR_MODE,
-  USE_PRODUCTION_FIREBASE: (ENVIRONMENT === 'production' || ENVIRONMENT === 'firebase-functions') && !FORCE_EMULATOR_MODE,
+  // Firebase - CRITICAL: Only use emulators on localhost with flag
+  USE_FIREBASE_EMULATORS: FORCE_EMULATOR_MODE,
+  USE_PRODUCTION_FIREBASE: !FORCE_EMULATOR_MODE,
   
   // UI/UX
-  SHOW_ENVIRONMENT_BANNER: ENVIRONMENT !== 'production',
-  ENABLE_PERFORMANCE_MONITORING: ENVIRONMENT === 'production',
+  SHOW_ENVIRONMENT_BANNER: FORCE_EMULATOR_MODE,
+  ENABLE_PERFORMANCE_MONITORING: !FORCE_EMULATOR_MODE,
 };
 
 // Safe Console Logging - Only logs in development

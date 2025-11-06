@@ -33,7 +33,7 @@ const NotificationGroup = ({
       // Step 2: Add calendar event for both users
       // IMPORTANT: Keep original buyer/seller roles - they NEVER switch
       const { addCalendarEvent } = await import('../../utils/calendarUtils');
-      const calendarEventId = await addCalendarEvent({
+      await addCalendarEvent({
         listingId: note.listingId || '',
         buyerId: note.buyerId,   // Use original buyerId - NEVER changes
         sellerId: note.sellerId, // Use original sellerId - NEVER changes

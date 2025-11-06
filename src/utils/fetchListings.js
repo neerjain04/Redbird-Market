@@ -60,16 +60,14 @@ export default async function fetchListings(filters = {}) {
   // Fetch documents and map to array with IDs
   try {
     const snapshot = await getDocs(q);
-    let results = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })).map(r => ({ title: r.title, price: r.price }));
+    let results = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
     
     // Apply client-side price filtering
     if (clientFilters.minPrice !== null) {
-      const beforeCount = results.length;
       results = results.filter(item => item.price >= clientFilters.minPrice);
     }
     
     if (clientFilters.maxPrice !== null) {
-      const beforeCount = results.length;
       results = results.filter(item => item.price <= clientFilters.maxPrice);
     }
     
