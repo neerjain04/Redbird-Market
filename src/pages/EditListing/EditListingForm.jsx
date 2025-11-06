@@ -4,19 +4,7 @@
 import React from 'react';
 import { styles } from './styles';
 import ImageManager from './ImageManager';
-
-// Category options
-const CATEGORIES = [
-  'Furniture',
-  'Electronics',
-  'Textbooks',
-  'Clothing',
-  'Tickets',
-  'Kitchen',
-  'Decor',
-  'Sports',
-  'Other'
-];
+import { CATEGORY_OPTIONS } from '../../constants';
 
 const EditListingForm = ({
   listing,
@@ -105,9 +93,22 @@ const EditListingForm = ({
               style={styles.select}
             >
               <option value="">Select a category</option>
-              {CATEGORIES.map(cat => (
-                <option key={cat} value={cat}>{cat}</option>
-              ))}
+              {CATEGORY_OPTIONS.map((option, index) => 
+                option.isHeader ? (
+                  <option key={index} disabled style={{ 
+                    fontWeight: 'bold', 
+                    color: '#CE1126',
+                    fontSize: '14px',
+                    backgroundColor: '#f5f5f5'
+                  }}>
+                    {option.label}
+                  </option>
+                ) : (
+                  <option key={index} value={option.value}>
+                    {option.label}
+                  </option>
+                )
+              )}
             </select>
           </div>
         </div>
