@@ -2,6 +2,7 @@ import React from "react";
 import MapComponent from "./MapComponent";
 import ScheduleMeetButton from "./ScheduleMeetButton";
 import { COLORS } from '../constants';
+import { formatDateToUS } from '../utils/dateFormatter';
 
 // Calendar Icon SVG
 const CalendarIcon = () => (
@@ -109,7 +110,7 @@ const NotificationCard = ({ note, senders, user, respondingId, setRespondingId, 
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px', color: '#444' }}>
               <CalendarIcon />
-              <span><strong>Date:</strong> {note.responseDate || note.date}</span>
+              <span><strong>Date:</strong> {formatDateToUS(note.responseDate || note.date)}</span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px', color: '#444' }}>
               <ClockIcon />

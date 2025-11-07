@@ -290,4 +290,48 @@ export const styles = {
   loadingContainer: LOADING_STYLES.container,
   loadingSpinner: LOADING_STYLES.spinner,
   loadingText: LOADING_STYLES.text,
+
+  // No Results State (for filtered results)
+  noResultsContainer: {
+    textAlign: 'center',
+    padding: `${LAYOUT.spacing.huge} ${LAYOUT.spacing.lg}`,
+  },
+
+  noResultsIcon: {
+    fontSize: '4rem',
+    marginBottom: LAYOUT.spacing.xl,
+    opacity: 0.5,
+  },
+
+  noResultsTitle: {
+    ...TYPOGRAPHY.heading2,
+    color: COLORS.text.primary,
+    fontSize: '1.75rem',
+    fontWeight: '600',
+    marginBottom: LAYOUT.spacing.md,
+  },
+
+  noResultsText: {
+    ...TYPOGRAPHY.body,
+    color: COLORS.text.secondary,
+    fontSize: '1.125rem',
+    maxWidth: '500px',
+    margin: `0 auto ${LAYOUT.spacing.xl}`,
+  },
+
+  clearFiltersButton: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: LAYOUT.spacing.sm,
+    padding: '12px 24px',
+    fontSize: '1rem',
+    fontWeight: '600',
+    color: COLORS.primary,
+    backgroundColor: COLORS.white,
+    border: `2px solid ${COLORS.primary}`,
+    borderRadius: LAYOUT.borderRadius.md,
+    cursor: 'pointer',
+    transition: 'all 0.2s ease',
+    boxShadow: `0 4px 12px ${COLORS.shadow}`,
+  },
 };

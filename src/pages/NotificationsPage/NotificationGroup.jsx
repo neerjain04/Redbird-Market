@@ -9,6 +9,7 @@ import {
   updateInviteStatus 
 } from './notificationUtils';
 import { sendNotification } from '../../utils/notifications';
+import { formatDateToUS } from '../../utils/dateFormatter';
 
 const NotificationGroup = ({
   groupKey,
@@ -49,7 +50,7 @@ const NotificationGroup = ({
       senderId: user.uid,
       type: 'invite',  // Use 'invite' type for consistency
       title: 'Meeting Accepted',
-      message: `Your meeting invite for ${note.date} at ${note.time} at ${note.location?.address || ''} was accepted.`,
+      message: `Your meeting invite for ${formatDateToUS(note.date)} at ${note.time} at ${note.location?.address || ''} was accepted.`,
       date: note.date,
       time: note.time,
       location: note.location,
@@ -84,7 +85,7 @@ const NotificationGroup = ({
       senderId: user.uid,
       type: 'invite',  // Use 'invite' type for consistency
       title: 'Meeting Rejected',
-      message: `Your meeting invite for ${note.date} at ${note.time} at ${note.location?.address || ''} was rejected.`,
+      message: `Your meeting invite for ${formatDateToUS(note.date)} at ${note.time} at ${note.location?.address || ''} was rejected.`,
       date: note.date,
       time: note.time,
       location: note.location,
@@ -121,13 +122,13 @@ const NotificationGroup = ({
       setJustSuggestedId, 
       setResponse, 
       note, 
-      response: { date, time, message: `Suggested new time: ${date} at ${time}` } 
+      response: { date, time, message: `Suggested new time: ${formatDateToUS(date)} at ${time}` } 
     }, 'suggested');
     
     // Step 1: Update current notification to 'pending' with lastActionBy = current user
     // This removes action buttons for the person who suggested
     // IMPORTANT: Also update the location on the current notification so it displays correctly
-    await updateInviteStatus(note.id, 'pending', `Suggested new time: ${date} at ${time}`, date, time, true, location);
+    await updateInviteStatus(note.id, 'pending', `Suggested new time: ${formatDateToUS(date)} at ${time}`, date, time, true, location);
     
     // Step 2: Create NEW notification for the other party with the suggested time
     // CRITICAL: Preserve original buyer/seller IDs - they NEVER switch
@@ -137,7 +138,7 @@ const NotificationGroup = ({
       senderId: user.uid,
       type: 'invite',  // Use 'invite' type so it shows as actionable
       title: 'Meeting Invite - New Time Suggested',
-      message: `New time suggested: ${date} at ${time}${location?.address ? ' at ' + location.address : ''}`,
+      message: `New time suggested: ${formatDateToUS(date)} at ${time}${location?.address ? ' at ' + location.address : ''}`,
       date,
       time,
       location,

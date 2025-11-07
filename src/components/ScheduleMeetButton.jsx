@@ -4,6 +4,7 @@ import GeocodeComponent from "./GeocodeComponent";
 import MapComponent from "./MapComponent";
 import buildingList from "../data/buildingList";
 import { auth } from "../services/firebase";
+import { formatDateToUS } from "../utils/dateFormatter";
 
 /**
  * ScheduleMeetButton
@@ -75,13 +76,16 @@ function ScheduleMeetButton({ recipientId, style, open: forceOpen, onCancel, onS
       return;
     }
     
+    // Convert date from YYYY-MM-DD to MM-DD-YYYY for display
+    const formattedDate = formatDateToUS(date);
+    
     // Otherwise, send the notification as usual
-    const message = `Meet scheduled for ${date} at ${time} at ${address}`;
+    const message = `Meet scheduled for ${formattedDate} at ${time} at ${address}`;
     await import("../utils/notifications").then(({ sendInviteNotification }) =>
       sendInviteNotification({
       recipientId,
       senderId: user.uid,
-      date,
+      date: formattedDate,
       time,
       message,
       location: { address, lat, lng },
@@ -90,7 +94,7 @@ function ScheduleMeetButton({ recipientId, style, open: forceOpen, onCancel, onS
       listingId
       })
     );
-    alert(`Meeting invite sent successfully for ${date} at ${time} at ${address}.`);
+    alert(`Meeting invite sent successfully for ${formattedDate} at ${time} at ${address}.`);
     setDate("");
     setTime("");
     setSelectedLocation(null);

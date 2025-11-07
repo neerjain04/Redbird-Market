@@ -13,6 +13,7 @@ import LoadingState from './LoadingState';
 const ViewMyListings = () => {
   const {
     listings,
+    totalListings,
     loading,
     filters,
     setFilters,
@@ -32,12 +33,19 @@ const ViewMyListings = () => {
     return <LoadingState />;
   }
 
+  // Check if user has no listings at all
+  const hasNoListings = totalListings === 0;
+  
+  // Check if filters are active and resulted in no matches
+  const hasActiveFilters = filters.category || filters.minPrice || filters.maxPrice || search;
+  const noFilteredResults = !hasNoListings && listings.length === 0 && hasActiveFilters;
+
   return (
     <div style={styles.pageContainer}>
       <div style={styles.contentWrapper}>
         <MyListingsHeader />
         
-        {listings.length > 0 && (
+        {!hasNoListings && (
           <div style={styles.filtersSection}>
             <ListingFilters
               filters={filters}
@@ -53,8 +61,25 @@ const ViewMyListings = () => {
         )}
 
         <div style={styles.mainContent}>
-          {listings.length === 0 ? (
+          {hasNoListings ? (
             <EmptyListingsState />
+          ) : noFilteredResults ? (
+            <div style={styles.noResultsContainer}>
+              <div style={styles.noResultsIcon}>🔍</div>
+              <h3 style={styles.noResultsTitle}>No Listings Match Your Filters</h3>
+              <p style={styles.noResultsText}>
+                Try adjusting your search criteria or filters to find what you're looking for.
+              </p>
+              <button
+                onClick={() => {
+                  setFilters({ category: "", minPrice: "", maxPrice: "" });
+                  setSearch("");
+                }}
+                style={styles.clearFiltersButton}
+              >
+                Clear All Filters
+              </button>
+            </div>
           ) : (
             <>
               <div style={styles.statsBar}>

@@ -8,9 +8,8 @@ import { deleteDoc, doc, updateDoc } from 'firebase/firestore';
 import fetchListings from '../../utils/fetchListings';
 
 const useMyListings = () => {
-  const [myListings, setMyListings] = useState([]);
+  const [allUserListings, setAllUserListings] = useState([]); // All user's listings (unfiltered)
   const [loading, setLoading] = useState(true);
-  const [allListings, setAllListings] = useState([]); // For client-side search
   const [filters, setFilters] = useState({
     category: "",
     minPrice: "",
@@ -20,29 +19,49 @@ const useMyListings = () => {
   const [sort, setSort] = useState("newest");
   const navigate = useNavigate();
 
-  // Map sort option to Firestore orderBy/orderDir
-  const sortParams = useMemo(() => {
-    switch (sort) {
-      case "priceLow":
-        return { orderBy: "price", orderDir: "asc" };
-      case "priceHigh":
-        return { orderBy: "price", orderDir: "desc" };
-      case "newest":
-      default:
-        return { orderBy: "createdAt", orderDir: "desc" };
-    }
-  }, [sort]);
-
-  // Filter listings by search (title only, case-insensitive)
+  // Apply filters and search client-side
   const filteredListings = useMemo(() => {
-    return search
-      ? allListings.filter((listing) =>
-          listing.title && listing.title.toLowerCase().includes(search.toLowerCase())
-        )
-      : myListings;
-  }, [search, allListings, myListings]);
+    let result = [...allUserListings];
 
-  // Fetch all listings created by the current user
+    // Apply category filter
+    if (filters.category) {
+      result = result.filter(listing => listing.category === filters.category);
+    }
+
+    // Apply price filters
+    if (filters.minPrice && filters.minPrice !== "") {
+      const minPrice = Number(filters.minPrice);
+      result = result.filter(listing => listing.price >= minPrice);
+    }
+    if (filters.maxPrice && filters.maxPrice !== "") {
+      const maxPrice = Number(filters.maxPrice);
+      result = result.filter(listing => listing.price <= maxPrice);
+    }
+
+    // Apply search filter
+    if (search) {
+      result = result.filter(listing =>
+        listing.title && listing.title.toLowerCase().includes(search.toLowerCase())
+      );
+    }
+
+    // Apply sorting
+    result.sort((a, b) => {
+      switch (sort) {
+        case "priceLow":
+          return a.price - b.price;
+        case "priceHigh":
+          return b.price - a.price;
+        case "newest":
+        default:
+          return b.createdAt?.seconds - a.createdAt?.seconds;
+      }
+    });
+
+    return result;
+  }, [allUserListings, filters, search, sort]);
+
+  // Fetch all listings created by the current user (without filters)
   useEffect(() => {
     const loadMyListings = async () => {
       const user = auth.currentUser;
@@ -53,31 +72,27 @@ const useMyListings = () => {
 
       try {
         setLoading(true);
-        // Fetch listings created by the current user (active and sold, but not archived)
+        // Fetch ALL listings created by the current user (no filters applied here)
         const listings = await fetchListings({
           userId: user.uid,
-          category: filters.category || null,
-          minPrice: filters.minPrice && filters.minPrice !== "" ? Number(filters.minPrice) : null,
-          maxPrice: filters.maxPrice && filters.maxPrice !== "" ? Number(filters.maxPrice) : null,
           excludeArchived: true, // Don't show archived listings
-          ...sortParams,
+          orderBy: "createdAt",
+          orderDir: "desc"
         });
-        setMyListings(listings);
-        setAllListings(listings);
+        setAllUserListings(listings);
       } catch (error) {
-        setMyListings([]);
-        setAllListings([]);
+        setAllUserListings([]);
       } finally {
         setLoading(false);
       }
     };
 
     loadMyListings();
-  }, [navigate, filters, sortParams]);
+  }, [navigate]); // Only re-fetch when navigate changes (mount/unmount)
 
   // Delete a listing by ID (now uses archive for better data preservation)
   const handleDelete = async (id) => {
-    const listing = allListings.find(l => l.id === id);
+    const listing = allUserListings.find(l => l.id === id);
     const isSold = listing?.status === 'sold';
     
     if (isSold) {
@@ -90,8 +105,7 @@ const useMyListings = () => {
     if (window.confirm("Are you sure you want to permanently delete this listing? This action cannot be undone and you'll lose all associated data.")) {
       try {
         await deleteDoc(doc(db, "listings", id));
-        setMyListings((prev) => prev.filter((listing) => listing.id !== id));
-        setAllListings((prev) => prev.filter((listing) => listing.id !== id));
+        setAllUserListings((prev) => prev.filter((listing) => listing.id !== id));
         alert("Listing deleted permanently.");
       } catch (error) {
         alert("Unable to delete listing. Please try again or contact support if the issue persists.");
@@ -113,13 +127,11 @@ const useMyListings = () => {
           soldAt: new Date()
         });
         // Update the listing status in state
-        const updateListing = (prev) => prev.map(listing => 
+        setAllUserListings(prev => prev.map(listing => 
           listing.id === id 
             ? { ...listing, status: "sold", soldAt: new Date() }
             : listing
-        );
-        setMyListings(updateListing);
-        setAllListings(updateListing);
+        ));
         alert("Item marked as sold successfully!");
       } catch (error) {
         alert("Unable to mark listing as sold. Please try again.");
@@ -134,7 +146,7 @@ const useMyListings = () => {
 
   // Contact buyer for sold items
   const handleContactBuyer = async (listingId) => {
-    const listing = allListings.find(l => l.id === listingId);
+    const listing = allUserListings.find(l => l.id === listingId);
     
     if (!listing || listing.status !== 'sold') {
       alert("This item hasn't been sold yet.");
@@ -169,7 +181,7 @@ const useMyListings = () => {
 
   // Archive listing (soft delete)
   const handleArchive = async (id) => {
-    const listing = allListings.find(l => l.id === id);
+    const listing = allUserListings.find(l => l.id === id);
     const isSold = listing?.status === 'sold';
     const confirmMessage = isSold 
       ? "Archive this completed sale? It will be moved to your archived sales history."
@@ -182,8 +194,7 @@ const useMyListings = () => {
           archivedAt: new Date()
         });
         // Remove from current listings view
-        setMyListings((prev) => prev.filter((listing) => listing.id !== id));
-        setAllListings((prev) => prev.filter((listing) => listing.id !== id));
+        setAllUserListings((prev) => prev.filter((listing) => listing.id !== id));
         alert(isSold ? "Sale archived successfully." : "Listing archived successfully.");
       } catch (error) {
         alert("Unable to archive listing. Please try again.");
@@ -198,6 +209,7 @@ const useMyListings = () => {
 
   return {
     listings: filteredListings,
+    totalListings: allUserListings.length, // Total listings before filtering
     loading,
     filters,
     setFilters,
