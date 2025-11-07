@@ -28,6 +28,26 @@ const ExpandIcon = () => (
 
 const ImageGallery = ({ images, imgIndex, onPrevious, onNext, onSelectImage }) => {
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const fullscreenRef = React.useRef(null);
+
+  // Handle escape key and fullscreen change events
+  React.useEffect(() => {
+    const handleFullscreenChange = () => {
+      if (!document.fullscreenElement && !document.webkitFullscreenElement && !document.msFullscreenElement) {
+        setIsFullscreen(false);
+      }
+    };
+
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+    document.addEventListener('msfullscreenchange', handleFullscreenChange);
+
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+      document.removeEventListener('webkitfullscreenchange', handleFullscreenChange);
+      document.removeEventListener('msfullscreenchange', handleFullscreenChange);
+    };
+  }, []);
 
   if (!images || images.length === 0) {
     return (
@@ -40,8 +60,29 @@ const ImageGallery = ({ images, imgIndex, onPrevious, onNext, onSelectImage }) =
     );
   }
 
-  const toggleFullscreen = () => {
-    setIsFullscreen(!isFullscreen);
+  const openFullscreen = () => {
+    const elem = fullscreenRef.current;
+    if (elem) {
+      if (elem.requestFullscreen) {
+        elem.requestFullscreen();
+      } else if (elem.webkitRequestFullscreen) { // Safari
+        elem.webkitRequestFullscreen();
+      } else if (elem.msRequestFullscreen) { // IE11
+        elem.msRequestFullscreen();
+      }
+      setIsFullscreen(true);
+    }
+  };
+
+  const closeFullscreen = () => {
+    if (document.exitFullscreen) {
+      document.exitFullscreen();
+    } else if (document.webkitExitFullscreen) { // Safari
+      document.webkitExitFullscreen();
+    } else if (document.msExitFullscreen) { // IE11
+      document.msExitFullscreen();
+    }
+    setIsFullscreen(false);
   };
 
   return (
@@ -58,7 +99,7 @@ const ImageGallery = ({ images, imgIndex, onPrevious, onNext, onSelectImage }) =
             
             {/* Expand Button */}
             <button
-              onClick={toggleFullscreen}
+              onClick={openFullscreen}
               style={modernStyles.expandButton}
               aria-label="View fullscreen"
             >
@@ -122,26 +163,38 @@ const ImageGallery = ({ images, imgIndex, onPrevious, onNext, onSelectImage }) =
         )}
       </div>
       
-      {/* Fullscreen Modal */}
-      {isFullscreen && (
-        <div style={modernStyles.fullscreenOverlay} onClick={toggleFullscreen}>
-          <div style={modernStyles.fullscreenContent}>
-            <img
-              src={images[imgIndex]}
-              alt={`Fullscreen view`}
-              style={modernStyles.fullscreenImage}
-              onClick={(e) => e.stopPropagation()}
-            />
+      {/* Fullscreen Container - Uses Native Browser Fullscreen API */}
+      <div 
+        ref={fullscreenRef}
+        style={{
+          ...modernStyles.fullscreenContainer,
+          ...(isFullscreen ? modernStyles.fullscreenContainerActive : {})
+        }}
+      >
+        {isFullscreen && (
+          <>
             <button
-              onClick={toggleFullscreen}
-              style={modernStyles.closeButton}
-              aria-label="Close fullscreen"
+              onClick={closeFullscreen}
+              style={modernStyles.fullscreenCloseBtn}
+              aria-label="Exit fullscreen"
             >
               ✕
             </button>
-          </div>
-        </div>
-      )}
+            
+            <img
+              src={images[imgIndex]}
+              alt={`Fullscreen view ${imgIndex + 1} of ${images.length}`}
+              style={modernStyles.fullscreenImg}
+            />
+            
+            {images.length > 1 && (
+              <div style={modernStyles.fullscreenCounter}>
+                {imgIndex + 1} / {images.length}
+              </div>
+            )}
+          </>
+        )}
+      </div>
     </>
   );
 }
@@ -304,50 +357,57 @@ const modernStyles = {
     fontWeight: '500',
   },
   
-  // Fullscreen Modal
-  fullscreenOverlay: {
-    position: 'fixed',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.95)',
+  // Native Fullscreen API Styles
+  fullscreenContainer: {
+    display: 'none',
+  },
+  fullscreenContainerActive: {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    zIndex: 1000,
-    cursor: 'zoom-out',
-  },
-  fullscreenContent: {
+    width: '100vw',
+    height: '100vh',
+    backgroundColor: '#000',
     position: 'relative',
-    maxWidth: '90vw',
-    maxHeight: '90vh',
   },
-  fullscreenImage: {
+  fullscreenImg: {
     maxWidth: '100%',
     maxHeight: '100%',
     objectFit: 'contain',
-    cursor: 'default',
   },
-  closeButton: {
+  fullscreenCloseBtn: {
     position: 'absolute',
-    top: '-50px',
-    right: '-10px',
+    top: '20px',
+    right: '20px',
     backgroundColor: 'rgba(255, 255, 255, 0.2)',
-    color: COLORS.white,
-    border: 'none',
+    color: '#fff',
+    border: '2px solid rgba(255, 255, 255, 0.4)',
     borderRadius: '50%',
-    width: '40px',
-    height: '40px',
+    width: '50px',
+    height: '50px',
+    fontSize: '24px',
     cursor: 'pointer',
-    fontSize: '1.5rem',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
+    transition: 'all 0.2s ease',
+    zIndex: 10,
+  },
+  fullscreenCounter: {
+    position: 'absolute',
+    bottom: '30px',
+    left: '50%',
+    transform: 'translateX(-50%)',
+    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    color: '#fff',
+    padding: '8px 16px',
+    borderRadius: '20px',
+    fontSize: '14px',
+    fontWeight: '600',
   },
 };
 
-// Add instant responsive animations for navigation
+// Clean animations
 const imageGalleryStyles = `
   .image-gallery-nav {
     transition: all 0.08s ease-out !important;
@@ -366,6 +426,12 @@ const imageGalleryStyles = `
   
   .thumbnail-container::-webkit-scrollbar {
     display: none;
+  }
+  
+  button[aria-label="Exit fullscreen"]:hover {
+    background-color: rgba(255, 255, 255, 0.35) !important;
+    border-color: rgba(255, 255, 255, 0.6) !important;
+    transform: scale(1.1);
   }
 `;
 
