@@ -126,7 +126,11 @@ const ForgotPassword = () => {
         <div style={styles.header}>
           <div style={styles.iconContainer}>
             <div style={styles.logoIcon}>
-              <span style={styles.logoText}>RM</span>
+              <img 
+                src="/favicon_io/android-chrome-192x192.png" 
+                alt="Redbird Markets Logo" 
+                style={styles.logoImage}
+              />
             </div>
           </div>
           <h1 style={styles.title}>Reset Your Password</h1>

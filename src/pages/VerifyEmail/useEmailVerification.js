@@ -9,12 +9,21 @@ import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 
 const useEmailVerification = () => {
   const navigate = useNavigate();
-  const params = new URLSearchParams(window.location.search);
+  const search = window.location.search;
+  const params = new URLSearchParams(search);
   const mode = params.get('mode');
   const oobCode = params.get('oobCode');
   
   const [status, setStatus] = useState('init'); // init | ready | applying | success | error | invalid | resent
   const [errorMsg, setErrorMsg] = useState('');
+
+  // Redirect to appropriate page based on mode
+  useEffect(() => {
+    if (mode === 'resetPassword') {
+      // Redirect to password reset page with all params
+      navigate(`/reset-password${search}`, { replace: true });
+    }
+  }, [mode, navigate, search]);
 
   // Create user profile document if missing
   const createUserProfile = async (user) => {

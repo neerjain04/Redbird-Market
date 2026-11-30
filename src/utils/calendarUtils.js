@@ -10,7 +10,7 @@ export async function addCalendarEvent({ listingId, buyerId, sellerId, date, tim
     throw new Error('User must be authenticated to create calendar events');
   }
   
-  const ref = await addDoc(collection(db, "calendarEvents"), {
+  const eventData = {
     listingId,
     buyerId,
     sellerId,
@@ -22,7 +22,10 @@ export async function addCalendarEvent({ listingId, buyerId, sellerId, date, tim
     createdBy: currentUser.uid, // Required by Firestore rules
     participants: [buyerId, sellerId], // Add participants array for update permissions
     createdAt: serverTimestamp(),
-  });
+  };
+  
+  const ref = await addDoc(collection(db, "calendarEvents"), eventData);
+  
   return ref.id;
 }
 
@@ -39,15 +42,19 @@ export async function fetchUserCalendarEvents(userId) {
     where("sellerId", "==", userId),
     orderBy("createdAt", "desc")
   );
+  
   const [buyerSnap, sellerSnap] = await Promise.all([getDocs(buyerQ), getDocs(sellerQ)]);
+  
   const events = [
     ...buyerSnap.docs.map(doc => ({ id: doc.id, ...doc.data() })),
     ...sellerSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }))
   ];
+  
   // Remove duplicates (if any)
   const uniqueEvents = Object.values(events.reduce((acc, ev) => {
     acc[ev.id] = ev;
     return acc;
   }, {}));
+  
   return uniqueEvents;
 }

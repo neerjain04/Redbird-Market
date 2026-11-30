@@ -10,6 +10,7 @@ import EditProfile from "./pages/EditProfile";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 import Market from "./pages/Market";
 import AddListing from "./pages/AddListing";
 import ViewMyListings from "./pages/ViewMyListings";
@@ -139,6 +140,7 @@ function App() {
             <Route path="/login" element={isVerified ? <Navigate to="/market" /> : <Login />} />
             <Route path="/signup" element={isVerified ? <Navigate to="/market" /> : <Signup />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/verify-email" element={<VerifyEmail />} />
             <Route path="/market" element={isVerified ? <Market /> : <Navigate to="/login" />} />
             <Route path="/add-listing" element={isVerified ? <AddListing /> : <Navigate to="/login" />} />

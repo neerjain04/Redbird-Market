@@ -31,7 +31,11 @@ const VerifyEmail = () => {
               <div style={styles.successIcon}>✓</div>
             ) : (
               <div style={styles.logoIcon}>
-                <span style={styles.logoText}>RM</span>
+                <img 
+                  src="/favicon_io/android-chrome-192x192.png" 
+                  alt="Redbird Markets Logo" 
+                  style={styles.logoImage}
+                />
               </div>
             )}
           </div>

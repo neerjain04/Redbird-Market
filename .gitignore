@@ -56,6 +56,7 @@ extra.txt
 
 # Test data with sensitive user information
 test-users.json
+stripe_backup_code.txt
 
 # Ignore all temporary files in assets directory
 src/assets/*

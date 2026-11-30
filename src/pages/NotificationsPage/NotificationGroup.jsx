@@ -34,11 +34,16 @@ const NotificationGroup = ({
       // Step 2: Add calendar event for both users
       // IMPORTANT: Keep original buyer/seller roles - they NEVER switch
       const { addCalendarEvent } = await import('../../utils/calendarUtils');
+      const { formatDateToISO } = await import('../../utils/dateFormatter');
+      
+      // Convert date to ISO format (YYYY-MM-DD) for calendar storage
+      const isoDate = formatDateToISO(note.date);
+      
       await addCalendarEvent({
         listingId: note.listingId || '',
         buyerId: note.buyerId,   // Use original buyerId - NEVER changes
         sellerId: note.sellerId, // Use original sellerId - NEVER changes
-        date: note.date,
+        date: isoDate,  // Store in YYYY-MM-DD format
         time: note.time,
         location: note.location || '',
         title: note.title || 'Meetup'

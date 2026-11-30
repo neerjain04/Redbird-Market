@@ -58,7 +58,14 @@ export const styles = {
     alignItems: 'center',
     justifyContent: 'center',
     boxShadow: '0 8px 24px rgba(206, 17, 38, 0.3)',
-    border: '4px solid white'
+    border: '4px solid white',
+    overflow: 'hidden'
+  },
+
+  logoImage: {
+    width: '100%',
+    height: '100%',
+    objectFit: 'cover'
   },
 
   logoText: {
